@@ -260,9 +260,10 @@ export default function MeetupPanel({ tradeOfferId, userId, otherUsername }: { t
                       onClick={() => pickStore(s)}
                       className={`w-full text-left px-3 py-2 rounded-xl border transition-colors ${selected ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}
                     >
-                      <span className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-text truncate">{s.name}</span>
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-sm font-semibold text-text">{s.name}</span>
                         {s.isPartner && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-green-50 text-green-700 shrink-0">{t('meetup.form.partner')}</span>}
+                        {s.isTradeStore && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary shrink-0">{t('storeFill.meetupBadge')}</span>}
                         {s.isMyHomeStore && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary shrink-0">{t('stores:home.meetupBadge')}</span>}
                       </span>
                       <span className="block text-[11px] text-text-muted">

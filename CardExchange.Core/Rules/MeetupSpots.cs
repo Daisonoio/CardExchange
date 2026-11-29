@@ -10,8 +10,8 @@ namespace CardExchange.Core.Rules
         public const double MaxDistanceKm = 30;
         public const int MaxSuggestions = 5;
 
-        public record Candidate(int StoreId, double Latitude, double Longitude, bool IsPartner, bool IsHome = false);
-        public record Ranked(int StoreId, bool IsPartner, double FromMidpointKm, bool IsHome = false);
+        public record Candidate(int StoreId, double Latitude, double Longitude, bool IsPartner, bool IsHome = false, bool HasTradeCard = false);
+        public record Ranked(int StoreId, bool IsPartner, double FromMidpointKm, bool IsHome = false, bool HasTradeCard = false);
 
         /// <summary>
         /// Bancarella o stand con "Sono qui" attivo: si può proporre come punto d'incontro se l'avviso è in corso
@@ -27,14 +27,24 @@ namespace CardExchange.Core.Rules
         public static (double Lat, double Lon) Midpoint(double lat1, double lon1, double lat2, double lon2) =>
             ((lat1 + lat2) / 2, (lon1 + lon2) / 2);
 
-        public static IReadOnlyList<Ranked> Rank(IEnumerable<Candidate> stores, double midLat, double midLon) =>
-            stores
-                .Select(s => new Ranked(s.StoreId, s.IsPartner, Geo.DistanceKm(midLat, midLon, s.Latitude, s.Longitude), s.IsHome))
+        /// <summary>
+        /// Ordine: partner, poi il negozio di casa di uno dei due, poi il negozio dove c'è la carta da comprare per
+        /// pareggiare lo scambio, poi per distanza dal punto medio. Il negozio con la carta resta sempre in elenco
+        /// (se è entro la distanza utile), anche oltre i primi cinque.
+        /// </summary>
+        public static IReadOnlyList<Ranked> Rank(IEnumerable<Candidate> stores, double midLat, double midLon)
+        {
+            var inRange = stores
+                .Select(s => new Ranked(s.StoreId, s.IsPartner, Geo.DistanceKm(midLat, midLon, s.Latitude, s.Longitude), s.IsHome, s.HasTradeCard))
                 .Where(r => r.FromMidpointKm <= MaxDistanceKm)
                 .OrderByDescending(r => r.IsPartner)
                 .ThenByDescending(r => r.IsHome)
+                .ThenByDescending(r => r.HasTradeCard)
                 .ThenBy(r => r.FromMidpointKm)
-                .Take(MaxSuggestions)
                 .ToList();
+            var top = inRange.Take(MaxSuggestions).ToList();
+            top.AddRange(inRange.Skip(MaxSuggestions).Where(r => r.HasTradeCard));
+            return top;
+        }
     }
 }

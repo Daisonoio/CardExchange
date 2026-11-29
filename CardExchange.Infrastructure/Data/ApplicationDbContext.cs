@@ -70,6 +70,7 @@ namespace CardExchange.Infrastructure.Data
         public DbSet<StoreStockAlert> StoreStockAlerts { get; set; }
         public DbSet<CatalogStatus> CatalogStatuses { get; set; }
         public DbSet<LocationBroadcast> LocationBroadcasts { get; set; }
+        public DbSet<TradeOfferStoreItem> TradeOfferStoreItems { get; set; }
         public DbSet<UserReport> UserReports { get; set; }
         public DbSet<TradeMeetup> TradeMeetups { get; set; }
         public DbSet<PushSubscription> PushSubscriptions { get; set; }
@@ -968,6 +969,16 @@ namespace CardExchange.Infrastructure.Data
             // ============================================================
             // Query filters per soft delete
             // ============================================================
+            modelBuilder.Entity<TradeOfferStoreItem>(entity =>
+            {
+                entity.HasOne(i => i.TradeOffer).WithMany(o => o.StoreItems).HasForeignKey(i => i.TradeOfferId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(i => i.Store).WithMany().HasForeignKey(i => i.StoreId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(i => i.Card).WithMany().HasForeignKey(i => i.CardId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(i => i.Reservation).WithMany().HasForeignKey(i => i.ReservationId).OnDelete(DeleteBehavior.NoAction);
+                entity.Property(i => i.PriceEur).HasPrecision(10, 2);
+                entity.HasIndex(i => i.TradeOfferId);
+            });
+
             modelBuilder.Entity<User>().HasQueryFilter(u => u.IsActive);
             modelBuilder.Entity<UserLocation>().HasQueryFilter(ul => !ul.IsDeleted);
             modelBuilder.Entity<Game>().HasQueryFilter(g => !g.IsDeleted);

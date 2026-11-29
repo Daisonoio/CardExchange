@@ -20,6 +20,27 @@ namespace CardExchange.API.DTOs.Responses
         public DateTime? ReceiverConfirmedAt { get; set; }
         public List<TradeOfferItemDto> OfferedCards { get; set; } = new();
         public List<TradeOfferItemDto> RequestedCards { get; set; } = new();
+        /// <summary>Carte che chi propone compra in negozio per pareggiare (riferimento, si pagano in negozio).</summary>
+        public List<TradeOfferStoreItemDto> StoreCards { get; set; } = new();
+    }
+
+    public class TradeOfferStoreItemDto
+    {
+        public int Id { get; set; }
+        public int StoreId { get; set; }
+        public string StoreName { get; set; } = string.Empty;
+        public string StoreCity { get; set; } = string.Empty;
+        public int CardId { get; set; }
+        public string CardName { get; set; } = string.Empty;
+        public string CardSetName { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
+        public string Condition { get; set; } = string.Empty;
+        public decimal? PriceEur { get; set; }
+        /// <summary>La copia è ancora in negozio (non venduta né prenotata da altri).</summary>
+        public bool StillAvailable { get; set; }
+        /// <summary>Prenotazione in negozio di chi propone (stato: Pending, Confirmed, PickedUp…), se fatta.</summary>
+        public int? ReservationId { get; set; }
+        public string? ReservationStatus { get; set; }
     }
 
     public class TradeOfferItemDto

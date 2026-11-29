@@ -430,6 +430,43 @@ export interface TradeOffer {
   receiverConfirmedAt?: string;
   offeredCards: TradeOfferItem[];
   requestedCards: TradeOfferItem[];
+  /** Carte che chi propone compra in un negozio vicino per pareggiare lo scambio. */
+  storeCards?: TradeOfferStoreCard[];
+}
+
+export interface TradeOfferStoreCard {
+  id: number;
+  storeId: number;
+  storeName: string;
+  storeCity: string;
+  cardId: number;
+  cardName: string;
+  cardSetName: string;
+  imageUrl?: string | null;
+  condition: string;
+  priceEur?: number | null;
+  stillAvailable: boolean;
+  reservationId?: number | null;
+  reservationStatus?: string | null;
+}
+
+/** Carta di un negozio vicino che l'altro cerca e che pareggia lo scambio ("Completa lo scambio"). */
+export interface StoreFiller {
+  storeId: number;
+  storeName: string;
+  storeCity: string;
+  distanceKm: number;
+  isMyHomeStore: boolean;
+  cardId: number;
+  cardInfoId: number;
+  name: string;
+  setName?: string | null;
+  imageUrl?: string | null;
+  condition: string;
+  finish: string;
+  priceEur?: number | null;
+  marketValueEur?: number | null;
+  acceptsReservations: boolean;
 }
 
 export interface CreateTradeOfferRequest {
@@ -437,6 +474,8 @@ export interface CreateTradeOfferRequest {
   message?: string;
   offeredCards: { cardId: number; quantity: number }[];
   requestedCards: { cardId: number; quantity: number }[];
+  /** Copie dei negozi da comprare in negozio per pareggiare. */
+  storeCardIds?: number[];
 }
 
 // === Notifications ===

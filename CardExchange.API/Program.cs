@@ -229,6 +229,7 @@ builder.Services.AddScoped<CardExchange.API.Services.NearbyWishlistMatches>();
 builder.Services.AddScoped<CardExchange.API.Services.Events.EventRegistrations>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.StoreDemandService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.StoreRequestNotifier>();
+builder.Services.AddScoped<CardExchange.API.Services.Trades.TradeStoreFillers>();
 builder.Services.AddScoped<CardExchange.API.Services.ReferralRewards>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.ReservationService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.BuyListService>();

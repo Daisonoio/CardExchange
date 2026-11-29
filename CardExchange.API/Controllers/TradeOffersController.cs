@@ -94,7 +94,7 @@ namespace CardExchange.API.Controllers
         /// Crea una nuova offerta di scambio
         /// </summary>
         [HttpPost]
-        public async Task<IActionResult> CreateOffer([FromBody] CreateTradeOfferRequest request)
+        public async Task<IActionResult> CreateOffer([FromBody] CreateTradeOfferRequest request, [FromServices] CardExchange.API.Services.Trades.TradeStoreFillers? fillers = null)
         {
             var userId = GetCurrentUserId();
             if (userId == 0) return Unauthorized();
@@ -152,6 +152,12 @@ namespace CardExchange.API.Controllers
                     return BadRequest(new { message = $"La carta {item.CardId} non è disponibile per lo scambio" });
             }
 
+            // Carte di un negozio vicino che chi propone comprerà per pareggiare lo scambio
+            var (storeItems, storeError) = request.StoreCardIds.Count == 0 || fillers == null
+                ? (new List<TradeOfferStoreItem>(), null)
+                : await fillers.BuildItemsAsync(userId, request.ReceiverId, request.StoreCardIds, DateTime.UtcNow);
+            if (storeError != null) return BadRequest(new { message = storeError });
+
             var offer = new TradeOffer
             {
                 SenderId = userId,
@@ -183,6 +189,8 @@ namespace CardExchange.API.Controllers
                 });
             }
 
+            foreach (var storeItem in storeItems!) offer.StoreItems.Add(storeItem);
+
             await _tradeOfferRepository.AddAsync(offer);
             await _tradeOfferRepository.SaveChangesAsync();
 
@@ -208,6 +216,58 @@ namespace CardExchange.API.Controllers
                 return BadRequest(new { message = "Troppe carte da valutare" });
 
             return Ok(await EvaluateAsync(request.OfferedCards, request.RequestedCards));
+        }
+
+        /// <summary>
+        /// "Completa lo scambio": se chi propone offre meno di quanto chiede, carte dei negozi vicini che l'altro cerca
+        /// e che colmano la differenza. Chi propone le compra in negozio; l'app indica solo dove trovarle.
+        /// </summary>
+        [HttpPost("store-fillers")]
+        public async Task<IActionResult> StoreFillers([FromBody] StoreFillersRequest request, [FromServices] CardExchange.API.Services.Trades.TradeStoreFillers fillers)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0) return Unauthorized();
+            if (request.ReceiverId == userId) return BadRequest(new { message = ErrorMessages.CannotTradeWithSelf });
+            if (request.OfferedCards.Count + request.RequestedCards.Count + request.StoreCardIds.Count > 200)
+                return BadRequest(new { message = "Troppe carte da valutare" });
+
+            var offered = request.OfferedCards.Concat(request.StoreCardIds.Select(id => new TradeOfferItemRequest { CardId = id, Quantity = 1 })).ToList();
+            var evaluation = await EvaluateAsync(offered, request.RequestedCards);
+            var gap = evaluation.Verdict == "favorsProposer" ? -evaluation.Difference : 0m;
+            var excluded = offered.Select(o => o.CardId).Concat(request.RequestedCards.Select(r => r.CardId)).ToList();
+            var items = gap > 0 ? await fillers.SuggestAsync(userId, request.ReceiverId, gap, excluded, DateTime.UtcNow) : Array.Empty<CardExchange.API.Services.Trades.StoreFillerDto>();
+            return Ok(new { gapEur = Math.Round(gap, 2), items });
+        }
+
+        /// <summary>
+        /// Chi ha proposto prenota in negozio ("Prenota e ritira") la carta aggiunta per pareggiare, a scambio accettato.
+        /// </summary>
+        [HttpPost("{id}/store-cards/{itemId:int}/reserve")]
+        public async Task<IActionResult> ReserveStoreCard(int id, int itemId, [FromServices] CardExchange.API.Services.Stores.ReservationService reservations)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == 0) return Unauthorized();
+            var offer = await _context.TradeOffers.Include(o => o.StoreItems).FirstOrDefaultAsync(o => o.Id == id);
+            if (offer == null) return NotFound(new { message = ErrorMessages.TradeOfferNotFound });
+            if (offer.SenderId != userId) return Forbid();
+            if (offer.Status != TradeOfferStatus.Accepted)
+                return BadRequest(new { message = "Puoi prenotare la carta quando lo scambio è stato accettato" });
+            var item = offer.StoreItems.FirstOrDefault(i => i.Id == itemId);
+            if (item == null) return NotFound(new { message = "Carta non trovata" });
+            if (item.ReservationId != null)
+                return BadRequest(new { message = "Hai già prenotato questa carta" });
+            try
+            {
+                var reservation = await reservations.CreateAsync(item.StoreId, userId, item.CardId, item.Quantity, DateTime.UtcNow);
+                item.ReservationId = reservation.Id;
+                await _context.SaveChangesAsync();
+                this.StoreActivity()?.Record(item.StoreId, StoreActivityType.ReservationCreated, userId, reservation.Id);
+                return Ok(new { reservationId = reservation.Id, pickupCode = reservation.PickupCode, expiresAt = reservation.ExpiresAt });
+            }
+            catch (CardExchange.API.Services.Stores.ReservationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -425,7 +485,7 @@ namespace CardExchange.API.Controllers
         /// Crea una contro-offerta
         /// </summary>
         [HttpPost("{id}/counter")]
-        public async Task<IActionResult> CounterOffer(int id, [FromBody] CounterOfferRequest request)
+        public async Task<IActionResult> CounterOffer(int id, [FromBody] CounterOfferRequest request, [FromServices] CardExchange.API.Services.Trades.TradeStoreFillers? fillers = null)
         {
             var userId = GetCurrentUserId();
             if (userId == 0) return Unauthorized();
@@ -491,6 +551,13 @@ namespace CardExchange.API.Controllers
                     Side = TradeOfferItemSide.Requested,
                     Quantity = item.Quantity
                 });
+            }
+
+            if (request.StoreCardIds.Count > 0 && fillers != null)
+            {
+                var (counterStoreItems, counterStoreError) = await fillers.BuildItemsAsync(userId, originalOffer.SenderId, request.StoreCardIds, DateTime.UtcNow);
+                if (counterStoreError != null) return BadRequest(new { message = counterStoreError });
+                foreach (var storeItem in counterStoreItems!) counterOffer.StoreItems.Add(storeItem);
             }
 
             await _tradeOfferRepository.AddAsync(counterOffer);
@@ -790,7 +857,25 @@ namespace CardExchange.API.Controllers
                     .Select(MapItemToDto).ToList(),
                 RequestedCards = offer.Items
                     .Where(i => i.Side == TradeOfferItemSide.Requested)
-                    .Select(MapItemToDto).ToList()
+                    .Select(MapItemToDto).ToList(),
+                StoreCards = (offer.StoreItems ?? new List<TradeOfferStoreItem>()).Select(i => new TradeOfferStoreItemDto
+                {
+                    Id = i.Id,
+                    StoreId = i.StoreId,
+                    StoreName = i.Store?.Name ?? string.Empty,
+                    StoreCity = i.Store?.City ?? string.Empty,
+                    CardId = i.CardId,
+                    CardName = i.Card?.CardInfo?.Name ?? string.Empty,
+                    CardSetName = i.Card?.CardInfo?.CardSet?.Name ?? string.Empty,
+                    ImageUrl = i.Card?.CardInfo?.ImageSmall ?? i.Card?.CardInfo?.ImageNormal ?? i.Card?.CardInfo?.ImageUrl,
+                    Condition = i.Card?.Condition.ToString() ?? string.Empty,
+                    PriceEur = i.PriceEur,
+                    // Prenotata da chi propone: la copia è tenuta da parte per lui
+                    StillAvailable = (i.Reservation != null && CardExchange.API.Services.Stores.ReservationService.ActiveStatuses.Contains(i.Reservation.Status))
+                        || (i.Card != null && i.Card.IsAvailableForTrade && i.Card.Quantity - i.Card.ReservedQuantity > 0),
+                    ReservationId = i.ReservationId,
+                    ReservationStatus = i.Reservation?.Status.ToString()
+                }).ToList()
             };
         }
 

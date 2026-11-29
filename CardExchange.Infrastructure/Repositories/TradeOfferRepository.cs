@@ -20,6 +20,10 @@ namespace CardExchange.Infrastructure.Repositories
                             .ThenInclude(ci => ci.CardSet)
                 .Include(t => t.Reviews)
                     .ThenInclude(r => r.Reviewer)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Store)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Reservation)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Card).ThenInclude(c => c.CardInfo).ThenInclude(ci => ci.CardSet)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(t => t.Id == id);
         }
 
@@ -31,6 +35,10 @@ namespace CardExchange.Infrastructure.Repositories
                 .Include(t => t.Items)
                     .ThenInclude(i => i.Card)
                         .ThenInclude(c => c.CardInfo)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Store)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Reservation)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Card).ThenInclude(c => c.CardInfo)
+                .AsSplitQuery()
                 .Where(t => t.SenderId == userId || t.ReceiverId == userId);
 
             if (status.HasValue)
@@ -49,6 +57,10 @@ namespace CardExchange.Infrastructure.Repositories
                 .Include(t => t.Items)
                     .ThenInclude(i => i.Card)
                         .ThenInclude(c => c.CardInfo)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Store)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Reservation)
+                .Include(t => t.StoreItems).ThenInclude(i => i.Card).ThenInclude(c => c.CardInfo).ThenInclude(ci => ci.CardSet)
+                .AsSplitQuery()
                 .Where(t => t.SenderId == userId || t.ReceiverId == userId);
 
             if (status.HasValue)

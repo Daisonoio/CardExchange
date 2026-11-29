@@ -3594,6 +3594,55 @@ namespace CardExchange.Infrastructure.Migrations
                     b.ToTable("TradeOfferItems");
                 });
 
+            modelBuilder.Entity("CardExchange.Core.Entities.TradeOfferStoreItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CardId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("PriceEur")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TradeOfferId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardId");
+
+                    b.HasIndex("ReservationId");
+
+                    b.HasIndex("StoreId");
+
+                    b.HasIndex("TradeOfferId");
+
+                    b.ToTable("TradeOfferStoreItems");
+                });
+
             modelBuilder.Entity("CardExchange.Core.Entities.TradeReview", b =>
                 {
                     b.Property<int>("Id")
@@ -4862,6 +4911,40 @@ namespace CardExchange.Infrastructure.Migrations
                     b.Navigation("TradeOffer");
                 });
 
+            modelBuilder.Entity("CardExchange.Core.Entities.TradeOfferStoreItem", b =>
+                {
+                    b.HasOne("CardExchange.Core.Entities.Card", "Card")
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("CardExchange.Core.Entities.Reservation", "Reservation")
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CardExchange.Core.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("CardExchange.Core.Entities.TradeOffer", "TradeOffer")
+                        .WithMany("StoreItems")
+                        .HasForeignKey("TradeOfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Card");
+
+                    b.Navigation("Reservation");
+
+                    b.Navigation("Store");
+
+                    b.Navigation("TradeOffer");
+                });
+
             modelBuilder.Entity("CardExchange.Core.Entities.TradeReview", b =>
                 {
                     b.HasOne("CardExchange.Core.Entities.User", "ReviewedUser")
@@ -5082,6 +5165,8 @@ namespace CardExchange.Infrastructure.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("StoreItems");
                 });
 
             modelBuilder.Entity("CardExchange.Core.Entities.User", b =>

@@ -17,6 +17,9 @@ namespace CardExchange.API.DTOs.Requests
         [Required(ErrorMessage = "Le carte richieste sono obbligatorie")]
         [MinLength(1, ErrorMessage = "Devi richiedere almeno una carta")]
         public List<TradeOfferItemRequest> RequestedCards { get; set; } = new();
+
+        /// <summary>Carte di un negozio vicino (id della copia del negozio) che chi propone comprerà per pareggiare.</summary>
+        public List<int> StoreCardIds { get; set; } = new();
     }
 
     public class TradeOfferItemRequest
@@ -40,6 +43,9 @@ namespace CardExchange.API.DTOs.Requests
         [Required(ErrorMessage = "Le carte richieste sono obbligatorie")]
         [MinLength(1)]
         public List<TradeOfferItemRequest> RequestedCards { get; set; } = new();
+
+        /// <summary>Carte di un negozio vicino che chi fa la contro-proposta comprerà per pareggiare.</summary>
+        public List<int> StoreCardIds { get; set; } = new();
     }
 
     public class CreateTradeReviewRequest
@@ -60,6 +66,16 @@ namespace CardExchange.API.DTOs.Requests
     {
         public List<TradeOfferItemRequest> OfferedCards { get; set; } = new();
         public List<TradeOfferItemRequest> RequestedCards { get; set; } = new();
+    }
+
+    public class StoreFillersRequest
+    {
+        [Required]
+        public int ReceiverId { get; set; }
+        public List<TradeOfferItemRequest> OfferedCards { get; set; } = new();
+        public List<TradeOfferItemRequest> RequestedCards { get; set; } = new();
+        /// <summary>Carte di negozio già aggiunte (contano nel valore offerto e non si ripropongono).</summary>
+        public List<int> StoreCardIds { get; set; } = new();
     }
 
     public class TradeSuggestRequest

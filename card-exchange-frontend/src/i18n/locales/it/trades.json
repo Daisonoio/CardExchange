@@ -152,5 +152,31 @@
       "stallUntil": "è lì fino alle {{time}}",
       "suggestedPlaces": "Luoghi consigliati per lo scambio"
     }
+  },
+  "storeFill": {
+    "title": "Completa lo scambio in negozio",
+    "intro": "Mancano circa {{gap}} per pareggiare. In un negozio comodo per entrambi c'è una carta che {{username}} cerca: puoi aggiungerla alla proposta.",
+    "distance": "~{{km}} km da te",
+    "storePrice": "In negozio {{price}}",
+    "value": "valore {{value}}",
+    "add": "Aggiungi",
+    "howItWorks": "Se {{username}} accetta, compri la carta in negozio e gliela consegni all'incontro. L'app non vende nulla: il prezzo è quello del negozio e si paga lì.",
+    "noThanks": "No, grazie",
+    "reopen": "{{count}} carte in negozi vicini che {{username}} cerca: completa lo scambio",
+    "youBuyAt": "La compri da {{store}}",
+    "remove": "Togli",
+    "payInStore": "Le carte del negozio le compri e le paghi in negozio prima dell'incontro.",
+    "detailTitle": "Da comprare in negozio ({{n}})",
+    "detailYouBuy": "La compri tu da {{store}} e la porti all'incontro.",
+    "detailTheyBuy": "{{username}} la compra da {{store}} e te la porta all'incontro.",
+    "notAvailable": "Non è più disponibile in negozio: accordatevi su un'alternativa.",
+    "reserve": "Prenota da {{store}}",
+    "reserving": "Prenotazione…",
+    "reserved": "Prenotata in negozio",
+    "pickupCode": "codice {{code}}",
+    "seeReservations": "Le mie prenotazioni",
+    "pickedUp": "Ritirata in negozio",
+    "reserveError": "Prenotazione non riuscita.",
+    "meetupBadge": "Qui è presente una carta"
   }
 }

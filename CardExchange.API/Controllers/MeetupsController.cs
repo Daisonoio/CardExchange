@@ -85,6 +85,8 @@ namespace CardExchange.API.Controllers
             public bool IsPartner { get; set; }
             /// <summary>È il negozio di casa di chi chiede (quello dell'altro utente non viene mai rivelato).</summary>
             public bool IsMyHomeStore { get; set; }
+            /// <summary>Negozio dove si compra la carta aggiunta per pareggiare lo scambio ("qui c'è la carta").</summary>
+            public bool IsTradeStore { get; set; }
             public int? DistanceFromMeKm { get; set; }
             public int? DistanceFromOtherKm { get; set; }
         }
@@ -153,8 +155,11 @@ namespace CardExchange.API.Controllers
                 ? MeetupSpots.Midpoint(mine.Lat, mine.Lon, other.Lat, other.Lon)
                 : ((mine ?? other)!.Lat, (mine ?? other)!.Lon);
 
+            // Negozi dove chi propone compra la carta per pareggiare: segnati, dopo partner e negozi di casa
+            var tradeStoreIds = await _context.TradeOfferStoreItems.AsNoTracking()
+                .Where(i => i.TradeOfferId == tradeOfferId).Select(i => i.StoreId).Distinct().ToListAsync();
             var stores = await _context.Stores.AsNoTracking()
-                .Where(s => s.Status == StoreStatus.Verified && s.IsSafeMeetupSpot)
+                .Where(s => s.Status == StoreStatus.Verified && (s.IsSafeMeetupSpot || tradeStoreIds.Contains(s.Id)))
                 .ToListAsync();
             var ownerIds = stores.Select(s => s.OwnerId).Distinct().ToList();
             var partners = await this.Entitlements(_context).HoldersAsync(ownerIds, Capability.FeaturedStore);
@@ -166,7 +171,7 @@ namespace CardExchange.API.Controllers
             var homeIds = homeStores.Select(h => h.StoreId).ToHashSet();
 
             var ranked = MeetupSpots.Rank(
-                stores.Select(s => new MeetupSpots.Candidate(s.Id, (double)s.Latitude, (double)s.Longitude, partners.Contains(s.OwnerId), homeIds.Contains(s.Id))),
+                stores.Select(s => new MeetupSpots.Candidate(s.Id, (double)s.Latitude, (double)s.Longitude, partners.Contains(s.OwnerId), homeIds.Contains(s.Id), tradeStoreIds.Contains(s.Id))),
                 midLat, midLon);
             var byId = stores.ToDictionary(s => s.Id);
             int? Km(double? lat, double? lon, Store s) => KmFrom(lat, lon, s.Latitude, s.Longitude);
@@ -185,6 +190,7 @@ namespace CardExchange.API.Controllers
                     OpeningHours = s.OpeningHours,
                     IsPartner = r.IsPartner,
                     IsMyHomeStore = s.Id == myHomeStoreId,
+                    IsTradeStore = tradeStoreIds.Contains(s.Id),
                     DistanceFromMeKm = Km(mine?.Lat, mine?.Lon, s),
                     DistanceFromOtherKm = Km(other?.Lat, other?.Lon, s)
                 };

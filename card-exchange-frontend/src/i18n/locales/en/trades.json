@@ -152,5 +152,31 @@
       "stallUntil": "there until {{time}}",
       "suggestedPlaces": "Suggested places for the trade"
     }
+  },
+  "storeFill": {
+    "title": "Complete the trade at a store",
+    "intro": "About {{gap}} is missing to balance it. A store convenient for both of you has a card {{username}} is looking for: you can add it to the proposal.",
+    "distance": "~{{km}} km from you",
+    "storePrice": "In store {{price}}",
+    "value": "value {{value}}",
+    "add": "Add",
+    "howItWorks": "If {{username}} accepts, you buy the card at the store and hand it over at the meetup. The app sells nothing: the price is the store's and you pay there.",
+    "noThanks": "No, thanks",
+    "reopen": "{{count}} cards in nearby stores that {{username}} wants: complete the trade",
+    "youBuyAt": "You buy it at {{store}}",
+    "remove": "Remove",
+    "payInStore": "Store cards are bought and paid for in the store before the meetup.",
+    "detailTitle": "To buy in store ({{n}})",
+    "detailYouBuy": "You buy it at {{store}} and bring it to the meetup.",
+    "detailTheyBuy": "{{username}} buys it at {{store}} and brings it to the meetup.",
+    "notAvailable": "No longer available in store: agree on an alternative.",
+    "reserve": "Reserve at {{store}}",
+    "reserving": "Reserving…",
+    "reserved": "Reserved in store",
+    "pickupCode": "code {{code}}",
+    "seeReservations": "My reservations",
+    "pickedUp": "Picked up in store",
+    "reserveError": "Reservation failed.",
+    "meetupBadge": "A card for this trade is here"
   }
 }

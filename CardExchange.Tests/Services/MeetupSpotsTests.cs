@@ -42,6 +42,26 @@ public class MeetupSpotsTests
     }
 
     [Fact]
+    public void StoreWithTheTradeCard_ComesAfterPartnersAndHomeStores_AndIsNeverCutOff()
+    {
+        var stores = new List<MeetupSpots.Candidate>
+        {
+            new(1, 45.4580, 9.1825, IsPartner: false, HasTradeCard: true),   // carta da comprare, sul punto medio
+            new(2, 45.4800, 9.2000, IsPartner: true),                        // partner pagante
+            new(3, 45.4700, 9.1900, IsPartner: false, IsHome: true),         // negozio di casa
+            new(4, 45.4585, 9.1830, IsPartner: false),                       // qualsiasi, vicinissimo
+        };
+        MeetupSpots.Rank(stores, 45.4580, 9.1825).Select(r => r.StoreId).Should().Equal(2, 3, 1, 4);
+
+        // Con tanti partner più vicini il negozio della carta resta comunque in elenco, in fondo
+        var many = Enumerable.Range(10, 6).Select(i => new MeetupSpots.Candidate(i, 45.4580, 9.1825, IsPartner: true))
+            .Append(new MeetupSpots.Candidate(99, 45.4700, 9.1900, IsPartner: false, HasTradeCard: true));
+        var ranked = MeetupSpots.Rank(many, 45.4580, 9.1825);
+        ranked.Should().HaveCount(MeetupSpots.MaxSuggestions + 1);
+        ranked.Last().StoreId.Should().Be(99);
+    }
+
+    [Fact]
     public void AtMostFiveSuggestions() =>
         MeetupSpots.Rank(Enumerable.Range(1, 9).Select(i => new MeetupSpots.Candidate(i, 45.46, 9.19, false)), 45.46, 9.19)
             .Should().HaveCount(MeetupSpots.MaxSuggestions);

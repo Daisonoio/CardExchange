@@ -239,6 +239,11 @@ export const tradeOffers = {
     client.post<import('../types').TradeEvaluation>('/tradeoffers/evaluate', { offeredCards, requestedCards }),
   suggest: (receiverId: number, requestedCards: { cardId: number; quantity: number }[]) =>
     client.post<import('../types').TradeSuggestion>('/tradeoffers/suggest', { receiverId, requestedCards }),
+  /** "Completa lo scambio": carte dei negozi vicini che l'altro cerca, se si offre meno di quanto si chiede. */
+  storeFillers: (data: { receiverId: number; offeredCards: { cardId: number; quantity: number }[]; requestedCards: { cardId: number; quantity: number }[]; storeCardIds: number[] }) =>
+    client.post<{ gapEur: number; items: import('../types').StoreFiller[] }>('/tradeoffers/store-fillers', data),
+  reserveStoreCard: (offerId: number, itemId: number) =>
+    client.post<{ reservationId: number; pickupCode: string; expiresAt: string }>(`/tradeoffers/${offerId}/store-cards/${itemId}/reserve`),
 };
 
 // === Messages / Chat ===
@@ -606,6 +611,8 @@ export interface MeetupSpot {
   isPartner: boolean;
   /** È il mio negozio di casa (quello dell'altro utente non viene mai indicato). */
   isMyHomeStore?: boolean;
+  /** Negozio dove si compra la carta aggiunta per pareggiare lo scambio. */
+  isTradeStore?: boolean;
   distanceFromMeKm?: number | null;
   distanceFromOtherKm?: number | null;
 }

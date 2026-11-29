@@ -51,6 +51,8 @@ namespace CardExchange.Core.Entities
         public virtual TradeOffer? ParentOffer { get; set; }
 
         public virtual ICollection<TradeOfferItem> Items { get; set; } = new List<TradeOfferItem>();
+        /// <summary>Carte di un negozio che chi propone compra in negozio per pareggiare lo scambio.</summary>
+        public virtual ICollection<TradeOfferStoreItem> StoreItems { get; set; } = new List<TradeOfferStoreItem>();
         public virtual ICollection<TradeReview> Reviews { get; set; } = new List<TradeReview>();
         public virtual ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
     }

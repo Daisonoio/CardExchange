@@ -15,6 +15,7 @@ import EmptyStateLink from '../components/ui/EmptyStateLink';
 import BottomSheet from '../components/ui/BottomSheet';
 import ReviewFormSheet from '../components/users/ReviewFormSheet';
 import UserSafetyMenu from '../components/users/UserSafetyMenu';
+import { TradeStoreCards } from '../components/trades/StoreFillers';
 import MeetupPanel from '../components/trades/MeetupPanel';
 import OfflineDealNotice from '../components/trades/OfflineDealNotice';
 import { useFormat } from '../i18n/format';
@@ -334,6 +335,8 @@ function OfferDetail({
           </div>
         </div>
       )}
+
+      <TradeStoreCards offerId={offer.id} items={offer.storeCards ?? []} buyerUsername={offer.senderUsername} isBuyer={isSender} isAccepted={isAccepted} />
 
       {isAccepted && (otherUserPayment?.paypalUsername || otherUserPayment?.satispayUsername || otherUserPayment?.paymentQrCodeUrl) && (
         <div className="bg-surface-dark rounded-xl p-3 space-y-2">

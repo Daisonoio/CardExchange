@@ -2,11 +2,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowLeftRight, DollarSign, Send, ArrowLeft, Loader2, X, Check, Search, MessageSquare,
+  ArrowLeftRight, DollarSign, Send, ArrowLeft, Loader2, X, Check, Search, MessageSquare, Store as StoreIcon,
 } from 'lucide-react';
 import { cards, wishlist, tradeOffers } from '../api';
 import { useAuth } from '../context/AuthContext';
-import type { Card, TradeEvaluation, WishlistItem } from '../types';
+import type { Card, StoreFiller, TradeEvaluation, WishlistItem } from '../types';
+import { StoreFillerRow, StoreFillerSheet } from '../components/trades/StoreFillers';
 import Button from '../components/ui/Button';
 import TradeBalanceMeter from '../components/trades/TradeBalanceMeter';
 import OfflineDealNotice from '../components/trades/OfflineDealNotice';
@@ -63,6 +64,11 @@ export default function TradeRequestPage() {
   const [success, setSuccess] = useState(false);
   const [createdOfferId, setCreatedOfferId] = useState<number | null>(null);
   const [searchMyCards, setSearchMyCards] = useState('');
+  // "Completa lo scambio": carte dei negozi vicini che l'altro cerca, quando si offre meno di quanto si chiede
+  const [storeCards, setStoreCards] = useState<StoreFiller[]>([]);
+  const [fillers, setFillers] = useState<{ gapEur: number; items: StoreFiller[] } | null>(null);
+  const [fillerOpen, setFillerOpen] = useState(false);
+  const [fillerDismissed, setFillerDismissed] = useState<string | null>(null);
 
   // Load data
   useEffect(() => {
@@ -148,7 +154,9 @@ export default function TradeRequestPage() {
       setEvaluating(true);
       try {
         const { data } = await tradeOffers.evaluate(
-          mode === 'trade' ? offeredCards.map((c) => ({ cardId: c.id, quantity: offeredQty[c.id] ?? 1 })) : [],
+          mode === 'trade'
+            ? [...offeredCards.map((c) => ({ cardId: c.id, quantity: offeredQty[c.id] ?? 1 })), ...storeCards.map((s) => ({ cardId: s.cardId, quantity: 1 }))]
+            : [],
           requestedCards.map((c) => ({ cardId: c.id, quantity: 1 })),
         );
         if (!cancelled) setEvaluation(data);
@@ -159,7 +167,46 @@ export default function TradeRequestPage() {
       }
     }, 350);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [requestedCards, offeredCards, offeredQty, mode]);
+  }, [requestedCards, offeredCards, offeredQty, mode, storeCards]);
+
+  // Se si offre meno di quanto si chiede, si cercano nei negozi vicini le carte che l'altro vuole
+  const verdict = evaluation?.verdict;
+  useEffect(() => {
+    if (mode !== 'trade' || verdict !== 'favorsProposer' || requestedCards.length === 0) {
+      setFillers(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await tradeOffers.storeFillers({
+          receiverId,
+          offeredCards: offeredCards.map((c) => ({ cardId: c.id, quantity: offeredQty[c.id] ?? 1 })),
+          requestedCards: requestedCards.map((c) => ({ cardId: c.id, quantity: 1 })),
+          storeCardIds: storeCards.map((s) => s.cardId),
+        });
+        if (cancelled) return;
+        setFillers(data.items.length > 0 ? data : null);
+      } catch {
+        if (!cancelled) setFillers(null);
+      }
+    }, 500);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [mode, verdict, receiverId, requestedCards, offeredCards, offeredQty, storeCards]);
+
+  // Il popup si apre da solo (una volta per ogni nuova combinazione di suggerimenti) solo dopo che si è scelta
+  // almeno una carta da offrire: prima si compone la proposta, poi si completa. Resta il link per riaprirlo
+  const fillersKey = fillers ? fillers.items.map((i) => i.cardId).join(',') : null;
+  const hasOwnOffer = offeredCards.length > 0;
+  useEffect(() => {
+    if (fillersKey && hasOwnOffer && fillersKey !== fillerDismissed) setFillerOpen(true);
+  }, [fillersKey, fillerDismissed, hasOwnOffer]);
+  const closeFillers = () => { setFillerOpen(false); setFillerDismissed(fillersKey); };
+  const addStoreCard = (item: StoreFiller) => {
+    setStoreCards((prev) => (prev.some((s) => s.cardId === item.cardId) ? prev : [...prev, item]));
+    setFillerOpen(false);
+    setFillerDismissed(fillersKey);
+  };
 
   // Prezzi dal backend (aggiornati); in mancanza quelli già presenti sulla carta
   const priceOf = (card: Card) => {
@@ -237,6 +284,7 @@ export default function TradeRequestPage() {
             ? [{ cardId: myCards[0].id, quantity: 0 }]
             : [],
         requestedCards: requestedCards.map((c) => ({ cardId: c.id, quantity: 1 })),
+        storeCardIds: mode === 'trade' ? storeCards.map((s) => s.cardId) : [],
       };
 
       // If buy/request mode and backend requires offeredCards min 1,
@@ -252,6 +300,7 @@ export default function TradeRequestPage() {
             message: payload.message,
             offeredCards: payload.offeredCards,
             requestedCards: payload.requestedCards,
+            storeCardIds: payload.storeCardIds,
           })
         : await tradeOffers.create(payload);
       setCreatedOfferId((createdOffer as any)?.id ?? null);
@@ -374,6 +423,21 @@ export default function TradeRequestPage() {
           suggestMessage={suggestMessage}
         />
       )}
+      {mode === 'trade' && fillers && !fillerOpen && (
+        <button type="button" onClick={() => setFillerOpen(true)}
+          className="-mt-3 mb-5 w-full flex items-center gap-2 p-2.5 rounded-xl border border-primary/40 bg-primary/10 text-left text-xs font-semibold text-primary hover:bg-primary/15">
+          <StoreIcon size={15} className="shrink-0" />
+          {t('storeFill.reopen', { count: fillers.items.length, username: `@${otherUsername}` })}
+        </button>
+      )}
+      <StoreFillerSheet
+        open={fillerOpen && !!fillers}
+        onClose={closeFillers}
+        items={fillers?.items ?? []}
+        gapEur={fillers?.gapEur ?? 0}
+        otherUsername={otherUsername}
+        onAdd={addStoreCard}
+      />
 
       {/* Trade mode: select cards to offer */}
       {mode === 'trade' && (
@@ -434,6 +498,15 @@ export default function TradeRequestPage() {
               })
             )}
           </div>
+
+          {storeCards.length > 0 && (
+            <div className="mt-2 space-y-1">
+              {storeCards.map((s) => (
+                <StoreFillerRow key={s.cardId} item={s} onRemove={() => setStoreCards((prev) => prev.filter((x) => x.cardId !== s.cardId))} />
+              ))}
+              <p className="text-[11px] text-text-muted">{t('storeFill.payInStore')}</p>
+            </div>
+          )}
 
           {offeredCards.length > 0 && (
             <div className="mt-2 space-y-1">
