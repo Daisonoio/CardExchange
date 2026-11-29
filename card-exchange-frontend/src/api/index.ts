@@ -355,7 +355,7 @@ export const meetups = {
     client.get<import('../types').TradeMeetup[]>(`/tradeoffers/${tradeOfferId}/meetups`),
   suggestions: (tradeOfferId: number) =>
     client.get<MeetupSpot[]>(`/tradeoffers/${tradeOfferId}/meetups/suggestions`),
-  propose: (tradeOfferId: number, data: { scheduledAt: string; locationName: string; address?: string; latitude?: number; longitude?: number; notes?: string; storeId?: number }) =>
+  propose: (tradeOfferId: number, data: { scheduledAt: string; locationName: string; address?: string; latitude?: number; longitude?: number; notes?: string; storeId?: number; broadcastId?: number }) =>
     client.post<import('../types').TradeMeetup>(`/tradeoffers/${tradeOfferId}/meetups`, data),
   accept: (tradeOfferId: number, meetupId: number) =>
     client.post<import('../types').TradeMeetup>(`/tradeoffers/${tradeOfferId}/meetups/${meetupId}/accept`),
@@ -588,7 +588,15 @@ export const broadcasts = {
 
 /** Negozio suggerito come punto di scambio sicuro per un appuntamento. */
 export interface MeetupSpot {
-  storeId: number;
+  /** "store" = negozio; "stall" = bancarella/stand di uno dei due con "Sono qui" attivo (proposta per prima). */
+  kind: 'store' | 'stall';
+  storeId?: number | null;
+  broadcastId?: number | null;
+  /** Solo per la bancarella: quando c'è (UTC), se è la mia e di chi è. */
+  availableFrom?: string | null;
+  availableUntil?: string | null;
+  isMine?: boolean;
+  hostUsername?: string | null;
   name: string;
   address: string;
   city: string;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarClock, CalendarPlus, MapPin, ShieldCheck } from 'lucide-react';
+import { CalendarClock, CalendarPlus, MapPin, ShieldCheck, Store as StallIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { formatDateTime } from '../../i18n/format';
@@ -11,6 +11,15 @@ import Button from '../ui/Button';
 const formatWhen = (iso: string) =>
   formatDateTime(iso, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const capitalizeFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const formatTime = (iso: string) => formatDateTime(iso, { hour: '2-digit', minute: '2-digit' });
+
+/** Primo orario utile alla bancarella: tra 35 minuti (arrotondato ai 5), non prima che apra. */
+const firstStallSlot = (s: MeetupSpot) => {
+  const from = Math.max(Date.now() + 35 * 60 * 1000, s.availableFrom ? new Date(s.availableFrom).getTime() : 0);
+  const d = new Date(Math.ceil(from / (5 * 60 * 1000)) * 5 * 60 * 1000);
+  return d;
+};
+const spotKey = (s: MeetupSpot) => (s.kind === 'stall' ? `stall-${s.broadcastId}` : `store-${s.storeId}`);
 
 const mapUrl = (m: TradeMeetup) =>
   m.latitude != null && m.longitude != null
@@ -49,9 +58,9 @@ export default function MeetupPanel({ tradeOfferId, userId, otherUsername }: { t
   const { t } = useTranslation('trades');
   const [list, setList] = useState<TradeMeetup[] | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState<{ when: string; locationName: string; address: string; notes: string; latitude?: number; longitude?: number; storeId?: number }>(
+  const [form, setForm] = useState<{ when: string; locationName: string; address: string; notes: string; latitude?: number; longitude?: number; storeId?: number; broadcastId?: number }>(
     { when: '', locationName: '', address: '', notes: '' });
-  // Negozi proposti come punto di scambio: partner per primi, poi i più comodi per entrambi
+  // Luoghi proposti: la bancarella con "Sono qui" attivo di uno dei due per prima, poi i negozi (partner per primi)
   const [spots, setSpots] = useState<MeetupSpot[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -93,13 +102,28 @@ export default function MeetupPanel({ tradeOfferId, userId, otherUsername }: { t
     setShowForm(true);
     meetups.suggestions(tradeOfferId).then(({ data }) => {
       setSpots(data);
-      // Nuovo appuntamento: il negozio più comodo è già scelto, si può cambiare o scrivere un altro luogo
+      // Nuovo appuntamento: il primo luogo (la bancarella, se c'è, o il negozio più comodo) è già scelto
       if (!active && data.length > 0) pickStore(data[0]);
     }).catch(() => setSpots([]));
   };
 
-  const pickStore = (s: MeetupSpot) =>
-    setForm((f) => ({ ...f, locationName: s.name, address: `${s.address}, ${s.city}`, latitude: s.latitude, longitude: s.longitude, storeId: s.storeId }));
+  const pickStore = (s: MeetupSpot) => {
+    if (s.kind === 'stall') {
+      // Alla bancarella ci si vede mentre è lì: l'orario parte dal primo utile e non va oltre la chiusura
+      setForm((f) => {
+        const when = new Date(f.when);
+        const until = s.availableUntil ? new Date(s.availableUntil) : null;
+        const fits = !Number.isNaN(when.getTime()) && when >= firstStallSlot(s) && (!until || when <= until);
+        return {
+          ...f, locationName: s.name, address: s.address, latitude: s.latitude, longitude: s.longitude,
+          storeId: undefined, broadcastId: s.broadcastId ?? undefined, when: fits ? f.when : toLocalInput(firstStallSlot(s)),
+        };
+      });
+      return;
+    }
+    setForm((f) => ({ ...f, locationName: s.name, address: `${s.address}, ${s.city}`, latitude: s.latitude, longitude: s.longitude, storeId: s.storeId ?? undefined, broadcastId: undefined }));
+  };
+  const selectedStall = spots.find((s) => s.kind === 'stall' && s.broadcastId === form.broadcastId);
 
   const submit = () => run(async () => {
     await meetups.propose(tradeOfferId, {
@@ -110,6 +134,7 @@ export default function MeetupPanel({ tradeOfferId, userId, otherUsername }: { t
       longitude: form.longitude,
       notes: form.notes.trim() || undefined,
       storeId: form.storeId,
+      broadcastId: form.broadcastId,
     });
     setShowForm(false);
   });
@@ -187,21 +212,48 @@ export default function MeetupPanel({ tradeOfferId, userId, otherUsername }: { t
               type="datetime-local"
               value={form.when}
               min={toLocalInput(new Date(Date.now() + 30 * 60 * 1000))}
+              max={selectedStall?.availableUntil ? toLocalInput(new Date(selectedStall.availableUntil)) : undefined}
               onChange={(e) => setForm({ ...form, when: e.target.value })}
               className="mt-1 w-full px-3 py-2 rounded-xl border border-border text-sm"
             />
+            {selectedStall?.availableUntil && (
+              <span className="block mt-0.5 text-[11px] font-normal text-text-muted">{t('meetup.form.stallUntil', { time: formatTime(selectedStall.availableUntil) })}</span>
+            )}
           </label>
           {spots.length > 0 && (
             <div>
               <p className="text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
-                <ShieldCheck size={13} className="text-green-600" /> {t('meetup.form.suggestedStores')}
+                <ShieldCheck size={13} className="text-green-600" /> {t(spots.some((s) => s.kind === 'stall') ? 'meetup.form.suggestedPlaces' : 'meetup.form.suggestedStores')}
               </p>
-              <div className="space-y-1.5" role="radiogroup" aria-label={t('meetup.form.suggestedStores')}>
+              <div className="space-y-1.5" role="radiogroup" aria-label={t(spots.some((s) => s.kind === 'stall') ? 'meetup.form.suggestedPlaces' : 'meetup.form.suggestedStores')}>
                 {spots.map((s) => {
-                  const selected = form.storeId === s.storeId;
+                  const selected = s.kind === 'stall' ? form.broadcastId === s.broadcastId : form.storeId != null && form.storeId === s.storeId;
+                  if (s.kind === 'stall') return (
+                    <button
+                      key={spotKey(s)}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => pickStore(s)}
+                      className={`w-full text-left px-3 py-2 rounded-xl border transition-colors ${selected ? 'border-primary bg-primary/10' : 'border-primary/40 hover:border-primary'}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <StallIcon size={14} className="text-primary shrink-0" />
+                        <span className="text-sm font-semibold text-text truncate">{s.name}</span>
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary shrink-0">
+                          {s.isMine ? t('meetup.form.yourStall') : t('meetup.form.theirStall', { username: s.hostUsername })}
+                        </span>
+                      </span>
+                      <span className="block text-[11px] text-text-muted">
+                        {s.address && <>{s.address} · </>}
+                        {s.availableUntil && t('meetup.form.stallUntil', { time: formatTime(s.availableUntil) })}
+                        {!s.isMine && s.distanceFromMeKm != null && <> · {t('meetup.form.fromYou', { km: s.distanceFromMeKm })}</>}
+                      </span>
+                    </button>
+                  );
                   return (
                     <button
-                      key={s.storeId}
+                      key={spotKey(s)}
                       type="button"
                       role="radio"
                       aria-checked={selected}
@@ -229,7 +281,7 @@ export default function MeetupPanel({ tradeOfferId, userId, otherUsername }: { t
             {t('meetup.form.place')}
             <input
               value={form.locationName}
-              onChange={(e) => setForm({ ...form, locationName: e.target.value, latitude: undefined, longitude: undefined, storeId: undefined })}
+              onChange={(e) => setForm({ ...form, locationName: e.target.value, latitude: undefined, longitude: undefined, storeId: undefined, broadcastId: undefined })}
               maxLength={200}
               placeholder={t('meetup.form.placePlaceholder')}
               className="mt-1 w-full px-3 py-2 rounded-xl border border-border text-sm"

@@ -59,11 +59,22 @@ namespace CardExchange.API.Controllers
 
             /// <summary>Negozio scelto come punto di scambio: nome, indirizzo e posizione vengono dalla sua scheda.</summary>
             public int? StoreId { get; set; }
+
+            /// <summary>Bancarella/stand con "Sono qui" attivo di uno dei due: luogo e posizione vengono dall'avviso.</summary>
+            public int? BroadcastId { get; set; }
         }
 
         public class MeetupSpotDto
         {
-            public int StoreId { get; set; }
+            /// <summary>"store" (negozio) oppure "stall" (bancarella/stand di uno dei due con "Sono qui" attivo).</summary>
+            public string Kind { get; set; } = "store";
+            public int? StoreId { get; set; }
+            public int? BroadcastId { get; set; }
+            /// <summary>Solo per la bancarella: fino a quando è lì (UTC) e se è la propria.</summary>
+            public DateTime? AvailableUntil { get; set; }
+            public DateTime? AvailableFrom { get; set; }
+            public bool IsMine { get; set; }
+            public string? HostUsername { get; set; }
             public string Name { get; set; } = string.Empty;
             public string Address { get; set; } = string.Empty;
             public string City { get; set; } = string.Empty;
@@ -97,8 +108,9 @@ namespace CardExchange.API.Controllers
         }
 
         /// <summary>
-        /// Negozi da proporre come punto di scambio sicuro: partner per primi, poi per distanza dal punto medio
-        /// tra i due partecipanti (entro 30 km). Senza le posizioni di entrambi si usa quella disponibile.
+        /// Luoghi da proporre come punto di scambio sicuro. Se uno dei due è un commerciante con "Sono qui" attivo
+        /// (bancarella al mercatino, stand in fiera) la sua bancarella va per prima; poi i negozi: partner per primi,
+        /// poi per distanza dal punto medio tra i due (entro 30 km). Con un minorenne niente bancarelle: solo negozi.
         /// </summary>
         [HttpGet("suggestions")]
         public async Task<ActionResult<IEnumerable<MeetupSpotDto>>> Suggestions(int tradeOfferId)
@@ -107,6 +119,7 @@ namespace CardExchange.API.Controllers
             if (offer == null) return error!;
             var userId = CurrentUserId();
             var otherId = userId == offer.SenderId ? offer.ReceiverId : offer.SenderId;
+            var spots = new List<MeetupSpotDto>();
 
             var locations = await _context.UserLocations.AsNoTracking()
                 .Where(l => (l.UserId == userId || l.UserId == otherId) && l.Latitude != null && l.Longitude != null)
@@ -114,7 +127,28 @@ namespace CardExchange.API.Controllers
                 .ToListAsync();
             var mine = locations.FirstOrDefault(l => l.UserId == userId);
             var other = locations.FirstOrDefault(l => l.UserId == otherId);
-            if (mine == null && other == null) return Ok(Array.Empty<MeetupSpotDto>());
+            int? KmFrom(double? lat, double? lon, decimal toLat, decimal toLon) => lat.HasValue && lon.HasValue
+                ? Math.Max(1, (int)Math.Round(Geo.DistanceKm(lat.Value, lon.Value, (double)toLat, (double)toLon)))
+                : null;
+
+            var stall = await LiveStallAsync(userId, otherId, DateTime.UtcNow);
+            if (stall != null)
+                spots.Add(new MeetupSpotDto
+                {
+                    Kind = "stall",
+                    BroadcastId = stall.Id,
+                    Name = stall.PlaceName,
+                    Address = stall.SpotDetail ?? string.Empty,
+                    Latitude = stall.Latitude,
+                    Longitude = stall.Longitude,
+                    AvailableFrom = stall.StartsAt,
+                    AvailableUntil = stall.EndsAt,
+                    IsMine = stall.AuthorId == userId,
+                    HostUsername = stall.Author.Username,
+                    DistanceFromMeKm = KmFrom(mine?.Lat, mine?.Lon, stall.Latitude, stall.Longitude),
+                    DistanceFromOtherKm = KmFrom(other?.Lat, other?.Lon, stall.Latitude, stall.Longitude)
+                });
+            if (mine == null && other == null) return Ok(spots);
             var (midLat, midLon) = mine != null && other != null
                 ? MeetupSpots.Midpoint(mine.Lat, mine.Lon, other.Lat, other.Lon)
                 : ((mine ?? other)!.Lat, (mine ?? other)!.Lon);
@@ -135,11 +169,9 @@ namespace CardExchange.API.Controllers
                 stores.Select(s => new MeetupSpots.Candidate(s.Id, (double)s.Latitude, (double)s.Longitude, partners.Contains(s.OwnerId), homeIds.Contains(s.Id))),
                 midLat, midLon);
             var byId = stores.ToDictionary(s => s.Id);
-            int? Km(double? lat, double? lon, Store s) => lat.HasValue && lon.HasValue
-                ? Math.Max(1, (int)Math.Round(Geo.DistanceKm(lat.Value, lon.Value, (double)s.Latitude, (double)s.Longitude)))
-                : null;
+            int? Km(double? lat, double? lon, Store s) => KmFrom(lat, lon, s.Latitude, s.Longitude);
 
-            return Ok(ranked.Select(r =>
+            spots.AddRange(ranked.Select(r =>
             {
                 var s = byId[r.StoreId];
                 return new MeetupSpotDto
@@ -157,6 +189,7 @@ namespace CardExchange.API.Controllers
                     DistanceFromOtherKm = Km(other?.Lat, other?.Lon, s)
                 };
             }));
+            return Ok(spots);
         }
 
         /// <summary>Storico degli appuntamenti dello scambio (più recenti prima).</summary>
@@ -203,6 +236,20 @@ namespace CardExchange.API.Controllers
                 request.Address = $"{store.Address}, {store.City}";
                 request.Latitude = store.Latitude;
                 request.Longitude = store.Longitude;
+            }
+            // Bancarella con "Sono qui" attivo di uno dei due: luogo e posizione dall'avviso, orario mentre è lì
+            if (store == null && request.BroadcastId.HasValue)
+            {
+                var otherParty = userId == offer.SenderId ? offer.ReceiverId : offer.SenderId;
+                var stall = await LiveStallAsync(userId, otherParty, now);
+                if (stall == null || stall.Id != request.BroadcastId.Value)
+                    return BadRequest(new { message = "La bancarella non è più disponibile: scegli un altro luogo" });
+                if (!MeetupSpots.WithinStall(scheduledUtc, stall.StartsAt, stall.EndsAt))
+                    return BadRequest(new { message = $"La bancarella c'è fino alle {TimeZones.FormatTime(stall.EndsAt, TimeZoneOf(offer, userId))}: scegli un orario entro quell'ora" });
+                request.LocationName = string.IsNullOrWhiteSpace(stall.SpotDetail) ? stall.PlaceName : $"{stall.PlaceName} · {stall.SpotDetail}";
+                request.Address = null;
+                request.Latitude = stall.Latitude;
+                request.Longitude = stall.Longitude;
             }
             if (string.IsNullOrWhiteSpace(request.LocationName))
                 return BadRequest(new { message = "Indica il luogo dell'incontro" });
@@ -309,6 +356,27 @@ namespace CardExchange.API.Controllers
                     ? $"{me.Username} ha confermato l'incontro {FormatWhen(meetup.ScheduledAt, tz)} a {meetup.LocationName}."
                     : $"{me.Username} non può {FormatWhen(meetup.ScheduledAt, tz)}: proponete un altro orario.");
             return Ok(ToDto(meetup));
+        }
+
+        /// <summary>
+        /// "Sono qui" attivo di uno dei due partecipanti (il più recente), utilizzabile come punto d'incontro.
+        /// Mai se nello scambio c'è un minorenne o chi non ha indicato l'età: per loro solo negozi partner.
+        /// </summary>
+        private async Task<LocationBroadcast?> LiveStallAsync(int userId, int otherId, DateTime nowUtc)
+        {
+            var today = DateOnly.FromDateTime(nowUtc);
+            var births = await _context.Users.AsNoTracking()
+                .Where(u => u.Id == userId || u.Id == otherId)
+                .Select(u => u.BirthDate)
+                .ToListAsync();
+            if (births.Count < 2 || births.Any(b => ChatSafetyRules.IsMinorOrUnknown(b, today))) return null;
+
+            var candidates = await _context.LocationBroadcasts.AsNoTracking()
+                .Include(b => b.Author)
+                .Where(b => (b.AuthorId == userId || b.AuthorId == otherId) && b.EndedAt == null && b.EndsAt > nowUtc)
+                .OrderByDescending(b => b.StartsAt)
+                .ToListAsync();
+            return candidates.FirstOrDefault(b => MeetupSpots.StallAvailable(b.StartsAt, b.EndsAt, b.EndedAt, nowUtc, MinLeadTime));
         }
 
         private async Task<(TradeOffer? Offer, ActionResult? Error)> LoadOfferForParticipantAsync(int tradeOfferId)

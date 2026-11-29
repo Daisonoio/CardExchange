@@ -146,7 +146,11 @@
       "submit": "Invia proposta",
       "partner": "Partner",
       "fromYou": "a {{km}} km da te",
-      "fromOther": "a {{km}} km da {{username}}"
+      "fromOther": "a {{km}} km da {{username}}",
+      "yourStall": "La tua bancarella",
+      "theirStall": "Bancarella di {{username}}",
+      "stallUntil": "è lì fino alle {{time}}",
+      "suggestedPlaces": "Luoghi consigliati per lo scambio"
     }
   }
 }

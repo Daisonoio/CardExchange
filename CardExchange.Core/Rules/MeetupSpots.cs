@@ -13,6 +13,17 @@ namespace CardExchange.Core.Rules
         public record Candidate(int StoreId, double Latitude, double Longitude, bool IsPartner, bool IsHome = false);
         public record Ranked(int StoreId, bool IsPartner, double FromMidpointKm, bool IsHome = false);
 
+        /// <summary>
+        /// Bancarella o stand con "Sono qui" attivo: si può proporre come punto d'incontro se l'avviso è in corso
+        /// e dura ancora almeno quanto serve per fissare l'appuntamento.
+        /// </summary>
+        public static bool StallAvailable(DateTime startsAt, DateTime endsAt, DateTime? endedAt, DateTime nowUtc, TimeSpan minLead) =>
+            endedAt == null && startsAt <= nowUtc && endsAt >= nowUtc + minLead;
+
+        /// <summary>L'orario scelto deve cadere mentre la bancarella è lì.</summary>
+        public static bool WithinStall(DateTime scheduledUtc, DateTime startsAt, DateTime endsAt) =>
+            scheduledUtc >= startsAt && scheduledUtc <= endsAt;
+
         public static (double Lat, double Lon) Midpoint(double lat1, double lon1, double lat2, double lon2) =>
             ((lat1 + lat2) / 2, (lon1 + lon2) / 2);
 
