@@ -22,7 +22,8 @@
     "Cancelled": "Annullata",
     "Completed": "Completata",
     "CounterOffer": "Controproposta",
-    "Expired": "Scaduta"
+    "Expired": "Scaduta",
+    "NotCompleted": "Non avvenuto"
   },
   "list": {
     "title": "Scambi",
@@ -178,5 +179,43 @@
     "pickedUp": "Ritirata in negozio",
     "reserveError": "Prenotazione non riuscita.",
     "meetupBadge": "Qui è presente una carta"
+  },
+  "outcome": {
+    "title": "Lo scambio con {{username}} è andato a buon fine?",
+    "counter": "{{n}} scambi da confermare",
+    "youReceive": "Ricevi:",
+    "youGive": "Dai:",
+    "otherConfirmed": "{{username}} ha già confermato che è avvenuto.",
+    "yes": "Sì, lo scambio è avvenuto",
+    "confirming": "Conferma…",
+    "no": "Lo scambio non è avvenuto",
+    "close": "Chiudi, me lo chiedi dopo",
+    "confirmError": "Conferma non riuscita.",
+    "reasons": {
+      "OtherNoShow": "L'altro non si è presentato",
+      "OtherWithdrew": "L'altro ha annullato o non ha più risposto",
+      "CardsNotAsDescribed": "Le carte non erano come descritte (condizione, edizione, lingua)",
+      "NoAgreement": "Di persona non ci siamo accordati",
+      "IChangedMind": "Ho cambiato idea io o non sono potuto andare",
+      "Safety": "Comportamento scorretto o mi sono sentito a disagio",
+      "Other": "Altro"
+    },
+    "form": {
+      "title": "Scambio non avvenuto",
+      "intro": "Dicci perché lo scambio accettato non è avvenuto: ci aiuta a migliorare l'app e a tenere la comunità sicura.",
+      "introWith": "Dicci perché lo scambio con {{username}} non è avvenuto: ci aiuta a migliorare l'app e a tenere la comunità sicura.",
+      "reasonLabel": "Motivo",
+      "detailsRequired": "Spiega cosa è successo (obbligatorio)",
+      "detailsOptional": "Vuoi aggiungere qualcosa? (facoltativo)",
+      "detailsPlaceholder": "Racconta brevemente cosa è successo",
+      "safetyNote": "La tua segnalazione arriva ai moderatori. Se ti sei sentito in pericolo puoi anche bloccare l'utente dal suo profilo.",
+      "privacy": "Il motivo lo vedono solo i moderatori. All'altro utente diciamo solo che lo scambio risulta non avvenuto.",
+      "submit": "Invia",
+      "error": "Invio non riuscito.",
+      "thanksTitle": "Grazie",
+      "thanks": "Lo scambio è stato chiuso come non avvenuto.",
+      "thanksSafety": "Lo scambio è stato chiuso e la segnalazione è arrivata ai moderatori.",
+      "backToTrades": "Torna agli scambi"
+    }
   }
 }

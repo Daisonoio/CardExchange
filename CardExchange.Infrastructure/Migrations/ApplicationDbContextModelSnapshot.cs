@@ -3643,6 +3643,51 @@ namespace CardExchange.Infrastructure.Migrations
                     b.ToTable("TradeOfferStoreItems");
                 });
 
+            modelBuilder.Entity("CardExchange.Core.Entities.TradeOutcomeReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("OtherHadConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TradeOfferId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TradeOfferId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("TradeOutcomeReports");
+                });
+
             modelBuilder.Entity("CardExchange.Core.Entities.TradeReview", b =>
                 {
                     b.Property<int>("Id")
@@ -4943,6 +4988,25 @@ namespace CardExchange.Infrastructure.Migrations
                     b.Navigation("Store");
 
                     b.Navigation("TradeOffer");
+                });
+
+            modelBuilder.Entity("CardExchange.Core.Entities.TradeOutcomeReport", b =>
+                {
+                    b.HasOne("CardExchange.Core.Entities.TradeOffer", "TradeOffer")
+                        .WithMany()
+                        .HasForeignKey("TradeOfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CardExchange.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("TradeOffer");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("CardExchange.Core.Entities.TradeReview", b =>

@@ -9,6 +9,7 @@ import MobileHeader from './MobileHeader';
 import VerifyEmailBanner from './VerifyEmailBanner';
 import AgeGate from './AgeGate';
 import ConnectionErrorScreen from './ConnectionErrorScreen';
+import TradeOutcomePrompt from '../trades/TradeOutcomePrompt';
 
 export default function Layout() {
   const { isAuthenticated, isLoading, user, connectionError, retryConnection } = useAuth();
@@ -70,6 +71,8 @@ export default function Layout() {
       <BottomNav />
       {/* Avviso flottante: non occupa spazio nella pagina */}
       <VerifyEmailBanner />
+      {/* Scambi accettati da confermare: popup in coda a ogni apertura del sito */}
+      <TradeOutcomePrompt />
     </div>
   );
 }

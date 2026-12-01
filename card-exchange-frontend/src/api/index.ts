@@ -214,6 +214,27 @@ export const cardInfos = {
 };
 
 // === Trade Offers ===
+export type TradeFailureReason = 'OtherNoShow' | 'OtherWithdrew' | 'CardsNotAsDescribed' | 'NoAgreement' | 'IChangedMind' | 'Safety' | 'Other';
+export interface AwaitingOutcome {
+  tradeOfferId: number;
+  otherUsername: string;
+  acceptedAt?: string | null;
+  otherConfirmed: boolean;
+  youReceive: string[];
+  youGive: string[];
+}
+export interface TradeOutcomeStats {
+  days: number;
+  accepted: number;
+  completed: number;
+  notCompleted: number;
+  awaiting: number;
+  awaitingOneConfirmation: number;
+  completionRate: number;
+  disputed: number;
+  byReason: { reason: TradeFailureReason; count: number }[];
+}
+
 export const tradeOffers = {
   getMine: (params?: { page?: number; pageSize?: number; status?: TradeOfferStatus }) =>
     client.get<{ items: TradeOffer[]; totalCount: number }>('/tradeoffers', { params }),
@@ -242,6 +263,11 @@ export const tradeOffers = {
   /** "Completa lo scambio": carte dei negozi vicini che l'altro cerca, se si offre meno di quanto si chiede. */
   storeFillers: (data: { receiverId: number; offeredCards: { cardId: number; quantity: number }[]; requestedCards: { cardId: number; quantity: number }[]; storeCardIds: number[] }) =>
     client.post<{ gapEur: number; items: import('../types').StoreFiller[] }>('/tradeoffers/store-fillers', data),
+  /** Scambi accettati da più di 48 ore (o dopo l'appuntamento) su cui dire se sono avvenuti. */
+  awaitingOutcome: () => client.get<AwaitingOutcome[]>('/tradeoffers/awaiting-outcome'),
+  notCompleted: (id: number, reason: TradeFailureReason, details?: string) =>
+    client.post<{ status: string }>(`/tradeoffers/${id}/not-completed`, { reason, details }),
+  outcomeStats: (days = 90) => client.get<TradeOutcomeStats>('/admin/trade-outcomes', { params: { days } }),
   reserveStoreCard: (offerId: number, itemId: number) =>
     client.post<{ reservationId: number; pickupCode: string; expiresAt: string }>(`/tradeoffers/${offerId}/store-cards/${itemId}/reserve`),
 };

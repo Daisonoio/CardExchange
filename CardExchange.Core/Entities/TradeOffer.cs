@@ -12,7 +12,9 @@ namespace CardExchange.Core.Entities
         Completed = 5,
         CounterOffer = 6,
         /// <summary>Offerta in attesa non accettata entro ExpiresAt (chiusa dal job notturno).</summary>
-        Expired = 7
+        Expired = 7,
+        /// <summary>Accettata ma non avvenuta: uno dei due ha detto che lo scambio non c'è stato (con il motivo).</summary>
+        NotCompleted = 8
     }
 
     public class TradeOffer : BaseEntity

@@ -266,5 +266,20 @@
       "Rejected": "rifiutato",
       "Suspended": "sospeso"
     }
+  },
+  "outcomes": {
+    "title": "Esito degli scambi accettati",
+    "period": "Periodo",
+    "days_one": "{{count}} giorno",
+    "days_other": "Ultimi {{count}} giorni",
+    "accepted": "Accettati",
+    "completed": "Completati",
+    "notCompleted": "Non avvenuti",
+    "awaiting": "In attesa di risposta",
+    "halfConfirmed_one": "{{count}} confermato da uno solo",
+    "halfConfirmed_other": "{{count}} confermati da uno solo",
+    "reasons": "Perché non sono avvenuti",
+    "disputed_one": "{{count}} caso in contrasto: l'altro aveva confermato che era avvenuto",
+    "disputed_other": "{{count}} casi in contrasto: l'altro aveva confermato che era avvenuto"
   }
 }

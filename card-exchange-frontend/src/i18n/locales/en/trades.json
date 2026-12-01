@@ -22,7 +22,8 @@
     "Cancelled": "Cancelled",
     "Completed": "Completed",
     "CounterOffer": "Counteroffer",
-    "Expired": "Expired"
+    "Expired": "Expired",
+    "NotCompleted": "Didn't happen"
   },
   "list": {
     "title": "Trades",
@@ -178,5 +179,43 @@
     "pickedUp": "Picked up in store",
     "reserveError": "Reservation failed.",
     "meetupBadge": "A card for this trade is here"
+  },
+  "outcome": {
+    "title": "Did the trade with {{username}} go through?",
+    "counter": "{{n}} trades to confirm",
+    "youReceive": "You get:",
+    "youGive": "You give:",
+    "otherConfirmed": "{{username}} already confirmed it happened.",
+    "yes": "Yes, the trade happened",
+    "confirming": "Confirming…",
+    "no": "The trade didn't happen",
+    "close": "Close, ask me later",
+    "confirmError": "Confirmation failed.",
+    "reasons": {
+      "OtherNoShow": "The other person didn't show up",
+      "OtherWithdrew": "The other person cancelled or stopped replying",
+      "CardsNotAsDescribed": "The cards weren't as described (condition, edition, language)",
+      "NoAgreement": "We didn't agree in person",
+      "IChangedMind": "I changed my mind or couldn't go",
+      "Safety": "Inappropriate behaviour or I felt uncomfortable",
+      "Other": "Other"
+    },
+    "form": {
+      "title": "Trade didn't happen",
+      "intro": "Tell us why the accepted trade didn't happen: it helps us improve the app and keep the community safe.",
+      "introWith": "Tell us why the trade with {{username}} didn't happen: it helps us improve the app and keep the community safe.",
+      "reasonLabel": "Reason",
+      "detailsRequired": "Explain what happened (required)",
+      "detailsOptional": "Anything to add? (optional)",
+      "detailsPlaceholder": "Briefly describe what happened",
+      "safetyNote": "Your report goes to the moderators. If you felt unsafe you can also block the user from their profile.",
+      "privacy": "Only moderators see the reason. We only tell the other user that the trade is marked as not happened.",
+      "submit": "Send",
+      "error": "Sending failed.",
+      "thanksTitle": "Thank you",
+      "thanks": "The trade has been closed as not happened.",
+      "thanksSafety": "The trade has been closed and your report reached the moderators.",
+      "backToTrades": "Back to trades"
+    }
   }
 }

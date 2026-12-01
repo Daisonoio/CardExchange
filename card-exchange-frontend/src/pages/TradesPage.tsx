@@ -28,6 +28,7 @@ const STATUS_CONFIG: Record<TradeOfferStatus, { labelKey: string; color: string;
   Completed: { labelKey: 'status.Completed', color: 'bg-blue-50 text-blue-600', icon: Check },
   CounterOffer: { labelKey: 'status.CounterOffer', color: 'bg-purple-50 text-purple-600', icon: RotateCcw },
   Expired: { labelKey: 'status.Expired', color: 'bg-gray-100 text-gray-500', icon: Clock },
+  NotCompleted: { labelKey: 'status.NotCompleted', color: 'bg-red-50 text-red-600', icon: X },
 };
 
 type TabFilter = 'all' | 'received' | 'sent';

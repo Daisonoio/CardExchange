@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Gauge, Loader2, RefreshCw } from 'lucide-react';
 import { planMetrics, type PlanMetricsResult } from '../api';
 import { useFormat } from '../i18n/format';
+import TradeOutcomeStatsCard from '../components/trades/TradeOutcomeStatsCard';
 
 type Status = 'ok' | 'low' | 'alarm' | 'none';
 
@@ -77,6 +78,8 @@ export default function AdminMetricsPage() {
       </label>
 
       <p className="text-xs text-text-secondary">{t('metrics.targetsNote')}</p>
+
+      <TradeOutcomeStatsCard />
 
       {error && <p role="alert" className="text-sm p-3 rounded-xl bg-red-50 text-red-700">{t('metrics.loadError')}</p>}
       {!data && !error && <div className="flex justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>}

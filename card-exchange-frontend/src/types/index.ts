@@ -397,7 +397,7 @@ export const EVENT_TYPE_VALUES: Record<string, number> = {
 };
 
 // === Trade Offers ===
-export type TradeOfferStatus = 'Pending' | 'Accepted' | 'Rejected' | 'Cancelled' | 'Completed' | 'CounterOffer' | 'Expired';
+export type TradeOfferStatus = 'Pending' | 'Accepted' | 'Rejected' | 'Cancelled' | 'Completed' | 'CounterOffer' | 'Expired' | 'NotCompleted';
 
 export interface TradeOfferItem {
   id: number;

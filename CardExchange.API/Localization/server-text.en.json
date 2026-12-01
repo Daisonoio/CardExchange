@@ -660,5 +660,10 @@
   "Compila tutti i campi: solo Instagram è facoltativo": "Fill in all the fields: only Instagram is optional",
   "Controlla i campi evidenziati": "Check the highlighted fields",
   "La bancarella non è più disponibile: scegli un altro luogo": "The stall is no longer available: choose another place",
-  "La bancarella c'è fino alle {0}: scegli un orario entro quell'ora": "The stall is there until {0}: choose a time before then"
+  "La bancarella c'è fino alle {0}: scegli un orario entro quell'ora": "The stall is there until {0}: choose a time before then",
+  "Si può indicare solo per uno scambio accettato e non ancora concluso": "This can only be reported for an accepted trade that isn't concluded yet",
+  "Indica il motivo": "Choose a reason",
+  "Spiega in poche parole cosa è successo": "Explain briefly what happened",
+  "Scambio non concluso": "Trade not concluded",
+  "{0} ha indicato che lo scambio #{1} non è avvenuto. Se non è così scrivi al supporto.": "{0} reported that trade #{1} did not happen. If that's not right, contact support."
 }

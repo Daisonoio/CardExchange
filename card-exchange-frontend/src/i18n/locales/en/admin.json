@@ -266,5 +266,20 @@
       "Rejected": "rejected",
       "Suspended": "suspended"
     }
+  },
+  "outcomes": {
+    "title": "Outcome of accepted trades",
+    "period": "Period",
+    "days_one": "{{count}} day",
+    "days_other": "Last {{count}} days",
+    "accepted": "Accepted",
+    "completed": "Completed",
+    "notCompleted": "Didn't happen",
+    "awaiting": "Awaiting an answer",
+    "halfConfirmed_one": "{{count}} confirmed by one side only",
+    "halfConfirmed_other": "{{count}} confirmed by one side only",
+    "reasons": "Why they didn't happen",
+    "disputed_one": "{{count}} conflicting case: the other side had confirmed it happened",
+    "disputed_other": "{{count}} conflicting cases: the other side had confirmed it happened"
   }
 }
