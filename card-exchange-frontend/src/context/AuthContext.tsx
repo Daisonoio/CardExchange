@@ -2,7 +2,7 @@ import { syncLocale } from '../utils/timeZone';
 import i18n from '../i18n';
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 import type { User, LoginRequest, RegisterRequest } from '../types';
-import { auth } from '../api';
+import { auth, type GoogleNeedsRegistration } from '../api';
 
 interface AuthContextType {
   user: User | null;
@@ -10,6 +10,9 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (data: LoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
+  /** Accesso con Google: null se è entrato, altrimenti i dati per completare l'iscrizione. */
+  loginWithGoogle: (credential: string) => Promise<GoogleNeedsRegistration | null>;
+  completeGoogleRegistration: (data: { credential: string; username: string; birthDate: string; acceptTerms: boolean; referralCode?: string; storeSlug?: string }) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
   /** Il server non risponde all'avvio (rete assente, server sovraccarico): la sessione resta, si può riprovare. */
@@ -100,6 +103,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.data.user);
   };
 
+  const loginWithGoogle = async (credential: string) => {
+    const { data } = await auth.google(credential);
+    if ('needsRegistration' in data && data.needsRegistration) return data;
+    const session = data as { accessToken: string; refreshToken: string; user: User };
+    localStorage.setItem('token', session.accessToken);
+    localStorage.setItem('refreshToken', session.refreshToken);
+    setUser(session.user);
+    return null;
+  };
+
+  const completeGoogleRegistration: AuthContextType['completeGoogleRegistration'] = async (data) => {
+    const res = await auth.googleRegister(data);
+    localStorage.setItem('token', res.data.accessToken);
+    localStorage.setItem('refreshToken', res.data.refreshToken);
+    setUser(res.data.user);
+  };
+
   const logout = () => {
     auth.logout().catch(() => {});
     localStorage.removeItem('token');
@@ -114,6 +134,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         isAuthenticated: !!user,
         login,
+        loginWithGoogle,
+        completeGoogleRegistration,
         register,
         logout,
         refreshUser,

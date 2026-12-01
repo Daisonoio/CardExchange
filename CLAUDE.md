@@ -53,6 +53,9 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 - Backend ASP.NET Core 9 + EF Core (SQL Server in produzione, migrazioni in `CardExchange.Infrastructure/Migrations`).
 - Frontend React 19 + TypeScript + Tailwind in `card-exchange-frontend`; testi in `src/i18n/locales/{it,en}`.
 - Testi del server (messaggi API, notifiche, email) scritti in italiano nel codice; la traduzione inglese va in `CardExchange.API/Localization/server-text.en.json` (frasi esatte o modelli con `{0}`, `{n}`, `{when}`, `{month}`).
+- Accesso con Google (`Services/Auth/GoogleTokenValidator.cs`, `AuthController` `/api/auth/google`): l'ID token si verifica sul server
+  (audience = `Authentication:Google:ClientId`; vuoto = pulsante nascosto). Account collegato con `User.GoogleSubject` o, se Google
+  ha verificato l'email, con la stessa email. Primo accesso: si completano username, data di nascita (14+) e termini come nell'iscrizione.
 - Funzioni per tipo di profilo (`User.ProfileType`: Collezionista, Venditore, Negozio, Organizzatore): diritti in `Core/Rules/Entitlements.cs` (`ProfileCatalog`); tutti si registrano come Collezionista, il tipo lo cambia solo l'amministrazione (pagina `/admin/users`, ogni modifica nel registro `AdminAuditEntry`).
 - Raggio di ricerca: 100 km per tutti (`ProfileCatalog.RadiusKm`); il server non lo supera e il cursore finisce lì.
   Il Collezionista non può far sapere dove si trova ("Sono qui"/avvisi): riservato a Venditore, Negozio e Organizzatore (limite `BroadcastsPerDay`), salvo lo stand di un espositore invitato a un evento.

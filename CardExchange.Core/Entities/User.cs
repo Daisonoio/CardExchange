@@ -33,6 +33,10 @@ namespace CardExchange.Core.Entities
         public int? HomeStoreId { get; set; }
         public Store? HomeStore { get; set; }
 
+        /// <summary>Identificativo dell'account Google collegato (claim "sub"), per l'accesso con Google.</summary>
+        [MaxLength(64)]
+        public string? GoogleSubject { get; set; }
+
         /// <summary>Chat sospesa fino a questa data (segnalazioni gravi di sicurezza, in attesa di verifica).</summary>
         public DateTime? MessagingSuspendedUntil { get; set; }
 

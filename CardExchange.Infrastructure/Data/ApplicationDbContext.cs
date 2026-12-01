@@ -136,6 +136,7 @@ namespace CardExchange.Infrastructure.Data
                 // I negozi si cancellano solo in modo logico: niente cascata (eviterebbe cicli con il proprietario)
                 entity.HasOne(u => u.HomeStore).WithMany().HasForeignKey(u => u.HomeStoreId).OnDelete(DeleteBehavior.NoAction);
                 entity.HasIndex(u => u.HomeStoreId);
+                entity.HasIndex(u => u.GoogleSubject).IsUnique().HasFilter("[GoogleSubject] IS NOT NULL");
             });
 
             // ============================================================

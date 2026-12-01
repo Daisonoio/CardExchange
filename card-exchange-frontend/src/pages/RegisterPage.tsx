@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { referrals, stores } from '../api';
+import GoogleSignIn from '../components/auth/GoogleSignIn';
 import { clearStoredReferral, getStoredReferral } from '../utils/referral';
 import { clearStoredStoreSlug, getStoredStoreSlug } from '../utils/storeAttribution';
 import { MINIMUM_AGE, ageFromIsoDate, todayIso } from '../utils/age';
@@ -214,6 +215,7 @@ export default function RegisterPage() {
             {t('register.submit')}
           </Button>
         </form>
+        <div className="mt-4"><GoogleSignIn /></div>
 
         <p className="text-center text-sm text-text-secondary mt-6">
           {t('register.haveAccount')}{' '}

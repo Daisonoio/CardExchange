@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import BrandLogo from '../components/brand/BrandLogo';
+import GoogleSignIn from '../components/auth/GoogleSignIn';
 import LegalLinks from '../components/layout/LegalLinks';
 
 export default function LoginPage() {
@@ -75,6 +76,7 @@ export default function LoginPage() {
           <Button type="submit" isLoading={isLoading} className="w-full">
             {t('login.submit')}
           </Button>
+          <GoogleSignIn />
         </form>
 
         <p className="text-center text-sm text-white/70 mt-6">

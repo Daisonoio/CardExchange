@@ -12,6 +12,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/layout/Layout';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import GoogleCompletePage from './pages/GoogleCompletePage';
 const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage'));
 const VerifyEmailPage = lazyPage(() => import('./pages/VerifyEmailPage'));
@@ -98,6 +99,7 @@ export default function App() {
             {/* Public routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/register/google" element={<GoogleCompletePage />} />
             {/* Link breve stampato nel QR del negozio */}
             <Route path="/s/:slug" element={<StoreLinkPage />} />
             {/* Documenti legali: pubblici */}

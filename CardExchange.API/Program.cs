@@ -175,6 +175,8 @@ else
 builder.Services.Configure<CardExchange.API.Configuration.PlanLimitsOptions>(builder.Configuration.GetSection("PlanLimits"));
 builder.Services.Configure<CardExchange.API.Configuration.FeatureOptions>(builder.Configuration.GetSection("Features"));
 builder.Services.Configure<CardExchange.API.Configuration.StoreRequestOptions>(builder.Configuration.GetSection("StoreRequests"));
+builder.Services.Configure<CardExchange.API.Services.Auth.GoogleAuthOptions>(builder.Configuration.GetSection("Authentication:Google"));
+builder.Services.AddScoped<CardExchange.API.Services.Auth.IGoogleTokenValidator, CardExchange.API.Services.Auth.GoogleTokenValidator>();
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 // Diritti dei piani: unico servizio per tutti i controlli; cache invalidata a ogni modifica di un abbonamento
 builder.Services.AddScoped<CardExchange.API.Services.Entitlements.IEntitlementService, CardExchange.API.Services.Entitlements.EntitlementService>();

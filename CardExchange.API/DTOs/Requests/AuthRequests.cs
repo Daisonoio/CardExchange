@@ -90,4 +90,28 @@ namespace CardExchange.API.DTOs.Requests
     {
         public DateOnly? BirthDate { get; set; }
     }
+
+    /// <summary>Accesso con Google: ID token restituito da Google Identity Services.</summary>
+    public class GoogleLoginRequest
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Credential { get; set; } = string.Empty;
+    }
+
+    /// <summary>Primo accesso con Google: i dati che Google non fornisce (username, data di nascita) e i termini.</summary>
+    public class GoogleRegisterRequest
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Credential { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Lo username è obbligatorio")]
+        [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3, ErrorMessage = "Lo username deve avere tra 3 e 50 caratteri")]
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"^[a-zA-Z0-9._-]+$", ErrorMessage = "Lo username può contenere solo lettere, numeri, punto, trattino e underscore")]
+        public string Username { get; set; } = string.Empty;
+
+        public DateOnly? BirthDate { get; set; }
+        public bool AcceptTerms { get; set; }
+        public string? ReferralCode { get; set; }
+        public string? StoreSlug { get; set; }
+    }
 }

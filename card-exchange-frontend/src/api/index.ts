@@ -36,7 +36,22 @@ export const auth = {
     client.get<{ message: string }>('/auth/verify-email', { params: { token } }),
   resendVerification: () =>
     client.post<{ message: string }>('/auth/resend-verification'),
+  /** Metodi di accesso disponibili: con Google solo se il server ha un ClientId configurato. */
+  providers: () => client.get<{ google: { clientId: string } | null }>('/auth/providers'),
+  /** Accesso con Google (ID token): sessione, oppure needsRegistration con i dati per completare l'iscrizione. */
+  google: (credential: string) =>
+    client.post<AuthResponse | GoogleNeedsRegistration>('/auth/google', { credential }),
+  googleRegister: (data: { credential: string; username: string; birthDate: string; acceptTerms: boolean; referralCode?: string; storeSlug?: string }) =>
+    client.post<AuthResponse>('/auth/google/register', data),
 };
+
+export interface GoogleNeedsRegistration {
+  needsRegistration: true;
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  suggestedUsername: string;
+}
 
 // === Cards ===
 export const cards = {
