@@ -50,12 +50,26 @@ public class MeetupRemindersTests : IDisposable
     }
 
     [Fact]
-    public async Task DoesNotRemind_ProposedOrFarAwayMeetups()
+    public async Task DoesNotRemind_FarAwayMeetups_OrTradesNoLongerOpen()
     {
-        await SeedAsync(MeetupStatus.Proposed, _now.AddHours(5));
         await SeedAsync(MeetupStatus.Accepted, _now.AddDays(3));
+        await SeedAsync(MeetupStatus.Proposed, _now.AddHours(5), TradeOfferStatus.Cancelled);
 
         (await _reminders.RunAsync(_now)).Reminders.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task ProposedMeetup_TheDayBefore_AsksTheOtherToConfirm()
+    {
+        var meetup = await SeedAsync(MeetupStatus.Proposed, _now.AddHours(20));
+
+        (await _reminders.RunAsync(_now)).Reminders.Should().Be(1);
+
+        _notifications.Verify(n => n.SendAsync(_offer.ReceiverId, NotificationType.MeetupUpdate, "Promemoria appuntamento",
+            It.Is<string?>(b => b!.Contains("Conferma l'incontro")), _offer.Id, "TradeOffer"), Times.Once);
+        _notifications.Verify(n => n.SendAsync(_offer.SenderId, NotificationType.MeetupUpdate, "Promemoria appuntamento",
+            It.Is<string?>(b => b!.Contains("non l'ha ancora confermato")), _offer.Id, "TradeOffer"), Times.Once);
+        meetup.ReminderSentAt.Should().Be(_now);
     }
 
     [Fact]

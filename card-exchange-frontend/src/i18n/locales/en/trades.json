@@ -222,5 +222,17 @@
     "title": "Where and when will you meet?",
     "intro": "To accept the trade with {{username}}, choose a place and date: we already suggest the best spot for both of you. {{username}} will get the proposal together with your acceptance.",
     "submit": "Accept and propose the meetup"
+  },
+  "prompt": {
+    "counter": "{{n}} notices",
+    "acceptedTitle": "{{username}} accepted your trade!",
+    "proposalTitle": "{{username}} suggests meeting",
+    "confirmMeetup": "Confirm the meetup",
+    "otherTime": "Suggest another time or place",
+    "reminderTitle": "Tomorrow you have the trade with {{username}}",
+    "notConfirmedYet": "The meetup isn't confirmed by both yet: check it in the trade.",
+    "gotIt": "OK, I'll be there",
+    "openTrade": "Open the trade",
+    "reminderTodayTitle": "Today you have the trade with {{username}}"
   }
 }

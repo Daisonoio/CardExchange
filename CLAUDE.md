@@ -25,6 +25,9 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 ## Accettazione degli scambi
 - Per accettare uno scambio si scelgono già luogo e data dell'incontro (`MeetupPlanner`): il luogo consigliato è preselezionato,
   l'accettazione e la proposta di appuntamento nascono insieme. Il server rifiuta l'accettazione senza luogo e data (`MEETUP_REQUIRED`).
+- All'apertura del sito una coda di popup (`TradeOutcomePrompt`, dati da `/api/meetups/attention`): proposte d'incontro a cui rispondere
+  (es. "ha accettato il tuo scambio" con luogo e data; tornano finché non si risponde), promemoria degli incontri nelle prossime 24 ore
+  (una volta) ed esito degli scambi. Promemoria anche come notifica il giorno prima (`MeetupReminders`), pure per gli incontri non ancora confermati.
 
 ## Esito degli scambi
 - Scambio accettato: dopo 48 ore (o 2 ore dopo l'appuntamento confermato, se più tardi) a ogni apertura del sito un popup chiede

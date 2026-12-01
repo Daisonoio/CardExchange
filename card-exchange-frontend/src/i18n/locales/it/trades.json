@@ -222,5 +222,17 @@
     "title": "Dove e quando vi incontrate?",
     "intro": "Per accettare lo scambio con {{username}} scegli luogo e data: ti consigliamo già il posto migliore per entrambi. {{username}} riceverà la proposta insieme all'accettazione.",
     "submit": "Accetta e proponi l'incontro"
+  },
+  "prompt": {
+    "counter": "{{n}} avvisi",
+    "acceptedTitle": "{{username}} ha accettato il tuo scambio!",
+    "proposalTitle": "{{username}} propone di incontrarvi",
+    "confirmMeetup": "Conferma l'incontro",
+    "otherTime": "Proponi un altro orario o luogo",
+    "reminderTitle": "Domani hai lo scambio con {{username}}",
+    "notConfirmedYet": "L'incontro non è ancora confermato da entrambi: controllalo nello scambio.",
+    "gotIt": "Ok, ci sarò",
+    "openTrade": "Apri lo scambio",
+    "reminderTodayTitle": "Oggi hai lo scambio con {{username}}"
   }
 }

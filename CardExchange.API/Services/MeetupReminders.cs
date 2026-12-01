@@ -7,8 +7,9 @@ using Microsoft.EntityFrameworkCore;
 namespace CardExchange.API.Services
 {
     /// <summary>
-    /// Promemoria degli appuntamenti confermati: uno entro le 24 ore precedenti e, un'ora dopo l'incontro,
-    /// l'invito a confermare lo scambio se non è ancora stato completato. Ogni messaggio parte una sola volta.
+    /// Promemoria degli appuntamenti: uno nelle 24 ore precedenti (anche per quelli proposti e non ancora confermati,
+    /// con l'invito a confermare per chi deve rispondere) e, un'ora dopo l'incontro confermato, l'invito a confermare
+    /// lo scambio se non è ancora stato completato. Ogni messaggio parte una sola volta.
     /// </summary>
     public class MeetupReminders
     {
@@ -31,14 +32,28 @@ namespace CardExchange.API.Services
             var upcoming = await _context.TradeMeetups
                 .Include(m => m.TradeOffer).ThenInclude(o => o.Sender)
                 .Include(m => m.TradeOffer).ThenInclude(o => o.Receiver)
-                .Where(m => m.Status == MeetupStatus.Accepted && m.ReminderSentAt == null
+                .Where(m => (m.Status == MeetupStatus.Accepted || m.Status == MeetupStatus.Proposed) && m.ReminderSentAt == null
+                            && m.TradeOffer.Status == TradeOfferStatus.Accepted
                             && m.ScheduledAt > nowUtc && m.ScheduledAt <= nowUtc + ReminderWindow)
                 .ToListAsync(ct);
 
             foreach (var m in upcoming)
             {
-                await NotifyBothAsync(m, "Promemoria appuntamento", tz =>
-                    $"Ricorda l'incontro {TimeZones.FormatWhen(m.ScheduledAt, tz)} a {m.LocationName}. Porta le carte dello scambio #{m.TradeOfferId}.");
+                if (m.Status == MeetupStatus.Accepted)
+                {
+                    await NotifyBothAsync(m, "Promemoria appuntamento", tz =>
+                        $"Ricorda l'incontro {TimeZones.FormatWhen(m.ScheduledAt, tz)} a {m.LocationName}. Porta le carte dello scambio #{m.TradeOfferId}.");
+                }
+                else
+                {
+                    // Proposto ma non ancora confermato: chi deve rispondere viene invitato a confermare
+                    var proposer = m.ProposedById == m.TradeOffer.SenderId ? m.TradeOffer.Sender : m.TradeOffer.Receiver;
+                    var other = m.ProposedById == m.TradeOffer.SenderId ? m.TradeOffer.Receiver : m.TradeOffer.Sender;
+                    await NotifyAsync(m, other.Id, "Promemoria appuntamento",
+                        $"{proposer.Username} ti aspetta {TimeZones.FormatWhen(m.ScheduledAt, other.TimeZone)} a {m.LocationName}. Conferma l'incontro nell'app, o proponi un altro orario.");
+                    await NotifyAsync(m, proposer.Id, "Promemoria appuntamento",
+                        $"Ricorda l'incontro {TimeZones.FormatWhen(m.ScheduledAt, proposer.TimeZone)} a {m.LocationName}: {other.Username} non l'ha ancora confermato.");
+                }
                 m.ReminderSentAt = nowUtc;
             }
 
@@ -110,6 +125,18 @@ namespace CardExchange.API.Services
 
         /// <summary>Ora (italiana) da cui parte l'avviso giornaliero ai negozi.</summary>
         public const int StoreDigestHour = 8;
+
+        private async Task NotifyAsync(TradeMeetup m, int userId, string title, string body)
+        {
+            try
+            {
+                await _notifications.SendAsync(userId, NotificationType.MeetupUpdate, title, body, m.TradeOfferId, "TradeOffer");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Promemoria appuntamento {MeetupId} non inviato a {UserId}", m.Id, userId);
+            }
+        }
 
         private async Task NotifyBothAsync(TradeMeetup m, string title, Func<string?, string> body)
         {

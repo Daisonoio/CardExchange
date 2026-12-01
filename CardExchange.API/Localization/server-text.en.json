@@ -666,5 +666,7 @@
   "Spiega in poche parole cosa è successo": "Explain briefly what happened",
   "Scambio non concluso": "Trade not concluded",
   "{0} ha indicato che lo scambio #{1} non è avvenuto. Se non è così scrivi al supporto.": "{0} reported that trade #{1} did not happen. If that's not right, contact support.",
-  "Prima di accettare scegli dove e quando incontrarvi": "Before accepting, choose where and when to meet"
+  "Prima di accettare scegli dove e quando incontrarvi": "Before accepting, choose where and when to meet",
+  "{0} ti aspetta {when} a {1}. Conferma l'incontro nell'app, o proponi un altro orario.": "{0} is expecting you {when} at {1}. Confirm the meetup in the app, or suggest another time.",
+  "Ricorda l'incontro {when} a {0}: {1} non l'ha ancora confermato.": "Remember the meetup {when} at {0}: {1} hasn't confirmed it yet."
 }

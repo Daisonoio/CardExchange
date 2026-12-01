@@ -221,6 +221,23 @@ export const insights = {
   mine: (days = 30) => client.get<{ days: number; minPeople: number; sections: InsightSection[] }>('/me/insights', { params: { days } }),
 };
 
+export interface MeetupAttentionItem {
+  meetupId: number;
+  tradeOfferId: number;
+  otherUsername: string;
+  scheduledAt: string;
+  locationName: string;
+  address?: string | null;
+  status: 'Proposed' | 'Accepted';
+  /** Proposta nata con l'accettazione dello scambio da parte dell'altro. */
+  withAcceptance: boolean;
+  proposedByMe: boolean;
+}
+/** Appuntamenti da mostrare all'apertura del sito: proposte a cui rispondere e promemoria delle prossime 24 ore. */
+export const meetupAttention = {
+  get: () => client.get<{ toAnswer: MeetupAttentionItem[]; upcoming: MeetupAttentionItem[] }>('/meetups/attention'),
+};
+
 export type TradeFailureReason = 'OtherNoShow' | 'OtherWithdrew' | 'CardsNotAsDescribed' | 'NoAgreement' | 'IChangedMind' | 'Safety' | 'Other';
 export interface AwaitingOutcome {
   tradeOfferId: number;
