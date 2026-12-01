@@ -152,7 +152,18 @@
       "theirStall": "{{username}}'s stall",
       "stallUntil": "there until {{time}}",
       "suggestedPlaces": "Suggested places for the trade"
-    }
+    },
+    "arrivedButton": "I'm here",
+    "arrivedLocating": "Checking your location…",
+    "arrivedHint": "Tap when you're there: we compare your phone's location with the place and only save that you arrived, never where you are.",
+    "youArrived": "You're there",
+    "otherArrived": "@{{username}} is there",
+    "otherNotYet": "@{{username}} hasn't checked in yet",
+    "geoUnavailable": "Your phone isn't sharing its location: allow it for this site and try again.",
+    "offerTitle": "{{store}}'s offer for people trading there",
+    "offerCode": "Your code: show it at the till if you buy something",
+    "offerUntil": "Valid until {{when}}",
+    "offerRedeemed": "Code already used"
   },
   "storeFill": {
     "title": "Complete the trade at a store",
@@ -216,7 +227,8 @@
       "thanks": "The trade has been closed as not happened.",
       "thanksSafety": "The trade has been closed and your report reached the moderators.",
       "backToTrades": "Back to trades"
-    }
+    },
+    "bothArrived": "You were both there at the meetup time."
   },
   "accept": {
     "title": "Where and when will you meet?",

@@ -31,6 +31,16 @@ namespace CardExchange.API.Services.Stores
 
         public static readonly ReservationStatus[] ActiveStatuses = { ReservationStatus.Pending, ReservationStatus.Confirmed };
 
+        /// <summary>
+        /// Una prenotazione confermata e scaduta non si chiude da sola: il negozio dice se l'acquisto c'è stato
+        /// (popup a ogni accesso). Senza risposta dopo questo periodo si chiude come scaduta.
+        /// </summary>
+        public static readonly TimeSpan OutcomeGrace = TimeSpan.FromDays(14);
+
+        /// <summary>Confermata, scaduta e in attesa che il negozio dica com'è andata.</summary>
+        public static bool AwaitsStoreOutcome(Reservation r, DateTime nowUtc) =>
+            r.Status == ReservationStatus.Confirmed && r.ExpiresAt <= nowUtc;
+
         private readonly ApplicationDbContext _db;
         private readonly INotificationService _notifications;
         private readonly IUserBlockService _blocks;
@@ -93,7 +103,8 @@ namespace CardExchange.API.Services.Stores
             if (noShows.Count >= NoShowLimit && noShows[0] + NoShowPause > nowUtc)
                 throw new ReservationException($"Dopo {NoShowLimit} prenotazioni non ritirate puoi prenotare di nuovo dal {TimeZones.ToLocal(noShows[0] + NoShowPause, null):dd/MM/yyyy}");
 
-            var active = await _db.Reservations.CountAsync(r => r.UserId == userId && ActiveStatuses.Contains(r.Status));
+            // Le prenotazioni già scadute che aspettano l'esito dal negozio non tolgono posto all'utente
+            var active = await _db.Reservations.CountAsync(r => r.UserId == userId && ActiveStatuses.Contains(r.Status) && r.ExpiresAt > nowUtc);
             var max = await _entitlements.LimitAsync(userId, PlanLimit.ActiveReservations);
             if (active >= max) throw new ReservationException($"Hai già {max} prenotazioni attive: ritirale o annullane una");
 
@@ -172,6 +183,26 @@ namespace CardExchange.API.Services.Stores
             RequireActive(r);
             if (!string.Equals(code?.Trim(), r.PickupCode, StringComparison.OrdinalIgnoreCase))
                 throw new ReservationException("Il codice di ritiro non corrisponde");
+            await MarkPickedUpAsync(r, nowUtc);
+            return r;
+        }
+
+        /// <summary>
+        /// Esito deciso dal negozio, dalla pagina degli ordini o dal popup della prenotazione scaduta:
+        /// ritirata (la copia esce dalla quantità) oppure non ritirata (conta come mancata presentazione).
+        /// </summary>
+        public async Task<Reservation> CloseByStoreAsync(int id, int ownerId, bool pickedUp, DateTime nowUtc)
+        {
+            var r = await LoadAsync(id);
+            RequireOwner(r, ownerId);
+            RequireActive(r);
+            if (pickedUp) await MarkPickedUpAsync(r, nowUtc);
+            else await CloseAsync(r, ReservationStatus.NoShow, nowUtc);
+            return r;
+        }
+
+        private async Task MarkPickedUpAsync(Reservation r, DateTime nowUtc)
+        {
             await _db.InTransactionAsync(async () =>
             {
                 await _db.Cards.IgnoreQueryFilters().Where(c => c.Id == r.CardId).ExecuteUpdateAsync(s => s
@@ -184,7 +215,6 @@ namespace CardExchange.API.Services.Stores
                 r.ClosedAt = nowUtc;
                 await _db.SaveChangesAsync();
             });
-            return r;
         }
 
         public async Task<Reservation> CancelAsync(int id, int actingUserId, DateTime nowUtc)
@@ -221,11 +251,15 @@ namespace CardExchange.API.Services.Stores
             });
         }
 
-        /// <summary>Ogni 15 minuti: promemoria 6 ore prima della scadenza, poi scadenza e rilascio della quantità.</summary>
+        /// <summary>
+        /// Ogni 15 minuti: promemoria 6 ore prima della scadenza (solo prenotazioni confermate);
+        /// le prenotazioni mai confermate dal negozio scadono e liberano la carta; quelle confermate e scadute
+        /// aspettano l'esito dal negozio e si chiudono da sole solo dopo <see cref="OutcomeGrace"/>.
+        /// </summary>
         public async Task<(int Reminded, int Expired)> RunAsync(DateTime nowUtc, CancellationToken ct = default)
         {
             var remind = await _db.Reservations.Include(r => r.Store).Include(r => r.Card).ThenInclude(c => c.CardInfo).Include(r => r.User)
-                .Where(r => ActiveStatuses.Contains(r.Status) && r.ReminderSentAt == null && r.ExpiresAt > nowUtc && r.ExpiresAt <= nowUtc + ReminderBefore)
+                .Where(r => r.Status == ReservationStatus.Confirmed && r.ReminderSentAt == null && r.ExpiresAt > nowUtc && r.ExpiresAt <= nowUtc + ReminderBefore)
                 .ToListAsync(ct);
             foreach (var r in remind)
             {
@@ -235,13 +269,18 @@ namespace CardExchange.API.Services.Stores
             }
             if (remind.Count > 0) await _db.SaveChangesAsync(ct);
 
+            var graceLimit = nowUtc - OutcomeGrace;
             var expired = await _db.Reservations.Include(r => r.Store).Include(r => r.Card).ThenInclude(c => c.CardInfo)
-                .Where(r => ActiveStatuses.Contains(r.Status) && r.ExpiresAt <= nowUtc)
+                .Where(r => (r.Status == ReservationStatus.Pending && r.ExpiresAt <= nowUtc)
+                            || (r.Status == ReservationStatus.Confirmed && r.ExpiresAt <= graceLimit))
                 .ToListAsync(ct);
             foreach (var r in expired)
             {
+                var neverConfirmed = r.Status == ReservationStatus.Pending;
                 await CloseAsync(r, ReservationStatus.Expired, nowUtc);
-                await NotifyAsync(r.UserId, "Prenotazione scaduta", $"La prenotazione di {Name(r.Card)} da {r.Store.Name} è scaduta e la carta è tornata disponibile.", r.Id, "Reservation");
+                if (neverConfirmed)
+                    await NotifyAsync(r.UserId, "Prenotazione non confermata",
+                        $"{r.Store.Name} non ha confermato la prenotazione di {Name(r.Card)} in tempo: la prenotazione è scaduta.", r.Id, "Reservation");
             }
             return (remind.Count, expired.Count);
         }

@@ -152,7 +152,18 @@
       "theirStall": "Bancarella di {{username}}",
       "stallUntil": "è lì fino alle {{time}}",
       "suggestedPlaces": "Luoghi consigliati per lo scambio"
-    }
+    },
+    "arrivedButton": "Sono arrivato",
+    "arrivedLocating": "Controllo la posizione…",
+    "arrivedHint": "Premi quando sei sul posto: confrontiamo la posizione del telefono con il luogo e salviamo solo che sei arrivato, mai dove sei.",
+    "youArrived": "Sei sul posto",
+    "otherArrived": "@{{username}} è sul posto",
+    "otherNotYet": "@{{username}} non ha ancora segnalato l'arrivo",
+    "geoUnavailable": "Il telefono non condivide la posizione: attivala per questo sito e riprova.",
+    "offerTitle": "Offerta di {{store}} per chi scambia lì",
+    "offerCode": "Il tuo codice: mostralo in cassa se acquisti",
+    "offerUntil": "Valido fino a {{when}}",
+    "offerRedeemed": "Codice già usato"
   },
   "storeFill": {
     "title": "Completa lo scambio in negozio",
@@ -216,7 +227,8 @@
       "thanks": "Lo scambio è stato chiuso come non avvenuto.",
       "thanksSafety": "Lo scambio è stato chiuso e la segnalazione è arrivata ai moderatori.",
       "backToTrades": "Torna agli scambi"
-    }
+    },
+    "bothArrived": "Eravate entrambi sul posto all'ora dell'incontro."
   },
   "accept": {
     "title": "Dove e quando vi incontrate?",

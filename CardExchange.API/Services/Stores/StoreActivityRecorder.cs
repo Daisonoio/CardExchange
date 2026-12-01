@@ -19,7 +19,7 @@ namespace CardExchange.API.Services.Stores
 
     public class StoreActivityRecorder : IStoreActivityRecorder
     {
-        private static readonly HashSet<StoreActivityType> OncePerDay = new() { StoreActivityType.ProfileView, StoreActivityType.QrScan };
+        private static readonly HashSet<StoreActivityType> OncePerDay = new() { StoreActivityType.ProfileView, StoreActivityType.QrScan, StoreActivityType.StoreFillerShown };
         private readonly Channel<StoreActivity> _channel = Channel.CreateBounded<StoreActivity>(
             new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
         private readonly IMemoryCache _seen;

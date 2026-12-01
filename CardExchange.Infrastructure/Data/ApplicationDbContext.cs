@@ -42,6 +42,7 @@ namespace CardExchange.Infrastructure.Data
         public DbSet<UserActiveDay> UserActiveDays { get; set; }
         public DbSet<StoreDemandSnapshot> StoreDemandSnapshots { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<TraderOfferCode> TraderOfferCodes { get; set; }
         public DbSet<CardImageFingerprint> CardImageFingerprints { get; set; }
         public DbSet<Promotion> Promotions { get; set; }
         public DbSet<SellerShowcase> SellerShowcases { get; set; }
@@ -446,6 +447,19 @@ namespace CardExchange.Infrastructure.Data
                 entity.HasOne(r => r.Store).WithMany().HasForeignKey(r => r.StoreId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(r => r.Card).WithMany().HasForeignKey(r => r.CardId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<TraderOfferCode>(entity =>
+            {
+                entity.HasIndex(c => new { c.StoreId, c.Code }).IsUnique();
+                entity.HasIndex(c => new { c.TradeMeetupId, c.UserId }).IsUnique();
+                entity.HasIndex(c => new { c.StoreId, c.RedeemedAt });
+                entity.Property(c => c.Code).HasMaxLength(8);
+                entity.Property(c => c.OfferText).HasMaxLength(120);
+                entity.Property(c => c.AmountEur).HasPrecision(10, 2);
+                entity.HasOne(c => c.Store).WithMany().HasForeignKey(c => c.StoreId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(c => c.TradeMeetup).WithMany().HasForeignKey(c => c.TradeMeetupId).OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<AdminAuditEntry>(entity =>

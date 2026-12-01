@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarClock, CalendarPlus, MapPin } from 'lucide-react';
+import { CalendarClock, CalendarPlus, CheckCircle2, LocateFixed, MapPin, TicketPercent } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { formatDateTime } from '../../i18n/format';
-import { meetups } from '../../api';
+import { meetups, traderOffer } from '../../api';
 import MeetupForm, { type MeetupProposal } from './MeetupForm';
-import type { TradeMeetup } from '../../types';
+import type { MeetupStoreOffer, TradeMeetup } from '../../types';
 import { apiErrorMessage } from '../../utils/apiError';
 import Button from '../ui/Button';
 
@@ -59,6 +59,32 @@ export default function MeetupPanel({ tradeOfferId, userId, otherUsername }: { t
   useEffect(() => { load(); }, [load]);
 
   const active = list?.find((m) => m.status === 'Proposed' || m.status === 'Accepted');
+  const [offer, setOffer] = useState<MeetupStoreOffer | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  // Offerta del negozio per chi scambia lì, con il codice personale (solo per incontri confermati in negozio)
+  const offerMeetupId = active?.status === 'Accepted' && active.storeId ? active.id : null;
+  useEffect(() => {
+    if (offerMeetupId == null) { setOffer(null); return; }
+    traderOffer.forMeetup(tradeOfferId, offerMeetupId)
+      .then(({ data }) => setOffer(data ? data : null))
+      .catch(() => setOffer(null));
+  }, [tradeOfferId, offerMeetupId]);
+
+  /** "Sono arrivato": posizione dal telefono, il server la confronta col luogo e salva solo l'esito. */
+  const checkIn = (m: TradeMeetup) => {
+    if (!('geolocation' in navigator)) { setError(t('meetup.geoUnavailable')); return; }
+    setLocating(true);
+    setError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        run(() => meetups.arrived(tradeOfferId, m.id, { latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy }));
+      },
+      () => { setLocating(false); setError(t('meetup.geoUnavailable')); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
+    );
+  };
   const lastDeclined = !active ? list?.find((m) => m.status === 'Declined') : undefined;
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -118,6 +144,38 @@ export default function MeetupPanel({ tradeOfferId, userId, otherUsername }: { t
             )}
           </div>
 
+          {active.status === 'Accepted' && (active.canCheckIn || active.meArrived || active.otherArrived) && (
+            <div className="rounded-xl bg-surface-raised p-2.5 space-y-1.5">
+              {active.meArrived ? (
+                <p className="text-sm font-semibold text-green-700 flex items-center gap-1.5"><CheckCircle2 size={16} /> {t('meetup.youArrived')}</p>
+              ) : active.canCheckIn && (
+                <>
+                  <Button size="sm" className="w-full" isLoading={locating} disabled={busy || locating} onClick={() => checkIn(active)}>
+                    <LocateFixed size={15} /> {locating ? t('meetup.arrivedLocating') : t('meetup.arrivedButton')}
+                  </Button>
+                  <p className="text-[11px] text-text-muted">{t('meetup.arrivedHint')}</p>
+                </>
+              )}
+              <p className={`text-xs ${active.otherArrived ? 'text-green-700 font-semibold' : 'text-text-muted'}`}>
+                {active.otherArrived ? t('meetup.otherArrived', { username: otherUsername }) : t('meetup.otherNotYet', { username: otherUsername })}
+              </p>
+            </div>
+          )}
+          {offer && (
+            <div className="rounded-xl border border-primary/40 bg-primary/10 p-2.5 space-y-1">
+              <p className="text-xs font-semibold text-text flex items-center gap-1.5"><TicketPercent size={15} className="text-primary" /> {t('meetup.offerTitle', { store: offer.storeName })}</p>
+              <p className="text-sm font-bold text-text">{offer.text}</p>
+              {offer.redeemed ? (
+                <p className="text-xs text-text-muted">{t('meetup.offerRedeemed')}</p>
+              ) : (
+                <>
+                  <p className="text-[11px] text-text-secondary">{t('meetup.offerCode')}</p>
+                  <p className="text-2xl font-mono font-bold tracking-[0.3em] text-primary">{offer.code}</p>
+                  <p className="text-[11px] text-text-muted first-letter:uppercase">{t('meetup.offerUntil', { when: formatWhen(offer.expiresAt) })}</p>
+                </>
+              )}
+            </div>
+          )}
           {active.status === 'Proposed' && active.proposedById !== userId ? (
             <div className="grid grid-cols-2 gap-1.5">
               <Button size="sm" disabled={busy} onClick={() => run(() => meetups.accept(tradeOfferId, active.id))}>{t('meetup.accept')}</Button>

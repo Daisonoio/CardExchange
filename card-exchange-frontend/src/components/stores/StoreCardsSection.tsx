@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Heart, Loader2, Search, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Heart, Loader2, Search, ShoppingBag } from 'lucide-react';
 import { reservations } from '../../api';
 import type { Reservation, StoreCardItem } from '../../types';
 import { conditionLabel } from '../../types';
@@ -32,6 +32,8 @@ export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWant
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Reservation | null>(null);
+  // La prenotazione vale solo quando il negozio la accetta: si conferma di averlo letto prima di prenotare
+  const [understood, setUnderstood] = useState(false);
   const [counts, setCounts] = useState<{ all: number; wanted: number }>({ all: 0, wanted: 0 });
 
   const load = useCallback((q: string, p: number) => {
@@ -55,6 +57,7 @@ export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWant
     setQuantity(1);
     setError(null);
     setDone(null);
+    setUnderstood(false);
   };
 
   const reserve = async () => {
@@ -139,6 +142,7 @@ export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWant
         {selected && (done ? (
           <div className="space-y-3 text-center">
             <CheckCircle2 size={32} className="mx-auto text-green-600" />
+            <p role="status" className="text-sm p-3 rounded-xl bg-amber-50 text-amber-800 text-left">{t('sheet.donePending')}</p>
             <p className="text-sm text-text-secondary">{t('sheet.doneText')}</p>
             <p className="text-3xl font-mono font-bold tracking-[0.3em] text-text">{done.pickupCode}</p>
             <p className="text-xs text-text-secondary first-letter:uppercase">{t('until', { when: dateTime(done.expiresAt, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })}</p>
@@ -158,8 +162,16 @@ export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWant
               </label>
             )}
             <p className="text-xs text-text-muted">{t('sheet.howItWorks')}</p>
+            <div role="note" className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 space-y-2">
+              <p className="text-sm font-semibold flex items-center gap-1.5"><AlertTriangle size={16} className="shrink-0" /> {t('sheet.notValidTitle')}</p>
+              <p className="text-xs">{t('sheet.notValidText')}</p>
+              <label className="flex items-start gap-2 text-xs font-semibold">
+                <input type="checkbox" className="mt-0.5 w-4 h-4 accent-primary" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
+                {t('sheet.understood')}
+              </label>
+            </div>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-            <Button className="w-full" isLoading={busy} onClick={reserve}>{t('sheet.confirm')}</Button>
+            <Button className="w-full" isLoading={busy} disabled={!understood} onClick={reserve}>{t('sheet.confirm')}</Button>
           </div>
         ))}
       </BottomSheet>

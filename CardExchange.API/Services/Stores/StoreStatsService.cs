@@ -16,6 +16,10 @@ namespace CardExchange.API.Services.Stores
         public int TradesCompletedAtStore { get; set; }
         public int EventRegistrations { get; set; }
         public int EventCheckIns { get; set; }
+        /// <summary>Persone diverse che hanno detto "Sono arrivato" a un incontro in negozio (presenza verificata col GPS).</summary>
+        public int VerifiedArrivals { get; set; }
+        /// <summary>"Completa lo scambio": persone diverse a cui è stata proposta una carta del negozio.</summary>
+        public int StoreFillerShown { get; set; }
     }
 
     /// <summary>Statistiche di un negozio in un periodo, dalle attività registrate e dalle registrazioni dal QR.</summary>
@@ -34,7 +38,8 @@ namespace CardExchange.API.Services.Stores
             int Count(StoreActivityType t) => rows.Count(r => r.Type == t);
             var broughtIn = rows
                 .Where(r => (r.Type == StoreActivityType.MeetupCompleted || r.Type == StoreActivityType.EventCheckIn
-                             || r.Type == StoreActivityType.ReservationPickedUp || r.Type == StoreActivityType.BuyOfferCompleted) && r.UserId != null)
+                             || r.Type == StoreActivityType.ReservationPickedUp || r.Type == StoreActivityType.BuyOfferCompleted
+                             || r.Type == StoreActivityType.MeetupArrival || r.Type == StoreActivityType.TraderOfferRedeemed) && r.UserId != null)
                 .Select(r => r.UserId!.Value)
                 .Distinct()
                 .Count();
@@ -50,8 +55,12 @@ namespace CardExchange.API.Services.Stores
                 // Ogni scambio concluso registra le due persone: si contano gli incontri
                 TradesCompletedAtStore = rows.Where(r => r.Type == StoreActivityType.MeetupCompleted).Select(r => r.RefId).Distinct().Count(),
                 EventRegistrations = Count(StoreActivityType.EventRegistration),
-                EventCheckIns = Count(StoreActivityType.EventCheckIn)
+                EventCheckIns = Count(StoreActivityType.EventCheckIn),
+                VerifiedArrivals = DistinctUsers(StoreActivityType.MeetupArrival),
+                StoreFillerShown = DistinctUsers(StoreActivityType.StoreFillerShown)
             };
+
+            int DistinctUsers(StoreActivityType t) => rows.Where(r => r.Type == t && r.UserId != null).Select(r => r.UserId).Distinct().Count();
         }
     }
 }

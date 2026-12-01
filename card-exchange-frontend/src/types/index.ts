@@ -766,6 +766,37 @@ export interface TradeMeetup {
   createdAt: string;
   respondedAt?: string;
   storeId?: number | null;
+  /** "Sono arrivato": solo l'esito, mai la posizione. */
+  meArrived?: boolean;
+  otherArrived?: boolean;
+  /** Adesso si può dire "Sono arrivato". */
+  canCheckIn?: boolean;
+}
+
+/** Offerta del negozio per chi ha un incontro lì, con il codice personale da mostrare in cassa. */
+export interface MeetupStoreOffer {
+  storeId: number;
+  storeName: string;
+  text: string;
+  code: string;
+  expiresAt: string;
+  redeemed: boolean;
+}
+
+export interface TraderOfferSettings {
+  text?: string | null;
+  active: boolean;
+  last30Days: { given: number; redeemed: number; amountEur: number };
+}
+
+export interface TopRequestedCard {
+  cardInfoId: number;
+  name: string;
+  setName?: string | null;
+  imageUrl?: string | null;
+  people: number;
+  requests: number;
+  pickedUp: number;
 }
 
 // === Negozi ===
@@ -1128,6 +1159,10 @@ export interface Reservation {
   pickupCode?: string | null;
   /** Solo per il negozio. */
   username?: string | null;
+  /** Confermata e scaduta: il negozio deve dire se l'acquisto c'è stato. */
+  awaitingOutcome?: boolean;
+  /** Carta comprata per pareggiare uno scambio. */
+  fromTrade?: boolean;
 }
 
 const CONDITION_BY_NAME: Record<string, CardCondition> = {

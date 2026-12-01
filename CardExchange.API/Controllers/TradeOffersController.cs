@@ -236,6 +236,10 @@ namespace CardExchange.API.Controllers
             var gap = evaluation.Verdict == "favorsProposer" ? -evaluation.Difference : 0m;
             var excluded = offered.Select(o => o.CardId).Concat(request.RequestedCards.Select(r => r.CardId)).ToList();
             var items = gap > 0 ? await fillers.SuggestAsync(userId, request.ReceiverId, gap, excluded, DateTime.UtcNow) : Array.Empty<CardExchange.API.Services.Trades.StoreFillerDto>();
+            // Imbuto di "Completa lo scambio": a quante persone il negozio è stato proposto (una volta al giorno per persona)
+            var recorder = this.StoreActivity();
+            foreach (var item in items.GroupBy(i => i.StoreId).Select(g => g.First()))
+                recorder?.Record(item.StoreId, StoreActivityType.StoreFillerShown, userId, item.CardId);
             return Ok(new { gapEur = Math.Round(gap, 2), items });
         }
 

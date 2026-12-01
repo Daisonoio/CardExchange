@@ -15,7 +15,7 @@ Per accedere usa il nome utente (oppure l'email) e la password.
 | `test.collezionista2` | testcollezionista2@test.cardexchange.local | Collezionista | Utente | Controparte per scambi, chat e incontri con `test.collezionista` |
 | `test.minorenne` | testminorenne@test.cardexchange.local | Collezionista (15 anni) | Utente | Regole di sicurezza con i minorenni: chat solo dentro uno scambio, orari, incontri solo in negozio partner tra le 9 e le 20, niente promozioni profilate |
 | `test.venditore` | testvenditore@test.cardexchange.local | Venditore | Utente | Funzioni da venditore: vetrina (Banco), avvisi "Sono qui" |
-| `test.negozio` | testnegozio@test.cardexchange.local | Negozio | Utente | Titolare di **Negozio Test** (verificato e partner): QR, risultati, fedeltà, lista acquisti, prenotazioni, domanda locale, tornei |
+| `test.negozio` | testnegozio@test.cardexchange.local | Negozio | Utente | Titolare di **Negozio Test** (verificato e partner): QR, risultati, fedeltà, lista acquisti, ordini e prenotazioni (`/stores/1/reservations`), offerta per chi scambia in negozio, domanda locale, tornei |
 | `test.organizzatore` | testorganizzatore@test.cardexchange.local | Organizzatore | Utente | Creazione di eventi e gestione degli espositori |
 | `test.senzaeta` | testsenzaeta@test.cardexchange.local | Collezionista, data di nascita mancante | Utente | Al primo accesso l'app chiede la data di nascita prima di continuare |
 | `test.nonverificato` | testnonverificato@test.cardexchange.local | Collezionista, email da confermare | Utente | Avviso "Conferma la tua email" e reinvio del link |

@@ -277,6 +277,8 @@ export interface AwaitingOutcome {
   otherUsername: string;
   acceptedAt?: string | null;
   otherConfirmed: boolean;
+  /** Entrambi hanno detto "Sono arrivato" all'incontro. */
+  bothArrived?: boolean;
   youReceive: string[];
   youGive: string[];
 }
@@ -452,6 +454,9 @@ export const meetups = {
     client.post<import('../types').TradeMeetup>(`/tradeoffers/${tradeOfferId}/meetups/${meetupId}/decline`),
   cancel: (tradeOfferId: number, meetupId: number) =>
     client.post<import('../types').TradeMeetup>(`/tradeoffers/${tradeOfferId}/meetups/${meetupId}/cancel`),
+  /** "Sono arrivato": il server confronta la posizione col luogo e salva solo l'esito. */
+  arrived: (tradeOfferId: number, meetupId: number, position: { latitude: number; longitude: number; accuracy?: number }) =>
+    client.post<import('../types').TradeMeetup>(`/tradeoffers/${tradeOfferId}/meetups/${meetupId}/arrived`, position),
 };
 
 // === Notifiche push (Web Push) ===
@@ -487,6 +492,22 @@ export const reservations = {
   pickup: (id: number, code: string) => client.post<import('../types').Reservation>(`/reservations/${id}/pickup`, { code }),
   cancel: (id: number) => client.post<import('../types').Reservation>(`/reservations/${id}/cancel`),
   noShow: (id: number) => client.post<import('../types').Reservation>(`/reservations/${id}/no-show`),
+  /** Il negozio chiude senza codice: ritirata o non ritirata. */
+  close: (id: number, pickedUp: boolean) => client.post<import('../types').Reservation>(`/reservations/${id}/close`, { pickedUp }),
+  /** Prenotazioni confermate e scadute su cui il negozio deve dire com'è andata. */
+  storeAttention: () => client.get<import('../types').Reservation[]>('/reservations/store-attention'),
+  topCards: (storeId: number) => client.get<import('../types').TopRequestedCard[]>(`/stores/${storeId}/reservations/top-cards`),
+};
+
+export const traderOffer = {
+  get: (storeId: number) => client.get<import('../types').TraderOfferSettings>(`/stores/${storeId}/trader-offer`),
+  set: (storeId: number, text: string, active: boolean) =>
+    client.put<{ text?: string | null; active: boolean }>(`/stores/${storeId}/trader-offer`, { text, active }),
+  redeem: (storeId: number, code: string, amountEur?: number | null) =>
+    client.post<{ code: string; offerText: string; amountEur?: number | null }>(`/stores/${storeId}/trader-offer/redeem`, { code, amountEur }),
+  /** 204 (data vuoto) se per l'incontro non c'è un'offerta. */
+  forMeetup: (tradeOfferId: number, meetupId: number) =>
+    client.get<import('../types').MeetupStoreOffer | ''>(`/tradeoffers/${tradeOfferId}/meetups/${meetupId}/store-offer`),
 };
 
 export interface HomeStore { id: number; name: string; city: string; slug?: string | null; address: string }

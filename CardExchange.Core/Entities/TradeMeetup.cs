@@ -60,6 +60,12 @@ namespace CardExchange.Core.Entities
         /// <summary>Quando il negozio è stato avvisato dell'incontro.</summary>
         public DateTime? StoreNotifiedAt { get; set; }
 
+        /// <summary>"Sono arrivato" di chi ha inviato lo scambio: solo l'esito, mai la posizione.</summary>
+        public DateTime? SenderArrivedAt { get; set; }
+
+        /// <summary>"Sono arrivato" di chi ha ricevuto lo scambio.</summary>
+        public DateTime? ReceiverArrivedAt { get; set; }
+
         public virtual Store? Store { get; set; }
 
         [ForeignKey(nameof(TradeOfferId))]

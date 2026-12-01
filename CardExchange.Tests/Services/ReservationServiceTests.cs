@@ -162,19 +162,83 @@ public class ReservationServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Expiry_RemindsThenExpires_AndReleases()
+    public async Task Expiry_NeverConfirmed_ExpiresAndReleases_WithoutReminder()
     {
         await SeedAsync(copies: 1);
         await using var db = NewContext();
         var svc = Service(db);
         var r = await svc.CreateAsync(_storeId, _users[0], _cardId, 1, _now);
 
-        (await svc.RunAsync(r.ExpiresAt.AddHours(-5))).Should().Be((1, 0));
-        (await svc.RunAsync(r.ExpiresAt.AddHours(-4))).Should().Be((0, 0));
+        // Non confermata dal negozio: niente promemoria di ritiro (la prenotazione non è ancora valida)
+        (await svc.RunAsync(r.ExpiresAt.AddHours(-5))).Should().Be((0, 0));
         (await svc.RunAsync(r.ExpiresAt.AddMinutes(1))).Should().Be((0, 1));
         (await CardAsync()).ReservedQuantity.Should().Be(0);
         await using var check = NewContext();
         (await check.Reservations.SingleAsync()).Status.Should().Be(ReservationStatus.Expired);
+    }
+
+    [Fact]
+    public async Task Expiry_Confirmed_Reminds_ThenWaitsForStoreOutcome_UntilGrace()
+    {
+        await SeedAsync(copies: 1);
+        await using var db = NewContext();
+        var svc = Service(db);
+        var r = await svc.CreateAsync(_storeId, _users[0], _cardId, 1, _now);
+        await svc.ConfirmAsync(r.Id, _ownerId, _now);
+
+        (await svc.RunAsync(r.ExpiresAt.AddHours(-5))).Should().Be((1, 0));
+        (await svc.RunAsync(r.ExpiresAt.AddHours(-4))).Should().Be((0, 0));
+        // Scaduta ma confermata: resta in attesa dell'esito del negozio, la carta resta bloccata
+        (await svc.RunAsync(r.ExpiresAt.AddMinutes(1))).Should().Be((0, 0));
+        ReservationService.AwaitsStoreOutcome(r, r.ExpiresAt.AddMinutes(1)).Should().BeTrue();
+        (await CardAsync()).ReservedQuantity.Should().Be(1);
+        // Senza risposta per due settimane si chiude da sola
+        (await svc.RunAsync(r.ExpiresAt + ReservationService.OutcomeGrace + TimeSpan.FromMinutes(1))).Should().Be((0, 1));
+        (await CardAsync()).ReservedQuantity.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task CloseByStore_PickedUp_RemovesCopy_NotPickedUp_CountsAsNoShow()
+    {
+        await SeedAsync(copies: 2);
+        await using var db = NewContext();
+        var svc = Service(db);
+        var a = await svc.CreateAsync(_storeId, _users[0], _cardId, 1, _now);
+        var b = await svc.CreateAsync(_storeId, _users[1], _cardId, 1, _now);
+        await svc.ConfirmAsync(a.Id, _ownerId, _now);
+        await svc.ConfirmAsync(b.Id, _ownerId, _now);
+
+        // Solo il titolare del negozio
+        await svc.Invoking(s => s.CloseByStoreAsync(a.Id, _users[2], true, _now)).Should().ThrowAsync<UnauthorizedAccessException>();
+
+        (await svc.CloseByStoreAsync(a.Id, _ownerId, pickedUp: true, a.ExpiresAt.AddHours(1))).Status.Should().Be(ReservationStatus.PickedUp);
+        (await svc.CloseByStoreAsync(b.Id, _ownerId, pickedUp: false, b.ExpiresAt.AddHours(1))).Status.Should().Be(ReservationStatus.NoShow);
+        var card = await CardAsync();
+        card.Quantity.Should().Be(1);
+        card.ReservedQuantity.Should().Be(0);
+        await svc.Invoking(s => s.CloseByStoreAsync(a.Id, _ownerId, true, _now)).Should().ThrowAsync<ReservationException>();
+    }
+
+    [Fact]
+    public async Task OverdueReservation_DoesNotTakeAUsersSlot()
+    {
+        await SeedAsync(copies: 12);
+        await using var db = NewContext();
+        var svc = Service(db);
+        Reservation? last = null;
+        var full = false;
+        for (var i = 0; i < 10 && !full; i++)
+        {
+            try
+            {
+                last = await svc.CreateAsync(_storeId, _users[0], _cardId, 1, _now);
+                await svc.ConfirmAsync(last.Id, _ownerId, _now);
+            }
+            catch (ReservationException ex) when (ex.Message.Contains("prenotazioni attive")) { full = true; }
+        }
+        full.Should().BeTrue();
+        // Dopo la scadenza (in attesa dell'esito dal negozio) si può prenotare di nuovo
+        (await svc.CreateAsync(_storeId, _users[0], _cardId, 1, last!.ExpiresAt.AddHours(1))).Should().NotBeNull();
     }
 
     [Theory]

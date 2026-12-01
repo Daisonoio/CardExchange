@@ -11,7 +11,13 @@ namespace CardExchange.Core.Entities
         EventCheckIn = 7,
         ReservationCreated = 8,
         ReservationPickedUp = 9,
-        BuyOfferCompleted = 10
+        BuyOfferCompleted = 10,
+        /// <summary>"Sono arrivato": presenza verificata col GPS di chi si incontra in negozio (RefId = incontro).</summary>
+        MeetupArrival = 11,
+        /// <summary>Codice dell'offerta per chi scambia riscattato in cassa (RefId = codice).</summary>
+        TraderOfferRedeemed = 12,
+        /// <summary>"Completa lo scambio": carta del negozio proposta a chi prepara uno scambio (RefId = carta).</summary>
+        StoreFillerShown = 13
     }
 
     /// <summary>

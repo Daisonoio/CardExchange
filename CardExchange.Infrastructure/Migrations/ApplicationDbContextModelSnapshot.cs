@@ -2877,6 +2877,13 @@ namespace CardExchange.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("TraderOffer")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("TraderOfferActive")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -3521,6 +3528,9 @@ namespace CardExchange.Infrastructure.Migrations
                     b.Property<int>("ProposedById")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ReceiverArrivedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("ReminderSentAt")
                         .HasColumnType("datetime2");
 
@@ -3528,6 +3538,9 @@ namespace CardExchange.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("ScheduledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SenderArrivedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
@@ -3808,6 +3821,67 @@ namespace CardExchange.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_TradeReview_DifferentUsers", "[ReviewerId] != [ReviewedUserId]");
                         });
+                });
+
+            modelBuilder.Entity("CardExchange.Core.Entities.TraderOfferCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("AmountEur")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OfferText")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime?>("RedeemedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TradeMeetupId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("StoreId", "Code")
+                        .IsUnique();
+
+                    b.HasIndex("StoreId", "RedeemedAt");
+
+                    b.HasIndex("TradeMeetupId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("TraderOfferCodes");
                 });
 
             modelBuilder.Entity("CardExchange.Core.Entities.User", b =>
@@ -5107,6 +5181,33 @@ namespace CardExchange.Infrastructure.Migrations
                     b.Navigation("Reviewer");
 
                     b.Navigation("TradeOffer");
+                });
+
+            modelBuilder.Entity("CardExchange.Core.Entities.TraderOfferCode", b =>
+                {
+                    b.HasOne("CardExchange.Core.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CardExchange.Core.Entities.TradeMeetup", "TradeMeetup")
+                        .WithMany()
+                        .HasForeignKey("TradeMeetupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CardExchange.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+
+                    b.Navigation("TradeMeetup");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("CardExchange.Core.Entities.User", b =>

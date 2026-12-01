@@ -29,6 +29,17 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   (es. "ha accettato il tuo scambio" con luogo e data; tornano finché non si risponde), promemoria degli incontri nelle prossime 24 ore
   (una volta) ed esito degli scambi. Promemoria anche come notifica il giorno prima (`MeetupReminders`), pure per gli incontri non ancora confermati.
 
+## Incontri in negozio e ordini
+- "Sono arrivato" (`MeetupsController` `/arrived`, `Core/Rules/MeetupArrival.cs`): ognuno dei due, da un'ora prima a tre ore dopo l'incontro confermato,
+  manda la posizione del telefono; il server la confronta col luogo (250 m) e salva solo l'esito (`SenderArrivedAt`/`ReceiverArrivedAt`), mai le coordinate.
+  Il negozio non fa nulla: conta come presenza verificata nelle sue statistiche. Se entrambi sono arrivati, il popup dell'esito arriva 2 ore dopo l'incontro con "Sì" già proposto.
+- "Offerta per chi scambia da te" (`TraderOfferService`, `TraderOfferCode`): facoltativa, la imposta il negozio; chi ha un incontro confermato lì
+  vede l'offerta e un codice personale, il negozio lo riscatta in cassa solo quando vende (importo facoltativo, solo per le statistiche). Nessun pagamento nell'app.
+- Prenotazioni ("Prenota e ritira"): prima di prenotare l'utente conferma di aver letto che la prenotazione vale solo quando il negozio la accetta.
+  Quelle mai confermate scadono da sole; quelle confermate e scadute aspettano l'esito dal negozio (popup a ogni accesso, `/api/reservations/store-attention`,
+  chiusura con `/close`) e si chiudono da sole solo dopo 14 giorni. Pagina "Ordini" del negozio (`/stores/:id/reservations`): ordini per cliente,
+  carte più richieste, offerta e riscatto dei codici. Imbuto di "Completa lo scambio": proposte (`StoreFillerShown`), aggiunte, ritirate, con valore in euro.
+
 ## Esito degli scambi
 - Scambio accettato: dopo 48 ore (o 2 ore dopo l'appuntamento confermato, se più tardi) a ogni apertura del sito un popup chiede
   a chi non ha ancora confermato se è avvenuto (`TradeOutcomeRules`, `TradeOutcomesController`); i popup si accodano.

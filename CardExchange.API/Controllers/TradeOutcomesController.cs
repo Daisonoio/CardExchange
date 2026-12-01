@@ -50,12 +50,19 @@ namespace CardExchange.API.Controllers
             var ids = offers.Select(o => o.Id).ToList();
             var meetups = await _db.TradeMeetups.AsNoTracking()
                 .Where(m => ids.Contains(m.TradeOfferId) && m.Status == MeetupStatus.Accepted)
-                .GroupBy(m => m.TradeOfferId)
-                .Select(g => new { TradeOfferId = g.Key, At = g.Max(m => m.ScheduledAt) })
-                .ToDictionaryAsync(x => x.TradeOfferId, x => (DateTime?)x.At);
+                .Select(m => new { m.TradeOfferId, m.ScheduledAt, Both = m.SenderArrivedAt != null && m.ReceiverArrivedAt != null })
+                .ToListAsync();
+            // Ultimo appuntamento confermato di ogni scambio e se entrambi hanno detto "Sono arrivato"
+            var lastMeetup = meetups.GroupBy(m => m.TradeOfferId)
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(m => m.ScheduledAt).First());
 
             var due = offers
-                .Select(o => new { Offer = o, AskFrom = TradeOutcomeRules.AskFrom(o.ResponseDate ?? o.UpdatedAt ?? o.CreatedAt, meetups.GetValueOrDefault(o.Id)) })
+                .Select(o =>
+                {
+                    var m = lastMeetup.GetValueOrDefault(o.Id);
+                    var both = m?.Both ?? false;
+                    return new { Offer = o, BothArrived = both, AskFrom = TradeOutcomeRules.AskFrom(o.ResponseDate ?? o.UpdatedAt ?? o.CreatedAt, m?.ScheduledAt, both) };
+                })
                 .Where(x => x.AskFrom <= now)
                 .OrderBy(x => x.AskFrom)
                 .Select(x =>
@@ -72,6 +79,8 @@ namespace CardExchange.API.Controllers
                         otherUsername = other?.Username ?? string.Empty,
                         acceptedAt = o.ResponseDate,
                         otherConfirmed = iAmSender ? o.ReceiverConfirmedAt != null : o.SenderConfirmedAt != null,
+                        // Entrambi hanno detto "Sono arrivato": il popup propone già "Sì"
+                        bothArrived = x.BothArrived,
                         youReceive = receive.Select(i => i.Card?.CardInfo?.Name ?? string.Empty).ToList(),
                         youGive = give.Select(i => i.Card?.CardInfo?.Name ?? string.Empty).ToList()
                     };

@@ -19,5 +19,12 @@ namespace CardExchange.Core.Rules
             var fromMeetup = confirmedMeetupUtc.Value + AfterMeetup;
             return fromMeetup > fromAcceptance ? fromMeetup : fromAcceptance;
         }
+
+        /// <summary>
+        /// Con "Sono arrivato" di entrambi non serve aspettare le 48 ore: ci si è visti davvero,
+        /// si chiede 2 ore dopo l'appuntamento (con "Sì" già proposto).
+        /// </summary>
+        public static DateTime AskFrom(DateTime acceptedAtUtc, DateTime? confirmedMeetupUtc, bool bothArrived) =>
+            bothArrived && confirmedMeetupUtc != null ? confirmedMeetupUtc.Value + AfterMeetup : AskFrom(acceptedAtUtc, confirmedMeetupUtc);
     }
 }

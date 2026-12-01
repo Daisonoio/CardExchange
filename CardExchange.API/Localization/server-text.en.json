@@ -675,5 +675,20 @@
   "Devi accettare i termini d'uso e prendere visione dell'informativa privacy": "You must accept the terms of use and read the privacy notice",
   "Documento non trovato": "Document not found",
   "Testo non trovato": "Text not found",
-  "Esiste già questa versione: cambia il numero di versione o modifica quella esistente": "This version already exists: change the version number or edit the existing one"
+  "Esiste già questa versione: cambia il numero di versione o modifica quella esistente": "This version already exists: change the version number or edit the existing one",
+  "Prenotazione non confermata": "Reservation not confirmed",
+  "{0} non ha confermato la prenotazione di {1} in tempo: la prenotazione è scaduta.": "{0} didn't confirm your reservation for {1} in time: the reservation has expired.",
+  "Ti aspetta all'incontro": "Waiting for you at the meetup",
+  "{0} è già sul posto: {1}.": "{0} is already there: {1}.",
+  "L'incontro non è confermato": "The meetup isn't confirmed",
+  "Puoi segnalare l'arrivo da un'ora prima a tre ore dopo l'incontro": "You can check in from one hour before to three hours after the meetup",
+  "Per questo luogo non c'è una posizione da confrontare": "This place has no location to compare with",
+  "La posizione del telefono è troppo imprecisa: riprova all'aperto o attiva il GPS": "Your phone's location is too imprecise: try again outdoors or turn on GPS",
+  "Sembra che tu non sia ancora sul posto: riprova quando sei arrivato": "It looks like you're not there yet: try again when you arrive",
+  "Scrivi l'offerta, ad esempio \"-10% sulle buste\"": "Write the offer, for example \"10% off booster packs\"",
+  "L'offerta può avere al massimo {n} caratteri": "The offer can be at most {n} characters",
+  "Codice non trovato": "Code not found",
+  "Codice già usato": "Code already used",
+  "Codice scaduto": "Code expired",
+  "Riprova tra poco": "Try again shortly"
 }

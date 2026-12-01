@@ -81,6 +81,11 @@ namespace CardExchange.Core.Entities
         [MaxLength(80)]
         public string? Slug { get; set; }
 
+        /// <summary>Offerta facoltativa per chi fissa uno scambio in negozio (es. "-10% sulle buste"). Si riscatta in cassa con un codice.</summary>
+        [MaxLength(120)]
+        public string? TraderOffer { get; set; }
+        public bool TraderOfferActive { get; set; }
+
         public virtual User Owner { get; set; } = null!;
 
         public virtual ICollection<Event> Events { get; set; } = new List<Event>();

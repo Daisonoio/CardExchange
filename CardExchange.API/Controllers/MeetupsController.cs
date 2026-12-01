@@ -105,6 +105,11 @@ namespace CardExchange.API.Controllers
             public DateTime CreatedAt { get; set; }
             public DateTime? RespondedAt { get; set; }
             public int? StoreId { get; set; }
+            /// <summary>"Sono arrivato": solo l'esito, per me e per l'altro partecipante.</summary>
+            public bool MeArrived { get; set; }
+            public bool OtherArrived { get; set; }
+            /// <summary>Si può dire "Sono arrivato" adesso (incontro confermato, vicino all'orario, luogo con posizione).</summary>
+            public bool CanCheckIn { get; set; }
         }
 
         /// <summary>
@@ -209,7 +214,8 @@ namespace CardExchange.API.Controllers
                 .Where(m => m.TradeOfferId == tradeOfferId)
                 .OrderByDescending(m => m.CreatedAt)
                 .ToListAsync();
-            return Ok(meetups.Select(ToDto));
+            var me = CurrentUserId();
+            return Ok(meetups.Select(m => ToDto(m, offer, me)));
         }
 
         /// <summary>Propone un appuntamento (sostituisce quello attivo, se presente). Solo per scambi accettati.</summary>
@@ -243,7 +249,7 @@ namespace CardExchange.API.Controllers
                 $"{me.Username} propone di incontrarvi {FormatWhen(meetup.ScheduledAt, TimeZoneOf(offer, otherId))} a {meetup.LocationName}.");
 
             meetup.ProposedBy = me;
-            return Ok(ToDto(meetup));
+            return Ok(ToDto(meetup, offer, userId));
         }
 
         [HttpPost("{meetupId:int}/accept")]
@@ -274,7 +280,7 @@ namespace CardExchange.API.Controllers
             var otherId = userId == offer.SenderId ? offer.ReceiverId : offer.SenderId;
             await NotifyAsync(otherId, offer.Id, "Appuntamento annullato",
                 $"{me.Username} ha annullato l'incontro di {FormatWhen(meetup.ScheduledAt, TimeZoneOf(offer, otherId))}.");
-            return Ok(ToDto(meetup));
+            return Ok(ToDto(meetup, offer, userId));
         }
 
         private async Task<ActionResult<MeetupDto>> RespondAsync(int tradeOfferId, int meetupId, bool accept)
@@ -306,7 +312,7 @@ namespace CardExchange.API.Controllers
                 accept
                     ? $"{me.Username} ha confermato l'incontro {FormatWhen(meetup.ScheduledAt, tz)} a {meetup.LocationName}."
                     : $"{me.Username} non può {FormatWhen(meetup.ScheduledAt, tz)}: proponete un altro orario.");
-            return Ok(ToDto(meetup));
+            return Ok(ToDto(meetup, offer, userId));
         }
 
         private CardExchange.API.Services.Trades.MeetupPlanner Planner =>
@@ -347,8 +353,61 @@ namespace CardExchange.API.Controllers
         private static string? TimeZoneOf(TradeOffer offer, int userId) =>
             userId == offer.SenderId ? offer.Sender?.TimeZone : offer.Receiver?.TimeZone;
 
-        private static MeetupDto ToDto(TradeMeetup m) => new()
+        public class ArrivedRequest
         {
+            [Range(-90, 90)] public double Latitude { get; set; }
+            [Range(-180, 180)] public double Longitude { get; set; }
+            /// <summary>Precisione dichiarata dal telefono, in metri.</summary>
+            public double? Accuracy { get; set; }
+        }
+
+        /// <summary>
+        /// "Sono arrivato": il telefono manda la posizione, il server controlla che sia vicino al luogo dell'incontro
+        /// e salva solo che la persona è arrivata (mai le coordinate). Se l'incontro è in un negozio, conta come presenza verificata.
+        /// </summary>
+        [HttpPost("{meetupId:int}/arrived")]
+        public async Task<ActionResult<MeetupDto>> Arrived(int tradeOfferId, int meetupId, [FromBody] ArrivedRequest request)
+        {
+            var (offer, error) = await LoadOfferForParticipantAsync(tradeOfferId);
+            if (offer == null) return error!;
+            var userId = CurrentUserId();
+            var now = DateTime.UtcNow;
+
+            var meetup = await _context.TradeMeetups.Include(m => m.ProposedBy)
+                .FirstOrDefaultAsync(m => m.Id == meetupId && m.TradeOfferId == tradeOfferId);
+            if (meetup == null) return NotFound(new { message = "Appuntamento non trovato" });
+            if (meetup.Status != MeetupStatus.Accepted)
+                return BadRequest(new { message = "L'incontro non è confermato" });
+            if (!MeetupArrival.IsOpen(meetup.ScheduledAt, now))
+                return BadRequest(new { message = "Puoi segnalare l'arrivo da un'ora prima a tre ore dopo l'incontro", code = "ARRIVAL_CLOSED" });
+            if (meetup.Latitude == null || meetup.Longitude == null)
+                return BadRequest(new { message = "Per questo luogo non c'è una posizione da confrontare", code = "ARRIVAL_NO_PLACE" });
+            if (request.Accuracy is > MeetupArrival.MaxAccuracyMeters)
+                return BadRequest(new { message = "La posizione del telefono è troppo imprecisa: riprova all'aperto o attiva il GPS", code = "ARRIVAL_INACCURATE" });
+            if (!MeetupArrival.IsNear(meetup.Latitude.Value, meetup.Longitude.Value, request.Latitude, request.Longitude, request.Accuracy))
+                return BadRequest(new { message = "Sembra che tu non sia ancora sul posto: riprova quando sei arrivato", code = "ARRIVAL_TOO_FAR" });
+
+            var iAmSender = userId == offer.SenderId;
+            var already = iAmSender ? meetup.SenderArrivedAt != null : meetup.ReceiverArrivedAt != null;
+            if (!already)
+            {
+                if (iAmSender) meetup.SenderArrivedAt = now; else meetup.ReceiverArrivedAt = now;
+                await _context.SaveChangesAsync();
+                if (meetup.StoreId != null)
+                    this.StoreActivity()?.Record(meetup.StoreId.Value, StoreActivityType.MeetupArrival, userId, meetup.Id);
+                var me = iAmSender ? offer.Sender : offer.Receiver;
+                var otherId = iAmSender ? offer.ReceiverId : offer.SenderId;
+                await NotifyAsync(otherId, offer.Id, "Ti aspetta all'incontro", $"{me.Username} è già sul posto: {meetup.LocationName}.");
+            }
+            return Ok(ToDto(meetup, offer, userId));
+        }
+
+        private static MeetupDto ToDto(TradeMeetup m, TradeOffer offer, int userId) => new()
+        {
+            MeArrived = (userId == offer.SenderId ? m.SenderArrivedAt : m.ReceiverArrivedAt) != null,
+            OtherArrived = (userId == offer.SenderId ? m.ReceiverArrivedAt : m.SenderArrivedAt) != null,
+            CanCheckIn = m.Status == MeetupStatus.Accepted && m.Latitude != null && m.Longitude != null
+                         && MeetupArrival.IsOpen(m.ScheduledAt, DateTime.UtcNow),
             Id = m.Id,
             TradeOfferId = m.TradeOfferId,
             ProposedById = m.ProposedById,

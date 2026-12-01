@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftRight, BellRing, CalendarCheck, CheckCircle2, MapPin, X } from 'lucide-react';
-import { meetupAttention, meetups, tradeOffers, type AwaitingOutcome, type MeetupAttentionItem } from '../../api';
+import { ArrowLeftRight, BellRing, CalendarCheck, CheckCircle2, MapPin, PackageCheck, X } from 'lucide-react';
+import { meetupAttention, meetups, reservations, tradeOffers, type AwaitingOutcome, type MeetupAttentionItem } from '../../api';
+import type { Reservation } from '../../types';
 import { formatDateTime } from '../../i18n/format';
 import { apiErrorMessage } from '../../utils/apiError';
 
 type Item =
   | { kind: 'proposal'; data: MeetupAttentionItem }
   | { kind: 'reminder'; data: MeetupAttentionItem }
-  | { kind: 'outcome'; data: AwaitingOutcome };
+  | { kind: 'outcome'; data: AwaitingOutcome }
+  | { kind: 'reservation'; data: Reservation };
 
 const SEEN_KEY = (meetupId: number) => `meetup-reminder-seen:${meetupId}`;
 const seen = (meetupId: number) => { try { return localStorage.getItem(SEEN_KEY(meetupId)) === '1'; } catch { return false; } };
@@ -23,7 +25,8 @@ const when = (iso: string) => {
  * Popup in coda all'apertura del sito (uno alla volta; chiuderne uno passa al successivo):
  * 1. proposte d'incontro a cui rispondere, es. "ha accettato il tuo scambio e propone luogo e data" (tornano finché non si risponde);
  * 2. promemoria degli incontri nelle prossime 24 ore (una volta sola);
- * 3. scambi accettati da più di 48 ore da confermare (tornano finché non si risponde).
+ * 3. scambi accettati da più di 48 ore da confermare (tornano finché non si risponde);
+ * 4. per i negozi: prenotazioni confermate con il tempo di ritiro scaduto, "l'acquisto c'è stato?" (tornano finché non si risponde).
  */
 export default function TradeOutcomePrompt() {
   const { t } = useTranslation('trades');
@@ -34,13 +37,14 @@ export default function TradeOutcomePrompt() {
 
   // Una sola volta per apertura del sito
   useEffect(() => {
-    Promise.allSettled([meetupAttention.get(), tradeOffers.awaitingOutcome()]).then(([att, out]) => {
+    Promise.allSettled([meetupAttention.get(), tradeOffers.awaitingOutcome(), reservations.storeAttention()]).then(([att, out, res]) => {
       const items: Item[] = [];
       if (att.status === 'fulfilled') {
         items.push(...att.value.data.toAnswer.map((d) => ({ kind: 'proposal' as const, data: d })));
         items.push(...att.value.data.upcoming.filter((d) => !seen(d.meetupId)).map((d) => ({ kind: 'reminder' as const, data: d })));
       }
       if (out.status === 'fulfilled') items.push(...out.value.data.map((d) => ({ kind: 'outcome' as const, data: d })));
+      if (res.status === 'fulfilled') items.push(...res.value.data.map((d) => ({ kind: 'reservation' as const, data: d })));
       setQueue(items);
     });
   }, []);
@@ -95,6 +99,20 @@ export default function TradeOutcomePrompt() {
     );
     primary = { label: t('prompt.gotIt'), onClick: next };
     secondary = { label: t('prompt.openTrade'), onClick: openTrades };
+  } else if (current.kind === 'reservation') {
+    const d = current.data;
+    icon = <PackageCheck size={20} />;
+    title = t('reservations:outcome.title');
+    body = (
+      <div className="flex gap-3 items-start">
+        {d.imageUrl && <img src={d.imageUrl} alt="" className="w-12 h-[68px] object-cover rounded-md shrink-0" />}
+        <p className="text-sm text-text-secondary">
+          {t('reservations:outcome.text', { username: d.username ?? '', card: `${d.quantity > 1 ? `${d.quantity}× ` : ''}${d.cardName}`, when: formatDateTime(d.expiresAt, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })}
+        </p>
+      </div>
+    );
+    primary = { label: t('reservations:outcome.yes'), onClick: () => act(() => reservations.close(d.id, true)) };
+    secondary = { label: t('reservations:outcome.no'), onClick: () => act(() => reservations.close(d.id, false)) };
   } else {
     const d = current.data;
     const list = (names: string[]) => names.filter(Boolean).join(', ') || '—';
@@ -103,6 +121,7 @@ export default function TradeOutcomePrompt() {
       <div className="space-y-1 text-xs text-text-secondary">
         <p><span className="text-text-muted">{t('outcome.youReceive')}</span> {list(d.youReceive)}</p>
         <p><span className="text-text-muted">{t('outcome.youGive')}</span> {list(d.youGive)}</p>
+        {d.bothArrived && <p className="text-primary font-semibold">{t('outcome.bothArrived')}</p>}
         {d.otherConfirmed && <p className="text-green-700 font-semibold">{t('outcome.otherConfirmed', { username: `@${d.otherUsername}` })}</p>}
       </div>
     );

@@ -64,6 +64,16 @@ namespace CardExchange.API.Services.Insights
             var added = await Both((a, b) => _db.TradeOfferStoreItems.CountAsync(i => i.StoreId == store.Id && i.CreatedAt >= a && i.CreatedAt < b, ct));
             var pickedFromTrades = await Both((a, b) => _db.TradeOfferStoreItems.CountAsync(i => i.StoreId == store.Id && i.Reservation != null
                 && i.Reservation.Status == ReservationStatus.PickedUp && i.Reservation.ClosedAt >= a && i.Reservation.ClosedAt < b, ct));
+            // Somme in memoria: SQLite (sviluppo) non somma i decimal nella query
+            async Task<(decimal Cur, decimal Prev)> BothEur(Func<DateTime, DateTime, Task<List<decimal?>>> f) =>
+                (Math.Round((await f(from, to)).Sum(v => v ?? 0), 2), Math.Round((await f(prevFrom, from)).Sum(v => v ?? 0), 2));
+            var addedValue = await BothEur((a, b) => _db.TradeOfferStoreItems.Where(i => i.StoreId == store.Id && i.CreatedAt >= a && i.CreatedAt < b)
+                .Select(i => i.PriceEur * i.Quantity).ToListAsync(ct));
+            var pickedValue = await BothEur((a, b) => _db.Reservations.Where(r => r.StoreId == store.Id && r.Status == ReservationStatus.PickedUp && r.ClosedAt >= a && r.ClosedAt < b)
+                .Select(r => r.PriceEur * r.Quantity).ToListAsync(ct));
+            var redeemed = await Both((a, b) => _db.TraderOfferCodes.CountAsync(c => c.StoreId == store.Id && c.RedeemedAt >= a && c.RedeemedAt < b, ct));
+            var redeemedValue = await BothEur((a, b) => _db.TraderOfferCodes.Where(c => c.StoreId == store.Id && c.RedeemedAt >= a && c.RedeemedAt < b)
+                .Select(c => c.AmountEur).ToListAsync(ct));
             var pickups = await Both((a, b) => _db.Reservations.CountAsync(r => r.StoreId == store.Id && r.Status == ReservationStatus.PickedUp && r.ClosedAt >= a && r.ClosedAt < b, ct));
             var stamps = await Both((a, b) => _db.LoyaltyStamps.CountAsync(s => s.LoyaltyCard.StoreId == store.Id && s.CreatedAt >= a && s.CreatedAt < b, ct));
             var homeCustomers = await _db.Users.CountAsync(u => u.HomeStoreId == store.Id, ct);
@@ -73,9 +83,15 @@ namespace CardExchange.API.Services.Insights
                 new("peopleBroughtIn", People(now.PeopleBroughtIn), People(prev.PeopleBroughtIn), People: true),
                 new("tradesAtStore", now.TradesCompletedAtStore, prev.TradesCompletedAtStore),
                 new("meetupsScheduled", now.MeetupsScheduled, prev.MeetupsScheduled),
+                new("verifiedArrivals", People(now.VerifiedArrivals), People(prev.VerifiedArrivals), People: true),
+                new("traderOfferRedeemed", redeemed.Cur, redeemed.Prev),
+                new("traderOfferAmount", redeemedValue.Cur, redeemedValue.Prev, Unit: "eur"),
+                new("storeCardsShown", People(now.StoreFillerShown), People(prev.StoreFillerShown), People: true),
                 new("storeCardsAdded", added.Cur, added.Prev),
+                new("storeCardsAddedValue", addedValue.Cur, addedValue.Prev, Unit: "eur"),
                 new("storeCardsPickedUp", pickedFromTrades.Cur, pickedFromTrades.Prev),
                 new("reservationsPickedUp", pickups.Cur, pickups.Prev),
+                new("reservationsValue", pickedValue.Cur, pickedValue.Prev, Unit: "eur"),
                 new("qrSignups", People(now.QrSignups), People(prev.QrSignups), People: true),
                 new("homeCustomers", People(homeCustomers), People: true),
                 new("newFollowers", People(now.NewFollowers), People(prev.NewFollowers), People: true),

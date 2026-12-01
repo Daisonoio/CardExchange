@@ -237,6 +237,7 @@ builder.Services.AddScoped<CardExchange.API.Services.Insights.RoleInsights>();
 builder.Services.AddScoped<CardExchange.API.Services.Legal.LegalTextService>();
 builder.Services.AddScoped<CardExchange.API.Services.ReferralRewards>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.ReservationService>();
+builder.Services.AddScoped<CardExchange.API.Services.Stores.TraderOfferService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.BuyListService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.LoyaltyService>();
 builder.Services.AddScoped<CardExchange.API.Services.Moderation.ChatSafety>();

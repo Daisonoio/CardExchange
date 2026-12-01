@@ -25,6 +25,7 @@ namespace CardExchange.API.Controllers
 
         public record CreateReservationRequest(int CardId, int Quantity = 1);
         public record PickupRequest(string Code);
+        public record CloseRequest(bool PickedUp);
 
         /// <summary>
         /// Carte disponibili del negozio (quelle in vendita o scambio del proprietario), con la quantità prenotabile.
@@ -145,6 +146,70 @@ namespace CardExchange.API.Controllers
             return r;
         });
 
+        /// <summary>Il negozio chiude la prenotazione senza codice: ritirata o non ritirata (anche dal popup di quelle scadute).</summary>
+        [HttpPost("api/reservations/{id:int}/close")]
+        public Task<IActionResult> Close(int id, [FromBody] CloseRequest request) => Act(id, async () =>
+        {
+            var r = await _reservations.CloseByStoreAsync(id, CurrentUserId(), request.PickedUp, DateTime.UtcNow);
+            if (request.PickedUp) this.StoreActivity()?.Record(r.StoreId, StoreActivityType.ReservationPickedUp, r.UserId, r.Id);
+            return r;
+        });
+
+        /// <summary>
+        /// Per il titolare: prenotazioni confermate con il tempo di ritiro scaduto, su cui dire se l'acquisto c'è stato.
+        /// Il popup le ripropone a ogni accesso finché non si risponde.
+        /// </summary>
+        [HttpGet("api/reservations/store-attention")]
+        public async Task<IActionResult> StoreAttention()
+        {
+            var me = CurrentUserId();
+            var now = DateTime.UtcNow;
+            var ids = await _context.Reservations.AsNoTracking()
+                .Where(r => r.Store.OwnerId == me && r.Status == ReservationStatus.Confirmed && r.ExpiresAt <= now)
+                .OrderBy(r => r.ExpiresAt).Select(r => r.Id).Take(20).ToListAsync();
+            return Ok(await ToDtosAsync(ids, includeUser: true));
+        }
+
+        /// <summary>
+        /// Carte del negozio più richieste negli ultimi 90 giorni: prenotazioni e carte aggiunte agli scambi
+        /// ("Completa lo scambio"). Si contano le persone diverse; solo il titolare.
+        /// </summary>
+        [HttpGet("api/stores/{storeId:int}/reservations/top-cards")]
+        public async Task<IActionResult> TopCards(int storeId)
+        {
+            var store = await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == storeId);
+            if (store == null) return NotFound(new { message = "Negozio non trovato" });
+            if (store.OwnerId != CurrentUserId()) return Forbid();
+            var since = DateTime.UtcNow.AddDays(-90);
+            var fromReservations = await _context.Reservations.AsNoTracking().IgnoreQueryFilters()
+                .Where(r => r.StoreId == storeId && r.CreatedAt >= since)
+                .Select(r => new { r.Card.CardInfoId, r.UserId, Picked = r.Status == ReservationStatus.PickedUp })
+                .ToListAsync();
+            var fromTrades = await _context.TradeOfferStoreItems.AsNoTracking().IgnoreQueryFilters()
+                .Where(i => i.StoreId == storeId && i.CreatedAt >= since)
+                .Select(i => new { i.Card.CardInfoId, UserId = i.TradeOffer.SenderId, Picked = false })
+                .ToListAsync();
+            var top = fromReservations.Concat(fromTrades)
+                .GroupBy(x => x.CardInfoId)
+                .Select(g => new { CardInfoId = g.Key, People = g.Select(x => x.UserId).Distinct().Count(), Requests = g.Count(), PickedUp = g.Count(x => x.Picked) })
+                .OrderByDescending(x => x.People).ThenByDescending(x => x.Requests)
+                .Take(10).ToList();
+            var infoIds = top.Select(t => t.CardInfoId).ToList();
+            var infos = await _context.CardInfos.AsNoTracking().Where(ci => infoIds.Contains(ci.Id))
+                .Select(ci => new { ci.Id, ci.Name, SetName = ci.CardSet.Name, ImageUrl = ci.ImageSmall ?? ci.ImageNormal ?? ci.ImageUrl })
+                .ToDictionaryAsync(ci => ci.Id);
+            return Ok(top.Where(t => infos.ContainsKey(t.CardInfoId)).Select(t => new
+            {
+                cardInfoId = t.CardInfoId,
+                name = infos[t.CardInfoId].Name,
+                setName = infos[t.CardInfoId].SetName,
+                imageUrl = infos[t.CardInfoId].ImageUrl,
+                people = t.People,
+                requests = t.Requests,
+                pickedUp = t.PickedUp
+            }));
+        }
+
         [HttpPost("api/reservations/{id:int}/cancel")]
         public Task<IActionResult> Cancel(int id) => Act(id, () => _reservations.CancelAsync(id, CurrentUserId(), DateTime.UtcNow));
 
@@ -182,7 +247,8 @@ namespace CardExchange.API.Controllers
                     ImageUrl = r.Card.CardInfo.ImageSmall ?? r.Card.CardInfo.ImageNormal ?? r.Card.CardInfo.ImageUrl,
                     Condition = r.Card.Condition, r.Card.Language, r.Card.Finish,
                     r.UserId, Username = r.User.Username,
-                    r.Quantity, r.PriceEur, r.Status, r.ExpiresAt, r.PickupCode, r.CreatedAt, r.ConfirmedAt, r.ClosedAt
+                    r.Quantity, r.PriceEur, r.Status, r.ExpiresAt, r.PickupCode, r.CreatedAt, r.ConfirmedAt, r.ClosedAt,
+                    FromTrade = _context.TradeOfferStoreItems.Any(i => i.ReservationId == r.Id)
                 })
                 .ToListAsync();
             return ids.Select(id => rows.First(x => x.Id == id)).Select(r => (object)new
@@ -190,6 +256,10 @@ namespace CardExchange.API.Controllers
                 r.Id, r.StoreId, r.StoreName, r.StoreAddress, r.StoreCity, r.CardId, r.CardName, r.SetName, r.ImageUrl,
                 condition = r.Condition.ToString(), r.Language, finish = r.Finish.ToString(),
                 r.Quantity, r.PriceEur, status = r.Status.ToString(), r.ExpiresAt, r.CreatedAt, r.ConfirmedAt, r.ClosedAt,
+                // Confermata e scaduta: il negozio deve dire se l'acquisto c'è stato
+                awaitingOutcome = r.Status == ReservationStatus.Confirmed && r.ExpiresAt <= DateTime.UtcNow,
+                // Carta comprata per pareggiare uno scambio ("Completa lo scambio")
+                fromTrade = r.FromTrade,
                 // Il codice lo vede solo chi ha prenotato; il negozio lo chiede in cassa
                 pickupCode = r.UserId == me ? r.PickupCode : null,
                 // Il negozio vede chi ha prenotato: è l'utente ad averlo scelto prenotando
