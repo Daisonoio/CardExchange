@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import { useTranslation } from 'react-i18next';
 import { Loader2, MapPin } from 'lucide-react';
+import type L from 'leaflet';
 import './leafletSetup';
 
 export interface AddressValue {
@@ -23,7 +24,12 @@ function Recenter({ lat, lng }: { lat: number; lng: number }) {
  * Indirizzo + posizione esatta: si scrive l'indirizzo, "Trova sulla mappa" lo geolocalizza (Nominatim)
  * e il marker si può trascinare per correggere la posizione.
  */
-export default function AddressPicker({ value, onChange }: { value: AddressValue; onChange: (v: AddressValue) => void }) {
+export default function AddressPicker({ value, onChange, markerIcon }: {
+  value: AddressValue;
+  onChange: (v: AddressValue) => void;
+  /** Segnaposto da usare (es. quello rosso dei negozi); senza, quello predefinito. */
+  markerIcon?: L.Icon | L.DivIcon;
+}) {
   const { t } = useTranslation('map');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,6 +100,7 @@ export default function AddressPicker({ value, onChange }: { value: AddressValue
               <Recenter lat={value.latitude} lng={value.longitude} />
               <Marker
                 position={[value.latitude, value.longitude]}
+                {...(markerIcon ? { icon: markerIcon } : {})}
                 draggable
                 eventHandlers={{
                   dragend: (e) => {

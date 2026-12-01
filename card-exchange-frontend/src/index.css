@@ -121,26 +121,7 @@
     background: color-mix(in srgb, var(--color-primary) 35%, transparent);
   }
 
-  .leaflet-container {
-    isolation: isolate;
-    z-index: 0;
-    background: #0b1424;
-  }
 
-  /* Mappa in tinta con l'app: le tessere chiare diventano notturne */
-  .leaflet-tile-pane {
-    filter: invert(1) hue-rotate(185deg) brightness(0.85) contrast(0.9) saturate(0.6);
-  }
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
-    background: var(--color-surface-card);
-    color: var(--color-text);
-  }
-  .leaflet-control-zoom a, .leaflet-control-attribution {
-    background: var(--color-surface-card) !important;
-    color: var(--color-text-secondary) !important;
-    border-color: var(--color-border) !important;
-  }
-  .leaflet-control-attribution a { color: var(--color-primary); }
 }
 
 @layer utilities {
@@ -156,3 +137,37 @@
     display: none;
   }
 }
+
+/* Mappe Leaflet: fuori dai layer, così prevalgono sullo stile di leaflet.css (importato dopo) */
+.leaflet-container {
+  font-family: var(--font-sans);
+  isolation: isolate;
+  z-index: 0;
+  background: #0b1424;
+}
+
+/* Mappa in tinta con l'app: le tessere chiare diventano notturne */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(185deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+.leaflet-container .leaflet-popup-content-wrapper, .leaflet-container .leaflet-popup-tip {
+  background: var(--color-surface-card);
+  color: var(--color-text);
+}
+.leaflet-control-zoom a, .leaflet-control-attribution {
+  background: var(--color-surface-card) !important;
+  color: var(--color-text-secondary) !important;
+  border-color: var(--color-border) !important;
+}
+.leaflet-container .leaflet-control-attribution a { color: var(--color-primary); }
+
+/* Segnaposto rosso dei negozi (divIcon): senza il riquadro bianco di Leaflet, con un'ombra come gli altri */
+.store-marker {
+  background: transparent;
+  border: 0;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+.store-marker svg { display: block; }
+.leaflet-container .leaflet-popup-content-wrapper { border: 1px solid var(--color-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+.leaflet-container .leaflet-popup-content a { color: var(--color-primary); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--color-text-muted); }

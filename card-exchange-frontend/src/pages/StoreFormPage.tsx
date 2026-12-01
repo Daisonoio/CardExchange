@@ -8,6 +8,7 @@ import type { StoreInput } from '../types';
 import { useGame } from '../context/GameContext';
 import { apiErrorMessage } from '../utils/apiError';
 import AddressPicker from '../components/map/AddressPicker';
+import { storeMarkerIcon } from '../components/map/leafletSetup';
 import Button from '../components/ui/Button';
 import { checkStoreSubmission, type StoreField, type SubmissionProblems } from '../utils/storeSubmission';
 
@@ -137,6 +138,7 @@ export default function StoreFormPage() {
         <AddressPicker
           value={{ address: form.address, city: form.city, province: form.province, postalCode: form.postalCode, latitude: form.latitude, longitude: form.longitude }}
           onChange={(v) => setForm((f) => ({ ...f, ...v }))}
+          markerIcon={storeMarkerIcon}
         />
       </section>
 
