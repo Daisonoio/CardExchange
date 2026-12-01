@@ -26,17 +26,37 @@ namespace CardExchange.API.Controllers
         public record CreateReservationRequest(int CardId, int Quantity = 1);
         public record PickupRequest(string Code);
 
-        /// <summary>Carte disponibili del negozio (quelle in vendita o scambio del proprietario), con la quantità prenotabile.</summary>
+        /// <summary>
+        /// Carte disponibili del negozio (quelle in vendita o scambio del proprietario), con la quantità prenotabile.
+        /// Per chi ha fatto l'accesso: quante e quali sono nella sua wishlist (stessi criteri della wishlist);
+        /// con wanted=true solo quelle.
+        /// </summary>
         [HttpGet("api/stores/{storeId:int}/cards")]
         [AllowAnonymous]
-        public async Task<IActionResult> StoreCards(int storeId, [FromQuery] string? q, [FromQuery] int? gameId, [FromQuery] int page = 1, [FromQuery] int pageSize = 30)
+        public async Task<IActionResult> StoreCards(int storeId, [FromQuery] string? q, [FromQuery] int? gameId, [FromQuery] int page = 1, [FromQuery] int pageSize = 30, [FromQuery] bool wanted = false)
         {
             var store = await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == storeId && s.Status == StoreStatus.Verified);
             if (store == null) return NotFound(new { message = "Negozio non trovato" });
             pageSize = Math.Clamp(pageSize, 1, 60);
             page = Math.Max(1, page);
-            var query = _context.Cards.AsNoTracking()
+            var available = _context.Cards.AsNoTracking()
                 .Where(c => c.UserId == store.OwnerId && c.IsAvailableForTrade && c.Quantity - c.ReservedQuantity > 0);
+            var viewer = CurrentUserId();
+
+            // Carte del negozio nella wishlist di chi guarda (stessi criteri: condizione, lingua, finitura, prezzo massimo)
+            var wishlist = viewer == 0 || viewer == store.OwnerId ? new List<WishlistItem>()
+                : await _context.WishlistItems.AsNoTracking().Where(w => w.UserId == viewer).ToListAsync();
+            var wantedInfoIds = wishlist.Select(w => w.CardInfoId).ToHashSet();
+            var wantedIds = new HashSet<int>();
+            if (wantedInfoIds.Count > 0)
+            {
+                var candidates = await available.Where(c => wantedInfoIds.Contains(c.CardInfoId)).Include(c => c.CardInfo).ToListAsync();
+                foreach (var c in candidates)
+                    if (wishlist.Any(w => w.CardInfoId == c.CardInfoId && WishlistMatchRules.Satisfies(c, w))) wantedIds.Add(c.Id);
+            }
+
+            var query = available;
+            if (wanted) query = query.Where(c => wantedIds.Contains(c.Id));
             if (!string.IsNullOrWhiteSpace(q)) query = query.Where(c => c.CardInfo.Name.ToLower().Contains(q.Trim().ToLower()));
             if (gameId.HasValue) query = query.Where(c => c.CardInfo.CardSet.GameId == gameId.Value);
             var total = await query.CountAsync();
@@ -44,7 +64,6 @@ namespace CardExchange.API.Controllers
                 .OrderBy(c => c.CardInfo.Name).ThenBy(c => c.Id)
                 .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
             var acceptsReservations = await _reservations.StoreAcceptsReservationsAsync(store, DateTime.UtcNow);
-            var viewer = CurrentUserId();
             var hidden = await CardExchange.API.Services.Entitlements.EarlyAccess.HiddenAsync(
                 this.HttpContext.RequestServices.GetRequiredService<CardExchange.API.Services.Entitlements.IEntitlementService>(),
                 viewer == 0 ? null : viewer, cards.Select(c => (c.Id, c.UserId, c.CreatedAt)), DateTime.UtcNow);
@@ -55,6 +74,9 @@ namespace CardExchange.API.Controllers
                 page,
                 pageSize,
                 acceptsReservations,
+                // Tutte le carte disponibili e quante sono nella wishlist di chi guarda (senza filtri di ricerca)
+                allCount = await available.CountAsync(),
+                wantedCount = wantedIds.Count,
                 items = cards.Select(c => new
                 {
                     c.Id,
@@ -66,7 +88,8 @@ namespace CardExchange.API.Controllers
                     finish = c.Finish.ToString(),
                     c.Language,
                     available = c.Quantity - c.ReservedQuantity,
-                    priceEur = CardPricing.EffectivePriceEur(c)
+                    priceEur = CardPricing.EffectivePriceEur(c),
+                    inMyWishlist = wantedIds.Contains(c.Id)
                 })
             });
         }

@@ -13,6 +13,7 @@ import EmptyState from '../components/ui/EmptyState';
 import EmptyStateLink from '../components/ui/EmptyStateLink';
 import FollowButton from '../components/social/FollowButton';
 import StoreCardsSection from '../components/stores/StoreCardsSection';
+import StoreCardsShortcut from '../components/stores/StoreCardsShortcut';
 import { HomeStoreToggle } from '../components/stores/HomeStore';
 import { PlanTag } from '../components/ui/Gate';
 import { useEntitlements } from '../hooks/useEntitlements';
@@ -38,6 +39,8 @@ export default function StorePage() {
   const [storeMeetups, setStoreMeetups] = useState<{ upcoming: { id: number; scheduledAt: string }[]; completedLast30Days: number } | null>(null);
 
   const [loyaltyInfo, setLoyaltyInfo] = useState<LoyaltyInfo | null>(null);
+  // Collezione del negozio: tutte le carte o solo quelle della propria wishlist
+  const [wantedOnly, setWantedOnly] = useState(false);
   useEffect(() => {
     loyalty.forStore(Number(id)).then(({ data }) => setLoyaltyInfo(data)).catch(() => setLoyaltyInfo(null));
   }, [id]);
@@ -78,6 +81,13 @@ export default function StorePage() {
         )}
         {!store.isOwner && store.status === 'Verified' && <FollowButton target={{ storeId: store.id }} showCount />}
       </div>
+
+      {!store.isOwner && store.status === 'Verified' && (
+        <StoreCardsShortcut storeId={store.id} onOpen={(wanted) => {
+          setWantedOnly(wanted);
+          document.getElementById('store-cards')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }} />
+      )}
 
       {!store.isOwner && store.status === 'Verified' && <HomeStoreToggle storeId={store.id} />}
 
@@ -235,7 +245,7 @@ export default function StorePage() {
         {store.instagram && <li className="flex items-center gap-3 p-3"><Instagram size={16} className="text-primary shrink-0" /><a href={`https://instagram.com/${store.instagram}`} target="_blank" rel="noopener noreferrer" className="hover:underline">@{store.instagram}</a></li>}
       </ul>
 
-      {store.status === 'Verified' && <StoreCardsSection storeId={store.id} isOwner={store.isOwner} />}
+      {store.status === 'Verified' && <StoreCardsSection storeId={store.id} isOwner={store.isOwner} wantedOnly={wantedOnly} onWantedOnlyChange={setWantedOnly} />}
 
       {gameNames.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

@@ -426,7 +426,7 @@ export const buyList = {
 };
 
 export const reservations = {
-  storeCards: (storeId: number, params?: { q?: string; gameId?: number; page?: number }) =>
+  storeCards: (storeId: number, params?: { q?: string; gameId?: number; page?: number; pageSize?: number; wanted?: boolean }) =>
     client.get<import('../types').StoreCardsPage>(`/stores/${storeId}/cards`, { params }),
   create: (storeId: number, cardId: number, quantity = 1) =>
     client.post<import('../types').Reservation>(`/stores/${storeId}/reservations`, { cardId, quantity }),

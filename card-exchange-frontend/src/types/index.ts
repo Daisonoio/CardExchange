@@ -1087,6 +1087,8 @@ export interface StoreCardItem {
   language?: string | null;
   available: number;
   priceEur?: number | null;
+  /** La carta è nella wishlist di chi guarda (stessi criteri della wishlist). */
+  inMyWishlist?: boolean;
 }
 
 export interface StoreCardsPage {
@@ -1094,6 +1096,9 @@ export interface StoreCardsPage {
   page: number;
   pageSize: number;
   acceptsReservations: boolean;
+  /** Tutte le carte disponibili del negozio e quante sono nella wishlist di chi guarda. */
+  allCount: number;
+  wantedCount: number;
   items: StoreCardItem[];
 }
 

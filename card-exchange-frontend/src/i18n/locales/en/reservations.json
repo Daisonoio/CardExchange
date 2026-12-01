@@ -8,7 +8,10 @@
     "empty": "No cards available right now.",
     "reserve": "Reserve & collect",
     "available": "{{count}} available",
-    "more": "Show more"
+    "more": "Show more",
+    "filterAll": "All ({{count}})",
+    "filterWanted": "You're looking for ({{count}})",
+    "inWishlist": "In your wishlist"
   },
   "sheet": {
     "title": "Reserve & collect",
@@ -49,5 +52,12 @@
     "noShow": "Didn't show up",
     "cancelConfirm": "Cancel this reservation? The customer will be notified.",
     "noShowConfirm": "Mark the reservation as not collected? The card becomes available again."
+  },
+  "shortcut": {
+    "wanted_one": "Has {{count}} card you're looking for",
+    "wanted_other": "Has {{count}} cards you're looking for",
+    "wantedHint": "From your wishlist, with the condition and language you set",
+    "all_one": "See the store's card ({{count}})",
+    "all_other": "See the store's cards ({{count}})"
   }
 }

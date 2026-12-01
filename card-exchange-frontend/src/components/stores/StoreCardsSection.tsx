@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Loader2, Search, ShoppingBag } from 'lucide-react';
+import { CheckCircle2, Heart, Loader2, Search, ShoppingBag } from 'lucide-react';
 import { reservations } from '../../api';
 import type { Reservation, StoreCardItem } from '../../types';
 import { conditionLabel } from '../../types';
@@ -12,9 +12,14 @@ import Button from '../ui/Button';
 
 /**
  * Carte disponibili nel negozio, con "Prenota e ritira" se il negozio accetta prenotazioni.
- * Solo le carte del negozio: nessun confronto di prezzo con altri venditori.
+ * Filtri "Tutte" / "Che cerchi" (carte nella propria wishlist). Solo le carte del negozio: nessun confronto di prezzo.
  */
-export default function StoreCardsSection({ storeId, isOwner }: { storeId: number; isOwner: boolean }) {
+export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWantedOnlyChange }: {
+  storeId: number;
+  isOwner: boolean;
+  wantedOnly: boolean;
+  onWantedOnlyChange: (v: boolean) => void;
+}) {
   const { t } = useTranslation('reservations');
   const { euro, dateTime } = useFormat();
   const [query, setQuery] = useState('');
@@ -27,16 +32,18 @@ export default function StoreCardsSection({ storeId, isOwner }: { storeId: numbe
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Reservation | null>(null);
+  const [counts, setCounts] = useState<{ all: number; wanted: number }>({ all: 0, wanted: 0 });
 
   const load = useCallback((q: string, p: number) => {
-    reservations.storeCards(storeId, { q: q || undefined, page: p })
+    reservations.storeCards(storeId, { q: q || undefined, page: p, wanted: wantedOnly || undefined })
       .then(({ data }) => {
         setAccepts(data.acceptsReservations);
         setTotal(data.total);
+        setCounts({ all: data.allCount, wanted: data.wantedCount });
         setItems((prev) => (p === 1 ? data.items : [...(prev ?? []), ...data.items]));
       })
       .catch(() => setItems([]));
-  }, [storeId]);
+  }, [storeId, wantedOnly]);
 
   useEffect(() => {
     const h = setTimeout(() => { setPage(1); load(query, 1); }, 300);
@@ -65,14 +72,24 @@ export default function StoreCardsSection({ storeId, isOwner }: { storeId: numbe
     }
   };
 
-  if (items !== null && items.length === 0 && !query) return null;
+  if (items !== null && counts.all === 0 && !query) return null;
 
   return (
-    <section className="bg-surface-card rounded-2xl border border-border p-3 space-y-3">
+    <section id="store-cards" className="scroll-mt-32 bg-surface-card rounded-2xl border border-border p-3 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-text flex items-center gap-1.5"><ShoppingBag size={16} className="text-primary" /> {t('cards.title')}</h2>
         {total > 0 && <span className="text-xs text-text-muted tabular-nums">{total}</span>}
       </div>
+      {!isOwner && counts.wanted > 0 && (
+        <div className="flex gap-2" role="tablist">
+          {[{ key: false, label: t('cards.filterAll', { count: counts.all }) }, { key: true, label: t('cards.filterWanted', { count: counts.wanted }) }].map((f) => (
+            <button key={String(f.key)} type="button" role="tab" aria-selected={wantedOnly === f.key} onClick={() => onWantedOnlyChange(f.key)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${wantedOnly === f.key ? 'bg-primary text-on-primary border-primary' : 'bg-surface-card text-text-secondary border-border'}`}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
       <label className="relative block">
         <span className="sr-only">{t('cards.search')}</span>
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
@@ -92,6 +109,11 @@ export default function StoreCardsSection({ storeId, isOwner }: { storeId: numbe
                 : <div className="w-11 h-[62px] rounded-md bg-surface-dark shrink-0" />}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-text truncate">{c.name}</p>
+                {c.inMyWishlist && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
+                    <Heart size={10} className="fill-current" /> {t('cards.inWishlist')}
+                  </span>
+                )}
                 <p className="text-xs text-text-muted truncate">{[c.setName, conditionLabel(c.condition), c.language?.toUpperCase(), c.finish !== 'Normal' ? c.finish : null].filter(Boolean).join(' · ')}</p>
                 <p className="text-xs text-text-secondary mt-0.5">
                   {c.priceEur != null && <strong className="text-text">{euro(c.priceEur)}</strong>}

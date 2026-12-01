@@ -8,7 +8,10 @@
     "empty": "Nessuna carta disponibile al momento.",
     "reserve": "Prenota e ritira",
     "available": "{{count}} disponibili",
-    "more": "Mostra altre"
+    "more": "Mostra altre",
+    "filterAll": "Tutte ({{count}})",
+    "filterWanted": "Che cerchi ({{count}})",
+    "inWishlist": "Nella tua wishlist"
   },
   "sheet": {
     "title": "Prenota e ritira",
@@ -49,5 +52,12 @@
     "noShow": "Non si è presentato",
     "cancelConfirm": "Annullare questa prenotazione? Il cliente riceverà una notifica.",
     "noShowConfirm": "Segnare la prenotazione come non ritirata? La carta torna disponibile."
+  },
+  "shortcut": {
+    "wanted_one": "Ha {{count}} carta che cerchi",
+    "wanted_other": "Ha {{count}} carte che cerchi",
+    "wantedHint": "Dalla tua wishlist, con condizione e lingua che hai indicato",
+    "all_one": "Vedi la carta del negozio ({{count}})",
+    "all_other": "Vedi le carte del negozio ({{count}})"
   }
 }
