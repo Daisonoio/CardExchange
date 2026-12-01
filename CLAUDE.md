@@ -22,6 +22,10 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   (può prenotarle a scambio accettato). Mai verso un commerciante, mai per minorenni o età non indicata, mai carte di privati.
 - I negozi vedono dati aggregati sui loro clienti, mai identità senza un'azione esplicita dell'utente.
 
+## Accettazione degli scambi
+- Per accettare uno scambio si scelgono già luogo e data dell'incontro (`MeetupPlanner`): il luogo consigliato è preselezionato,
+  l'accettazione e la proposta di appuntamento nascono insieme. Il server rifiuta l'accettazione senza luogo e data (`MEETUP_REQUIRED`).
+
 ## Esito degli scambi
 - Scambio accettato: dopo 48 ore (o 2 ore dopo l'appuntamento confermato, se più tardi) a ogni apertura del sito un popup chiede
   a chi non ha ancora confermato se è avvenuto (`TradeOutcomeRules`, `TradeOutcomesController`); i popup si accodano.

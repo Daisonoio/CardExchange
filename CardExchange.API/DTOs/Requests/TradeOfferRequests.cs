@@ -68,6 +68,12 @@ namespace CardExchange.API.DTOs.Requests
         public List<TradeOfferItemRequest> RequestedCards { get; set; } = new();
     }
 
+    /// <summary>Accettazione di uno scambio: luogo e data dell'incontro si decidono già qui.</summary>
+    public class AcceptOfferRequest
+    {
+        public CardExchange.API.Controllers.MeetupsController.ProposeMeetupRequest? Meetup { get; set; }
+    }
+
     public class StoreFillersRequest
     {
         [Required]

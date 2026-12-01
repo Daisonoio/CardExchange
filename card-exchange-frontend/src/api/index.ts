@@ -249,8 +249,9 @@ export const tradeOffers = {
     client.get<TradeOffer>(`/tradeoffers/${id}`),
   create: (data: CreateTradeOfferRequest) =>
     client.post<TradeOffer>('/tradeoffers', data),
-  accept: (id: number) =>
-    client.post<TradeOffer>(`/tradeoffers/${id}/accept`),
+  /** Accettare richiede già luogo e data dell'incontro: nasce insieme la proposta di appuntamento. */
+  accept: (id: number, meetup: { scheduledAt: string; locationName: string; address?: string; latitude?: number; longitude?: number; notes?: string; storeId?: number; broadcastId?: number }) =>
+    client.post<TradeOffer>(`/tradeoffers/${id}/accept`, { meetup }),
   reject: (id: number) =>
     client.post<TradeOffer>(`/tradeoffers/${id}/reject`),
   cancel: (id: number) =>

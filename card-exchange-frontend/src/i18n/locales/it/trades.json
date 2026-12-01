@@ -217,5 +217,10 @@
       "thanksSafety": "Lo scambio è stato chiuso e la segnalazione è arrivata ai moderatori.",
       "backToTrades": "Torna agli scambi"
     }
+  },
+  "accept": {
+    "title": "Dove e quando vi incontrate?",
+    "intro": "Per accettare lo scambio con {{username}} scegli luogo e data: ti consigliamo già il posto migliore per entrambi. {{username}} riceverà la proposta insieme all'accettazione.",
+    "submit": "Accetta e proponi l'incontro"
   }
 }

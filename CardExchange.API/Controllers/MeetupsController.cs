@@ -21,8 +21,6 @@ namespace CardExchange.API.Controllers
     [Authorize]
     public class MeetupsController : ControllerBase
     {
-        private static readonly TimeSpan MinLeadTime = TimeSpan.FromMinutes(30);
-        private static readonly TimeSpan MaxHorizon = TimeSpan.FromDays(60);
 
         private readonly ApplicationDbContext _context;
         private readonly INotificationService _notifications;
@@ -225,69 +223,16 @@ namespace CardExchange.API.Controllers
             if (offer.Status != TradeOfferStatus.Accepted)
                 return BadRequest(new { message = "Si può fissare un appuntamento solo per uno scambio accettato" });
 
-            var scheduledUtc = request.ScheduledAt.UtcDateTime;
-            var now = DateTime.UtcNow;
-            if (scheduledUtc < now + MinLeadTime)
-                return BadRequest(new { message = "Scegli un orario ad almeno 30 minuti da adesso" });
-            if (scheduledUtc > now + MaxHorizon)
-                return BadRequest(new { message = "Scegli una data entro i prossimi 60 giorni" });
-            // Negozio come punto di scambio: luogo e posizione vengono dalla sua scheda
-            Store? store = null;
-            if (request.StoreId.HasValue)
-            {
-                store = await _context.Stores.AsNoTracking()
-                    .FirstOrDefaultAsync(s => s.Id == request.StoreId.Value && s.Status == StoreStatus.Verified);
-                if (store == null) return BadRequest(new { message = "Il negozio scelto non è disponibile" });
-                request.LocationName = store.Name;
-                request.Address = $"{store.Address}, {store.City}";
-                request.Latitude = store.Latitude;
-                request.Longitude = store.Longitude;
-            }
-            // Bancarella con "Sono qui" attivo di uno dei due: luogo e posizione dall'avviso, orario mentre è lì
-            if (store == null && request.BroadcastId.HasValue)
-            {
-                var otherParty = userId == offer.SenderId ? offer.ReceiverId : offer.SenderId;
-                var stall = await LiveStallAsync(userId, otherParty, now);
-                if (stall == null || stall.Id != request.BroadcastId.Value)
-                    return BadRequest(new { message = "La bancarella non è più disponibile: scegli un altro luogo" });
-                if (!MeetupSpots.WithinStall(scheduledUtc, stall.StartsAt, stall.EndsAt))
-                    return BadRequest(new { message = $"La bancarella c'è fino alle {TimeZones.FormatTime(stall.EndsAt, TimeZoneOf(offer, userId))}: scegli un orario entro quell'ora" });
-                request.LocationName = string.IsNullOrWhiteSpace(stall.SpotDetail) ? stall.PlaceName : $"{stall.PlaceName} · {stall.SpotDetail}";
-                request.Address = null;
-                request.Latitude = stall.Latitude;
-                request.Longitude = stall.Longitude;
-            }
-            if (string.IsNullOrWhiteSpace(request.LocationName))
-                return BadRequest(new { message = "Indica il luogo dell'incontro" });
-
-            // Sicurezza: con un minorenne solo negozi partner e di giorno; note senza contatti, link o contenuti illegali
-            var safety = HttpContext.RequestServices.GetService<CardExchange.API.Services.Moderation.ChatSafety>();
-            if (safety != null)
-            {
-                var other = userId == offer.SenderId ? offer.ReceiverId : offer.SenderId;
-                var meetCheck = await safety.CheckMeetupAsync(userId, other, store?.Id, scheduledUtc);
-                if (!meetCheck.Allowed) return BadRequest(new { message = meetCheck.Message, code = meetCheck.Code });
-                var textCheck = await safety.CheckTextAsync(userId, other, $"{request.LocationName} {request.Notes}", now);
-                if (!textCheck.Allowed) return BadRequest(new { message = textCheck.Message, code = textCheck.Code });
-            }
+            var safety = HttpContext?.RequestServices?.GetService<CardExchange.API.Services.Moderation.ChatSafety>();
+            var plan = await Planner.BuildAsync(offer, userId, request, DateTime.UtcNow, safety);
+            if (plan.Meetup == null) return BadRequest(new { message = plan.Error, code = plan.Code });
 
             var active = await _context.TradeMeetups
                 .Where(m => m.TradeOfferId == tradeOfferId && (m.Status == MeetupStatus.Proposed || m.Status == MeetupStatus.Accepted))
                 .ToListAsync();
             foreach (var m in active) m.Status = MeetupStatus.Superseded;
 
-            var meetup = new TradeMeetup
-            {
-                TradeOfferId = tradeOfferId,
-                ProposedById = userId,
-                ScheduledAt = scheduledUtc,
-                LocationName = request.LocationName.Trim(),
-                Address = request.Address?.Trim(),
-                Latitude = request.Latitude,
-                Longitude = request.Longitude,
-                Notes = request.Notes?.Trim(),
-                StoreId = store?.Id
-            };
+            var meetup = plan.Meetup;
             _context.TradeMeetups.Add(meetup);
             await _context.SaveChangesAsync();
 
@@ -295,7 +240,7 @@ namespace CardExchange.API.Controllers
             var otherId = userId == offer.SenderId ? offer.ReceiverId : offer.SenderId;
             await NotifyAsync(otherId, offer.Id,
                 active.Count > 0 ? "Nuova proposta di appuntamento" : "Proposta di appuntamento",
-                $"{me.Username} propone di incontrarvi {FormatWhen(scheduledUtc, TimeZoneOf(offer, otherId))} a {meetup.LocationName}.");
+                $"{me.Username} propone di incontrarvi {FormatWhen(meetup.ScheduledAt, TimeZoneOf(offer, otherId))} a {meetup.LocationName}.");
 
             meetup.ProposedBy = me;
             return Ok(ToDto(meetup));
@@ -364,26 +309,10 @@ namespace CardExchange.API.Controllers
             return Ok(ToDto(meetup));
         }
 
-        /// <summary>
-        /// "Sono qui" attivo di uno dei due partecipanti (il più recente), utilizzabile come punto d'incontro.
-        /// Mai se nello scambio c'è un minorenne o chi non ha indicato l'età: per loro solo negozi partner.
-        /// </summary>
-        private async Task<LocationBroadcast?> LiveStallAsync(int userId, int otherId, DateTime nowUtc)
-        {
-            var today = DateOnly.FromDateTime(nowUtc);
-            var births = await _context.Users.AsNoTracking()
-                .Where(u => u.Id == userId || u.Id == otherId)
-                .Select(u => u.BirthDate)
-                .ToListAsync();
-            if (births.Count < 2 || births.Any(b => ChatSafetyRules.IsMinorOrUnknown(b, today))) return null;
+        private CardExchange.API.Services.Trades.MeetupPlanner Planner =>
+            HttpContext?.RequestServices?.GetService<CardExchange.API.Services.Trades.MeetupPlanner>() ?? new CardExchange.API.Services.Trades.MeetupPlanner(_context);
 
-            var candidates = await _context.LocationBroadcasts.AsNoTracking()
-                .Include(b => b.Author)
-                .Where(b => (b.AuthorId == userId || b.AuthorId == otherId) && b.EndedAt == null && b.EndsAt > nowUtc)
-                .OrderByDescending(b => b.StartsAt)
-                .ToListAsync();
-            return candidates.FirstOrDefault(b => MeetupSpots.StallAvailable(b.StartsAt, b.EndsAt, b.EndedAt, nowUtc, MinLeadTime));
-        }
+        private Task<LocationBroadcast?> LiveStallAsync(int userId, int otherId, DateTime nowUtc) => Planner.LiveStallAsync(userId, otherId, nowUtc);
 
         private async Task<(TradeOffer? Offer, ActionResult? Error)> LoadOfferForParticipantAsync(int tradeOfferId)
         {

@@ -17,8 +17,10 @@ import ReviewFormSheet from '../components/users/ReviewFormSheet';
 import UserSafetyMenu from '../components/users/UserSafetyMenu';
 import { TradeStoreCards } from '../components/trades/StoreFillers';
 import MeetupPanel from '../components/trades/MeetupPanel';
+import MeetupForm, { type MeetupProposal } from '../components/trades/MeetupForm';
 import OfflineDealNotice from '../components/trades/OfflineDealNotice';
 import { useFormat } from '../i18n/format';
+import { apiErrorMessage } from '../utils/apiError';
 
 const STATUS_CONFIG: Record<TradeOfferStatus, { labelKey: string; color: string; icon: typeof Check }> = {
   Pending: { labelKey: 'status.Pending', color: 'bg-amber-50 text-amber-600', icon: Clock },
@@ -43,6 +45,10 @@ export default function TradesPage() {
   const [selectedOffer, setSelectedOffer] = useState<TradeOffer | null>(null);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // Accettazione: prima si sceglie dove e quando incontrarsi, poi si accetta (insieme)
+  const [accepting, setAccepting] = useState<TradeOffer | null>(null);
+  const [acceptError, setAcceptError] = useState<string | null>(null);
+  const [acceptBusy, setAcceptBusy] = useState(false);
 
   const checkOfferCardsAvailability = async (offer: TradeOffer) => {
     const cardIds = new Set<number>([
@@ -72,10 +78,14 @@ export default function TradesPage() {
         const target = offers.find((o) => o.id === offerId);
         if (target) {
           await checkOfferCardsAvailability(target);
+          // Si apre la scelta di luogo e data: l'accettazione parte da lì
+          setAcceptError(null);
+          setSelectedOffer(null);
+          setAccepting(target);
         }
+        return;
       }
-      if (action === 'accept') await tradeOffers.accept(offerId);
-      else if (action === 'reject') await tradeOffers.reject(offerId);
+      if (action === 'reject') await tradeOffers.reject(offerId);
       else if (action === 'cancel') await tradeOffers.cancel(offerId);
       else if (action === 'complete') await tradeOffers.complete(offerId);
       setSelectedOffer(null);
@@ -186,6 +196,36 @@ export default function TradesPage() {
           })}
         </div>
       )}
+
+      {/* Accetta: dove e quando vi incontrate (luogo consigliato già scelto) */}
+      <BottomSheet open={!!accepting} onClose={() => setAccepting(null)} title={t('accept.title')}>
+        {accepting && (
+          <div className="space-y-3">
+            <p className="text-sm text-text-secondary">{t('accept.intro', { username: `@${accepting.senderUsername}` })}</p>
+            <MeetupForm
+              tradeOfferId={accepting.id}
+              otherUsername={accepting.senderUsername}
+              busy={acceptBusy}
+              submitLabel={t('accept.submit')}
+              onCancel={() => setAccepting(null)}
+              onSubmit={async (proposal: MeetupProposal) => {
+                setAcceptBusy(true);
+                setAcceptError(null);
+                try {
+                  await tradeOffers.accept(accepting.id, proposal);
+                  setAccepting(null);
+                  refreshTrades();
+                } catch (err) {
+                  setAcceptError(apiErrorMessage(err, t('list.actionError')));
+                } finally {
+                  setAcceptBusy(false);
+                }
+              }}
+            />
+            {acceptError && <p role="alert" className="text-sm text-danger">{acceptError}</p>}
+          </div>
+        )}
+      </BottomSheet>
 
       {/* Detail Bottom Sheet */}
       <BottomSheet

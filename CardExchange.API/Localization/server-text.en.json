@@ -665,5 +665,6 @@
   "Indica il motivo": "Choose a reason",
   "Spiega in poche parole cosa è successo": "Explain briefly what happened",
   "Scambio non concluso": "Trade not concluded",
-  "{0} ha indicato che lo scambio #{1} non è avvenuto. Se non è così scrivi al supporto.": "{0} reported that trade #{1} did not happen. If that's not right, contact support."
+  "{0} ha indicato che lo scambio #{1} non è avvenuto. Se non è così scrivi al supporto.": "{0} reported that trade #{1} did not happen. If that's not right, contact support.",
+  "Prima di accettare scegli dove e quando incontrarvi": "Before accepting, choose where and when to meet"
 }

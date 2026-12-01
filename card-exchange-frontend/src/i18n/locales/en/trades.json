@@ -217,5 +217,10 @@
       "thanksSafety": "The trade has been closed and your report reached the moderators.",
       "backToTrades": "Back to trades"
     }
+  },
+  "accept": {
+    "title": "Where and when will you meet?",
+    "intro": "To accept the trade with {{username}}, choose a place and date: we already suggest the best spot for both of you. {{username}} will get the proposal together with your acceptance.",
+    "submit": "Accept and propose the meetup"
   }
 }

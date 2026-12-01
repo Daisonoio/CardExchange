@@ -381,8 +381,9 @@ namespace CardExchange.API.Controllers
         /// <summary>
         /// Accetta un'offerta di scambio
         /// </summary>
+        /// <remarks>Luogo e data dell'incontro sono obbligatori: l'accettazione crea anche la proposta di appuntamento.</remarks>
         [HttpPost("{id}/accept")]
-        public async Task<IActionResult> AcceptOffer(int id)
+        public async Task<IActionResult> AcceptOffer(int id, [FromBody] AcceptOfferRequest? request = null)
         {
             var userId = GetCurrentUserId();
             if (userId == 0) return Unauthorized();
@@ -404,14 +405,32 @@ namespace CardExchange.API.Controllers
             if (!availabilityCheck.IsValid)
                 return BadRequest(new { message = availabilityCheck.ErrorMessage });
 
+            // Prima di accettare si decide dove e quando incontrarsi: la proposta d'incontro nasce insieme all'accettazione
+            if (request?.Meetup == null)
+                return BadRequest(new { message = "Prima di accettare scegli dove e quando incontrarvi", code = "MEETUP_REQUIRED" });
+            var planner = HttpContext?.RequestServices?.GetService<CardExchange.API.Services.Trades.MeetupPlanner>()
+                          ?? new CardExchange.API.Services.Trades.MeetupPlanner(_context);
+            var safety = HttpContext?.RequestServices?.GetService<CardExchange.API.Services.Moderation.ChatSafety>();
+            var plan = await planner.BuildAsync(offer, userId, request.Meetup, DateTime.UtcNow, safety);
+            if (plan.Meetup == null)
+                return BadRequest(new { message = plan.Error, code = plan.Code });
+
             offer.Status = TradeOfferStatus.Accepted;
             offer.ResponseDate = DateTime.UtcNow;
+            _context.TradeMeetups.Add(plan.Meetup);
 
             _tradeOfferRepository.Update(offer);
             await _tradeOfferRepository.SaveChangesAsync();
 
             await _notificationService.SendTradeOfferNotificationAsync(
                 offer.SenderId, NotificationType.TradeOfferAccepted, offer.Id, offer.Receiver.Username);
+            try
+            {
+                await _notificationService.SendAsync(offer.SenderId, NotificationType.TradeOfferAccepted, "Proposta di appuntamento",
+                    $"{offer.Receiver.Username} propone di incontrarvi {CardExchange.Core.Rules.TimeZones.FormatWhen(plan.Meetup.ScheduledAt, offer.Sender?.TimeZone)} a {plan.Meetup.LocationName}.",
+                    offer.Id, "TradeOffer");
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "Avviso di appuntamento per lo scambio {OfferId} non inviato", id); }
 
             _logger.LogInformation("Offerta {OfferId} accettata da {UserId}", id, userId);
 
