@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useEntitlements } from '../hooks/useEntitlements';
 import {
   Star, ArrowLeftRight, MessageCircle, MapPin, LogOut,
-  ChevronRight, Pencil, Library, Heart, Trophy, Ban, ShieldCheck, Crown, Receipt, BarChart3, Search, Sparkles, QrCode, Activity, Gauge, ShoppingBag, Tag, Stamp, Megaphone, Store, Users, } from 'lucide-react';
+  ChevronRight, Pencil, Library, Heart, Trophy, Ban, ShieldCheck, Crown, Receipt, BarChart3, Search, Sparkles, QrCode, Activity, Gauge, ShoppingBag, Tag, Stamp, Megaphone, Store, Users, TrendingUp, } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import ReviewsSheet from '../components/users/ReviewsSheet';
 import BlockedUsersSheet from '../components/users/BlockedUsersSheet';
@@ -33,6 +33,7 @@ export default function ProfilePage() {
 
   const menuItems = [
     { label: t('menu.editProfile'), icon: Pencil, to: '/profile/edit' },
+    { label: t('menu.results'), icon: TrendingUp, to: '/results' },
     { label: t('qr:me.menu'), icon: QrCode, to: '/qr/me' },
     { label: t('legal:account.menu'), icon: ShieldCheck, to: '/profile/privacy' },
     ...(paidPlans ? [{ label: t('menu.myPlan'), icon: Crown, to: '/premium' }] : []),

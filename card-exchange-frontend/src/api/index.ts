@@ -214,6 +214,13 @@ export const cardInfos = {
 };
 
 // === Trade Offers ===
+export interface InsightMetric { key: string; value: number | null; previous?: number | null; unit: 'count' | 'eur' | 'percent' | 'rating'; people: boolean }
+export interface InsightSection { role: 'collector' | 'seller' | 'store' | 'organizer'; title?: string | null; storeId?: number | null; headline: InsightMetric; metrics: InsightMetric[] }
+/** "I miei risultati": stessa pagina per tutti, una sezione in più per ogni ruolo. */
+export const insights = {
+  mine: (days = 30) => client.get<{ days: number; minPeople: number; sections: InsightSection[] }>('/me/insights', { params: { days } }),
+};
+
 export type TradeFailureReason = 'OtherNoShow' | 'OtherWithdrew' | 'CardsNotAsDescribed' | 'NoAgreement' | 'IChangedMind' | 'Safety' | 'Other';
 export interface AwaitingOutcome {
   tradeOfferId: number;

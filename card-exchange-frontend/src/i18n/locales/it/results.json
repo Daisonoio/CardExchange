@@ -1,0 +1,70 @@
+{
+  "title": "I miei risultati",
+  "subtitle": "Quanto ti porta CardExchange, per ogni ruolo che hai",
+  "period": "Periodo",
+  "days_one": "{{count}} giorno",
+  "days_other": "{{count}} giorni",
+  "error": "Impossibile caricare i risultati.",
+  "fewerThan3": "meno di 3",
+  "vsPrevious": "rispetto al periodo precedente",
+  "new": "nuovo",
+  "privacyNote": "Per rispetto della privacy i numeri che contano persone si mostrano solo da 3 in su. I valori di mercato sono riferimenti.",
+  "roles": {
+    "collector": "Collezionista",
+    "seller": "Venditore",
+    "store": "Negozio",
+    "organizer": "Organizzatore"
+  },
+  "why": {
+    "collector": "I tuoi scambi conclusi di persona, il valore delle carte ricevute e quanto sei affidabile.",
+    "seller": "Quante persone hai raggiunto con vetrina, \"Sono qui\" e promozioni, e cosa ne è nato.",
+    "store": "Persone portate in negozio da scambi, eventi, prenotazioni e carte vendute grazie a \"Completa lo scambio\".",
+    "organizer": "Partecipanti ai tuoi eventi, espositori e avvisi dagli stand."
+  },
+  "details": {
+    "collector": "Statistiche della collezione",
+    "seller": "La mia vetrina",
+    "store": "Risultati dettagliati del negozio",
+    "organizer": "I miei eventi"
+  },
+  "headline": {
+    "tradesCompleted": "Scambi conclusi negli ultimi {{days}} giorni",
+    "peopleBroughtIn": "Persone portate in negozio negli ultimi {{days}} giorni",
+    "reached": "Persone raggiunte negli ultimi {{days}} giorni",
+    "checkIns": "Presenze ai tuoi eventi negli ultimi {{days}} giorni"
+  },
+  "metrics": {
+    "tradesCompleted": "Scambi conclusi",
+    "cardsReceived": "Carte ricevute",
+    "valueReceived": "Valore di mercato ricevuto",
+    "cardsGiven": "Carte date",
+    "meetupsAtStores": "Incontri in negozio",
+    "storeCardsBought": "Carte prese in negozio per pareggiare",
+    "completionRate": "Scambi accettati e conclusi (90 giorni)",
+    "totalTrades": "Scambi totali",
+    "rating": "Valutazione",
+    "reached": "Persone raggiunte",
+    "showcaseVisits": "Visite alla vetrina",
+    "savedCards": "Persone che hanno salvato le tue carte",
+    "contacts": "Nuove conversazioni",
+    "broadcasts": "\"Sono qui\" pubblicati",
+    "newFollowers": "Nuovi follower",
+    "totalFollowers": "Follower totali",
+    "peopleBroughtIn": "Persone portate in negozio",
+    "tradesAtStore": "Scambi conclusi da te",
+    "meetupsScheduled": "Incontri fissati da te",
+    "storeCardsAdded": "Tue carte proposte per pareggiare scambi",
+    "storeCardsPickedUp": "…ritirate e pagate in cassa",
+    "reservationsPickedUp": "Prenotazioni ritirate",
+    "qrSignups": "Iscritti dal tuo QR",
+    "homeCustomers": "Clienti con te come negozio di casa",
+    "loyaltyStamps": "Timbri fedeltà dati",
+    "eventCheckIns": "Presenze agli eventi",
+    "profileViews": "Visite alla scheda",
+    "checkIns": "Presenze agli eventi",
+    "registrations": "Iscritti agli eventi",
+    "eventsHeld": "Eventi",
+    "exhibitors": "Espositori",
+    "standAlerts": "Avvisi dagli stand"
+  }
+}

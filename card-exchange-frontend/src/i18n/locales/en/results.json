@@ -1,0 +1,70 @@
+{
+  "title": "My results",
+  "subtitle": "What CardExchange brings you, for every role you have",
+  "period": "Period",
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "error": "Couldn't load your results.",
+  "fewerThan3": "fewer than 3",
+  "vsPrevious": "compared with the previous period",
+  "new": "new",
+  "privacyNote": "To protect privacy, numbers that count people are only shown from 3 upwards. Market values are references.",
+  "roles": {
+    "collector": "Collector",
+    "seller": "Seller",
+    "store": "Store",
+    "organizer": "Organizer"
+  },
+  "why": {
+    "collector": "Your trades completed in person, the value of the cards you received and how reliable you are.",
+    "seller": "How many people you reached with your showcase, \"I'm here\" and promotions, and what came of it.",
+    "store": "People brought to your store by trades, events, reservations, and cards sold thanks to \"Complete the trade\".",
+    "organizer": "Attendees of your events, exhibitors and alerts from the stands."
+  },
+  "details": {
+    "collector": "Collection statistics",
+    "seller": "My showcase",
+    "store": "Detailed store results",
+    "organizer": "My events"
+  },
+  "headline": {
+    "tradesCompleted": "Trades completed in the last {{days}} days",
+    "peopleBroughtIn": "People brought to your store in the last {{days}} days",
+    "reached": "People reached in the last {{days}} days",
+    "checkIns": "Attendance at your events in the last {{days}} days"
+  },
+  "metrics": {
+    "tradesCompleted": "Trades completed",
+    "cardsReceived": "Cards received",
+    "valueReceived": "Market value received",
+    "cardsGiven": "Cards given",
+    "meetupsAtStores": "Meetups at stores",
+    "storeCardsBought": "Store cards bought to balance",
+    "completionRate": "Accepted trades completed (90 days)",
+    "totalTrades": "Total trades",
+    "rating": "Rating",
+    "reached": "People reached",
+    "showcaseVisits": "Showcase visits",
+    "savedCards": "People who saved your cards",
+    "contacts": "New conversations",
+    "broadcasts": "\"I'm here\" posted",
+    "newFollowers": "New followers",
+    "totalFollowers": "Total followers",
+    "peopleBroughtIn": "People brought in",
+    "tradesAtStore": "Trades completed at your store",
+    "meetupsScheduled": "Meetups set at your store",
+    "storeCardsAdded": "Your cards proposed to balance trades",
+    "storeCardsPickedUp": "…picked up and paid at the till",
+    "reservationsPickedUp": "Reservations picked up",
+    "qrSignups": "Sign-ups from your QR",
+    "homeCustomers": "Customers with you as home store",
+    "loyaltyStamps": "Loyalty stamps given",
+    "eventCheckIns": "Event attendance",
+    "profileViews": "Store page views",
+    "checkIns": "Event attendance",
+    "registrations": "Event sign-ups",
+    "eventsHeld": "Events",
+    "exhibitors": "Exhibitors",
+    "standAlerts": "Alerts from stands"
+  }
+}

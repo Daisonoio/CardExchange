@@ -11,7 +11,8 @@
     "blockedUsers": "Blocked users",
     "moderation": "Moderation",
     "subscriptions": "Subscriptions",
-    "newDesignPreview": "Try the new design (preview)"
+    "newDesignPreview": "Try the new design (preview)",
+    "results": "My results"
   },
   "stats": {
     "reputation": "Reputation",

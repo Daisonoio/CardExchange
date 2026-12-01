@@ -59,6 +59,7 @@ const NotificationsGuidePage = lazyPage(() => import('./pages/NotificationsGuide
 const LivePage = lazyPage(() => import('./pages/LivePage'));
 const QrPage = lazyPage(() => import('./pages/QrPage'));
 const TradeNotCompletedPage = lazyPage(() => import('./pages/TradeNotCompletedPage'));
+const ResultsPage = lazyPage(() => import('./pages/ResultsPage'));
 const LegalPage = lazyPage(() => import('./pages/legal/LegalPage'));
 const AccountPrivacyPage = lazyPage(() => import('./pages/AccountPrivacyPage'));
 const AdminMonitoringPage = lazyPage(() => import('./pages/AdminMonitoringPage'));
@@ -119,6 +120,7 @@ export default function App() {
               <Route path="/trades" element={<TradesPage />} />
               <Route path="/trades/new/:userId" element={<TradeRequestPage />} />
               <Route path="/trades/:id/not-completed" element={<TradeNotCompletedPage />} />
+              <Route path="/results" element={<ResultsPage />} />
               <Route path="/chat" element={<ChatPage />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/events" element={<Navigate to="/local?tab=events" replace />} />

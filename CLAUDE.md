@@ -28,6 +28,11 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   "Sì" usa la conferma a due parti; "No" porta al modulo con il motivo e chiude lo scambio come `NotCompleted`.
   Il motivo lo vedono solo i moderatori; "comportamento scorretto" diventa una segnalazione di sicurezza. Statistiche in `/admin/metrics`.
 
+## I miei risultati
+- Pagina `/results` uguale per tutti (`Services/Insights/RoleInsights.cs`): in cima i numeri di base da collezionista, poi una sezione
+  per ogni ruolo (venditore, ogni negozio verificato, organizzatore) con il confronto col periodo precedente. Ogni conteggio di persone
+  mostrato a negozi, venditori e organizzatori segue la regola dei 3 utenti.
+
 ## Privacy e minorenni
 - Iscrizione dai 14 anni (`User.BirthDate`). Ai minorenni non si mostrano promozioni basate su profilazione.
 - Distanze mostrate arrotondate al km (minimo 1); email e CAP degli altri utenti non vengono mai esposti.
