@@ -48,6 +48,8 @@ const PurchasesPage = lazyPage(() => import('./pages/PurchasesPage'));
 const ShowcasePage = lazyPage(() => import('./pages/ShowcasePage'));
 const MyShowcasePage = lazyPage(() => import('./pages/MyShowcasePage'));
 const AdminUsersPage = lazyPage(() => import('./pages/AdminUsersPage'));
+const AdminLegalTextsPage = lazyPage(() => import('./pages/AdminLegalTextsPage'));
+const CookieNotice = lazyPage(() => import('./components/legal/CookieNotice'));
 const SponsorPage = lazyPage(() => import('./pages/SponsorPage'));
 const AdminSponsorsPage = lazyPage(() => import('./pages/AdminSponsorsPage'));
 const ExhibitorInvitePage = lazyPage(() => import('./pages/ExhibitorInvitePage'));
@@ -106,6 +108,7 @@ export default function App() {
             <Route path="/privacy" element={<LegalPage doc="privacy" />} />
             <Route path="/terms" element={<LegalPage doc="terms" />} />
             <Route path="/cookies" element={<LegalPage doc="cookies" />} />
+            <Route path="/legal/:key" element={<LegalPage />} />
             {/* Guida alle notifiche (iPhone: aggiungere alla schermata Home) */}
             <Route path="/help/notifications" element={<NotificationsGuidePage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -152,6 +155,7 @@ export default function App() {
               <Route path="/sponsors/:id" element={<SponsorPage />} />
               <Route path="/admin/sponsors" element={<AdminSponsorsPage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />
+              <Route path="/admin/legal" element={<AdminLegalTextsPage />} />
               <Route path="/v/:slug" element={<ShowcasePage />} />
               <Route path="/showcase" element={<MyShowcasePage />} />
               <Route path="/profile" element={<ProfilePage />} />
@@ -178,6 +182,8 @@ export default function App() {
             <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
           </Suspense>
+          {/* Avviso sui cookie (testo dal database), anche nelle pagine pubbliche */}
+          <Suspense fallback={null}><CookieNotice /></Suspense>
           </LanguageRoot>
           </GameProvider>
           </RealtimeProvider>

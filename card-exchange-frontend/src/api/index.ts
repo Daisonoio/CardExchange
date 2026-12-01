@@ -253,6 +253,24 @@ export const meetupAttention = {
   get: () => client.get<{ toAnswer: MeetupAttentionItem[]; upcoming: MeetupAttentionItem[] }>('/meetups/attention'),
 };
 
+export interface LegalDocument { key: string; language: string; title: string; body: string; version: string; updatedAt: string; requiresAcceptance: boolean; hasPlaceholders: boolean }
+export interface LegalDocumentLink { key: string; title: string; sortOrder: number }
+export interface LegalTextRow {
+  id: number; key: string; language: 'it' | 'en'; kind: 'document' | 'value' | 'snippet'; title: string; body: string; version: string;
+  isPublished: boolean; showInFooter: boolean; requiresAcceptance: boolean; sortOrder: number; updatedAt: string; updatedById?: number | null;
+}
+/** Testi legali dal database (tabella LegalTexts): documenti, dati del titolare, banner. */
+export const legal = {
+  list: (lang?: string) => client.get<LegalDocumentLink[]>('/legal', { params: { lang } }),
+  get: (key: string, lang?: string) => client.get<LegalDocument>(`/legal/${encodeURIComponent(key)}`, { params: { lang } }),
+  termsStatus: () => client.get<{ required: boolean; currentVersion: string; acceptedVersion?: string | null }>('/legal/terms-status'),
+  acceptTerms: () => client.post<{ acceptedVersion: string }>('/legal/accept-terms'),
+  adminList: () => client.get<LegalTextRow[]>('/admin/legal-texts'),
+  adminUpdate: (id: number, data: { title: string; body: string; isPublished: boolean; showInFooter: boolean; sortOrder: number }) =>
+    client.put<LegalTextRow>(`/admin/legal-texts/${id}`, data),
+  adminCreate: (data: Omit<LegalTextRow, 'id' | 'updatedAt' | 'updatedById'>) => client.post<LegalTextRow>('/admin/legal-texts', data),
+};
+
 export type TradeFailureReason = 'OtherNoShow' | 'OtherWithdrew' | 'CardsNotAsDescribed' | 'NoAgreement' | 'IChangedMind' | 'Safety' | 'Other';
 export interface AwaitingOutcome {
   tradeOfferId: number;

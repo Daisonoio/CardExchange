@@ -72,6 +72,7 @@ namespace CardExchange.Infrastructure.Data
         public DbSet<LocationBroadcast> LocationBroadcasts { get; set; }
         public DbSet<TradeOfferStoreItem> TradeOfferStoreItems { get; set; }
         public DbSet<TradeOutcomeReport> TradeOutcomeReports { get; set; }
+        public DbSet<LegalText> LegalTexts { get; set; }
         public DbSet<UserReport> UserReports { get; set; }
         public DbSet<TradeMeetup> TradeMeetups { get; set; }
         public DbSet<PushSubscription> PushSubscriptions { get; set; }
@@ -971,6 +972,12 @@ namespace CardExchange.Infrastructure.Data
             // ============================================================
             // Query filters per soft delete
             // ============================================================
+            modelBuilder.Entity<LegalText>(entity =>
+            {
+                entity.HasIndex(t => new { t.Key, t.Language, t.Version }).IsUnique();
+                entity.HasIndex(t => t.Kind);
+            });
+
             modelBuilder.Entity<TradeOutcomeReport>(entity =>
             {
                 entity.HasOne(r => r.TradeOffer).WithMany().HasForeignKey(r => r.TradeOfferId).OnDelete(DeleteBehavior.Cascade);

@@ -8,6 +8,7 @@ import GameSelector from './GameSelector';
 import MobileHeader from './MobileHeader';
 import VerifyEmailBanner from './VerifyEmailBanner';
 import AgeGate from './AgeGate';
+import TermsUpdateGate from '../legal/TermsUpdateGate';
 import ConnectionErrorScreen from './ConnectionErrorScreen';
 import TradeOutcomePrompt from '../trades/TradeOutcomePrompt';
 
@@ -40,6 +41,7 @@ export default function Layout() {
   }
 
   return (
+    <TermsUpdateGate>
     <div className={`flex flex-col ${fullHeight ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'}`}>
       {/* Sfondo decorativo dell'app: i due cerchi del marchio, fissi e dietro a tutto */}
       <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -74,5 +76,6 @@ export default function Layout() {
       {/* Scambi accettati da confermare: popup in coda a ogni apertura del sito */}
       <TradeOutcomePrompt />
     </div>
+    </TermsUpdateGate>
   );
 }

@@ -40,6 +40,14 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   per ogni ruolo (venditore, ogni negozio verificato, organizzatore) con il confronto col periodo precedente. Ogni conteggio di persone
   mostrato a negozi, venditori e organizzatori segue la regola dei 3 utenti.
 
+## Testi legali
+- Tutti i testi legali sono nella tabella `LegalTexts` (`Services/Legal/LegalTextService.cs`), modificabili da `/admin/legal`:
+  documenti (privacy, termini, cookie, condizioni di vendita, note legali, DSA, regole della community, accessibilità), dati del titolare
+  (`company.*`, usati nei testi come `{{company.name}}`) e brevi testi (banner dei cookie). Mai testi legali nel codice o nelle traduzioni.
+- Ogni versione di un documento è una riga: le precedenti restano. Una nuova versione dei termini (`RequiresAcceptance`) chiede a tutti
+  di riaccettarli al prossimo accesso (`TermsUpdateGate`, `User.TermsVersion`). Testi predefiniti in `CardExchange.API/Seed/legal-texts.json`,
+  caricati all'avvio solo se mancano. Da far rivedere a un legale e completare i dati del titolare prima della pubblicazione.
+
 ## Privacy e minorenni
 - Iscrizione dai 14 anni (`User.BirthDate`). Ai minorenni non si mostrano promozioni basate su profilazione.
 - Distanze mostrate arrotondate al km (minimo 1); email e CAP degli altri utenti non vengono mai esposti.

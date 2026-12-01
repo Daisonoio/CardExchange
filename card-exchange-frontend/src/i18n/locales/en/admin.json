@@ -281,5 +281,43 @@
     "reasons": "Why they didn't happen",
     "disputed_one": "{{count}} conflicting case: the other side had confirmed it happened",
     "disputed_other": "{{count}} conflicting cases: the other side had confirmed it happened"
+  },
+  "legal": {
+    "menu": "Legal texts",
+    "title": "Legal texts",
+    "subtitle": "Documents, provider details and short texts: all in a single table",
+    "kinds": {
+      "document": "Documents",
+      "value": "Provider details",
+      "snippet": "Short texts"
+    },
+    "kindHints": {
+      "document": "Privacy, terms, cookies, terms of sale, legal notice, DSA, community, accessibility. Every version stays in the history.",
+      "value": "Values used in documents as placeholders, e.g. {{company.name}} or {{company.email}}.",
+      "snippet": "Short interface texts, e.g. the cookie banner (unpublish it to hide it)."
+    },
+    "fields": {
+      "title": "Title",
+      "body": "Text",
+      "value": "Value",
+      "published": "Published",
+      "footer": "In the links at the bottom of pages",
+      "order": "Order"
+    },
+    "preview": "Preview",
+    "edit": "Edit",
+    "save": "Save this version",
+    "newVersion": "Publish as new version",
+    "newVersionPlaceholder": "e.g. 2027-01",
+    "formatHint": "Format: \"## \" for section titles, a blank line between paragraphs, \"- \" for lists, **bold**, [text](https://…) for links, {{company.name}} for provider details.",
+    "acceptanceHint": "This document must be accepted: with a new version every user will be asked to accept it at their next sign-in.",
+    "oldVersion": "You're looking at a previous version.",
+    "history": "Versions",
+    "unpublished": "unpublished",
+    "updatedAt": "updated {{when}}",
+    "saved": "Saved.",
+    "versionCreated": "New version published.",
+    "error": "Saving failed.",
+    "pick": "Pick a text from the list."
   }
 }

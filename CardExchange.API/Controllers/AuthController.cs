@@ -115,7 +115,7 @@ namespace CardExchange.API.Controllers
                     Bio = request.Bio,
                     BirthDate = request.BirthDate,
                     TermsAcceptedAt = DateTime.UtcNow,
-                    TermsVersion = LegalTerms.CurrentVersion,
+                    TermsVersion = await CurrentTermsVersionAsync(),
                     // Lingua dell'interfaccia al momento dell'iscrizione: prima email già nella lingua giusta
                     Language = CardExchange.API.Localization.ServerText.Normalize(HttpContext?.Request.Headers.AcceptLanguage.ToString()),
                     PasswordHash = passwordHash,
@@ -363,7 +363,7 @@ namespace CardExchange.API.Controllers
                 LastName = (identity.FamilyName ?? string.Empty).Trim(),
                 BirthDate = request.BirthDate,
                 TermsAcceptedAt = DateTime.UtcNow,
-                TermsVersion = LegalTerms.CurrentVersion,
+                TermsVersion = await CurrentTermsVersionAsync(),
                 Language = CardExchange.API.Localization.ServerText.Normalize(HttpContext?.Request.Headers.AcceptLanguage.ToString()),
                 // Nessuna password: si accede con Google (o impostandone una con "Password dimenticata")
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))),
@@ -873,6 +873,13 @@ namespace CardExchange.API.Controllers
         {
             var hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
             return Convert.ToHexString(hash);
+        }
+
+        /// <summary>Versione dei termini in vigore (dalla tabella dei testi legali; in mancanza quella nel codice).</summary>
+        private async Task<string> CurrentTermsVersionAsync()
+        {
+            var legal = HttpContext?.RequestServices?.GetService<CardExchange.API.Services.Legal.LegalTextService>();
+            return legal == null ? LegalTerms.CurrentVersion : await legal.CurrentTermsVersionAsync();
         }
 
         private int MinimumAge(IConfiguration? configuration) =>

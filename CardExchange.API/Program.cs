@@ -234,6 +234,7 @@ builder.Services.AddScoped<CardExchange.API.Services.Stores.StoreRequestNotifier
 builder.Services.AddScoped<CardExchange.API.Services.Trades.TradeStoreFillers>();
 builder.Services.AddScoped<CardExchange.API.Services.Trades.MeetupPlanner>();
 builder.Services.AddScoped<CardExchange.API.Services.Insights.RoleInsights>();
+builder.Services.AddScoped<CardExchange.API.Services.Legal.LegalTextService>();
 builder.Services.AddScoped<CardExchange.API.Services.ReferralRewards>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.ReservationService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.BuyListService>();
@@ -459,6 +460,8 @@ using (var scope = app.Services.CreateScope())
         await RBACSeeder.SeedRolesAndPermissions(context);
         await RBACSeeder.SeedSubscriptionPlans(context);
         await GameSeeder.SeedGames(context);
+        // Testi legali predefiniti: solo quelli che mancano, le modifiche fatte dall'amministrazione restano
+        await CardExchange.API.Services.Legal.LegalTextService.SeedAsync(context, Path.Combine(AppContext.BaseDirectory, "Seed", "legal-texts.json"), app.Logger);
 
         // Negozi creati prima dei link e QR: assegna lo slug mancante
         var withoutSlug = await context.Stores.IgnoreQueryFilters().Where(s => s.Slug == null).ToListAsync();

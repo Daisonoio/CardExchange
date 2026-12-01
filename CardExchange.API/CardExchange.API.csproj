@@ -42,4 +42,7 @@
 		<EmbeddedResource Include="Localization\server-text.*.json" LogicalName="CardExchange.API.Localization.%(Filename)%(Extension)" WithCulture="false" />
 	</ItemGroup>
 
+  <ItemGroup>
+    <None Update="Seed\legal-texts.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

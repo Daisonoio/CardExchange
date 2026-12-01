@@ -672,5 +672,8 @@
   "Accesso con Google non riuscito: riprova": "Google sign-in failed: please try again",
   "L'email del tuo account Google non è verificata": "Your Google account email isn't verified",
   "Esiste già un account: accedi con Google": "An account already exists: sign in with Google",
-  "Devi accettare i termini d'uso e prendere visione dell'informativa privacy": "You must accept the terms of use and read the privacy notice"
+  "Devi accettare i termini d'uso e prendere visione dell'informativa privacy": "You must accept the terms of use and read the privacy notice",
+  "Documento non trovato": "Document not found",
+  "Testo non trovato": "Text not found",
+  "Esiste già questa versione: cambia il numero di versione o modifica quella esistente": "This version already exists: change the version number or edit the existing one"
 }

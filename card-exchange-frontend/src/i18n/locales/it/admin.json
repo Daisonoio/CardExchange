@@ -281,5 +281,43 @@
     "reasons": "Perché non sono avvenuti",
     "disputed_one": "{{count}} caso in contrasto: l'altro aveva confermato che era avvenuto",
     "disputed_other": "{{count}} casi in contrasto: l'altro aveva confermato che era avvenuto"
+  },
+  "legal": {
+    "menu": "Testi legali",
+    "title": "Testi legali",
+    "subtitle": "Documenti, dati del titolare e brevi testi: tutto in un'unica tabella",
+    "kinds": {
+      "document": "Documenti",
+      "value": "Dati del titolare",
+      "snippet": "Brevi testi"
+    },
+    "kindHints": {
+      "document": "Privacy, termini, cookie, condizioni di vendita, note legali, DSA, community, accessibilità. Ogni versione resta nello storico.",
+      "value": "Valori usati nei documenti come segnaposto, es. {{company.name}} o {{company.email}}.",
+      "snippet": "Testi brevi dell'interfaccia, es. il banner dei cookie (togli la pubblicazione per nasconderlo)."
+    },
+    "fields": {
+      "title": "Titolo",
+      "body": "Testo",
+      "value": "Valore",
+      "published": "Pubblicato",
+      "footer": "Nei link in fondo alle pagine",
+      "order": "Ordine"
+    },
+    "preview": "Anteprima",
+    "edit": "Modifica",
+    "save": "Salva questa versione",
+    "newVersion": "Pubblica come nuova versione",
+    "newVersionPlaceholder": "es. 2027-01",
+    "formatHint": "Formato: \"## \" per i titoli di sezione, una riga vuota tra i paragrafi, \"- \" per gli elenchi, **grassetto**, [testo](https://…) per i link, {{company.name}} per i dati del titolare.",
+    "acceptanceHint": "Questo documento va accettato: con una nuova versione, a ogni utente verrà chiesto di accettarla al prossimo accesso.",
+    "oldVersion": "Stai guardando una versione precedente.",
+    "history": "Versioni",
+    "unpublished": "non pubblicato",
+    "updatedAt": "aggiornato {{when}}",
+    "saved": "Salvato.",
+    "versionCreated": "Nuova versione pubblicata.",
+    "error": "Salvataggio non riuscito.",
+    "pick": "Scegli un testo dall'elenco."
   }
 }
