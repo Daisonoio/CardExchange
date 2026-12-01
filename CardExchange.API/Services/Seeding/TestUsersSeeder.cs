@@ -133,6 +133,17 @@ namespace CardExchange.API.Services.Seeding
                 await context.SaveChangesAsync(ct);
             }
 
+            // Il negozio di prova tratta tutti i giochi (anche se era stato creato prima, senza giochi)
+            if (string.IsNullOrWhiteSpace(store.SupportedGameIds))
+            {
+                var gameIds = await context.Games.Select(g => g.Id).OrderBy(id => id).ToListAsync(ct);
+                if (gameIds.Count > 0)
+                {
+                    store.SupportedGameIds = string.Join(",", gameIds);
+                    await context.SaveChangesAsync(ct);
+                }
+            }
+
             // Iscritto dal QR del negozio: legato al negozio, lo segue e lo ha come negozio di casa
             if (created.TryGetValue("test.daqr", out var fromQr))
             {

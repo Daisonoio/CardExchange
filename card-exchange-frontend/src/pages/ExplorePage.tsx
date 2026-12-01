@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, lazy, Suspense, useRef, Fragment } fr
 import { Compass, MapPin, Search, ArrowLeftRight, Loader2, Navigation, Map, Settings, SlidersHorizontal, ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { cards, users, favorites } from '../api';
+import { cards, users, favorites, stores } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useGame } from '../context/GameContext';
 import type { Card, User } from '../types';
@@ -44,6 +44,8 @@ export default function ExplorePage() {
   const [zoneLoading, setZoneLoading] = useState(false);
   const [zoneSearched, setZoneSearched] = useState(false);
   const [zoneSearchTerm, setZoneSearchTerm] = useState('');
+  // Negozi sempre segnati sulla mappa della zona (segnaposto rosso), entro il raggio scelto
+  const [zoneStores, setZoneStores] = useState<import('../types').Store[]>([]);
   const zoneResultsRef = useRef<HTMLDivElement>(null);
 
   // Favorites
@@ -122,6 +124,17 @@ export default function ExplorePage() {
     setZoneCoords({ lat, lng });
     setZoneLabel(label);
   }, []);
+
+  const zoneLat = zoneCoords?.lat ?? currentUser?.location?.latitude;
+  const zoneLng = zoneCoords?.lng ?? currentUser?.location?.longitude;
+  useEffect(() => {
+    if (tab !== 'zone' || zoneLat == null || zoneLng == null) return;
+    let cancelled = false;
+    stores.list({ latitude: Number(zoneLat), longitude: Number(zoneLng), radiusKm: effectiveRadius, gameId: selectedGameId ?? undefined })
+      .then(({ data }) => { if (!cancelled) setZoneStores(data); })
+      .catch(() => { if (!cancelled) setZoneStores([]); });
+    return () => { cancelled = true; };
+  }, [tab, zoneLat, zoneLng, effectiveRadius, selectedGameId]);
 
   const handleZoneSearch = useCallback(async (scroll = true) => {
     if (!zoneCoords || !currentUser) return;
@@ -343,6 +356,7 @@ export default function ExplorePage() {
                 radius={effectiveRadius}
                 showRadiusControl={false}
                 onLocationChange={handleZoneLocationChange}
+                stores={zoneStores}
               />
             </Suspense>
 

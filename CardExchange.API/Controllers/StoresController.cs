@@ -139,7 +139,8 @@ namespace CardExchange.API.Controllers
 
             var stores = await query.ToListAsync();
             if (gameId.HasValue)
-                stores = stores.Where(s => ParseGameIds(s.SupportedGameIds).Contains(gameId.Value)).ToList();
+                // Un negozio che non ha indicato i giochi non sparisce quando si sceglie un gioco
+                stores = stores.Where(s => string.IsNullOrWhiteSpace(s.SupportedGameIds) || ParseGameIds(s.SupportedGameIds).Contains(gameId.Value)).ToList();
 
             var eventCounts = await UpcomingEventCountsAsync(stores.Select(s => s.Id).ToList());
             var featured = await FeaturedOwnerIdsAsync(stores.Select(s => s.OwnerId).Distinct().ToList());

@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { MapContainer, TileLayer, Marker, Circle, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Circle, Popup, useMap, useMapEvents } from 'react-leaflet';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Search, MapPin, Loader2 } from 'lucide-react';
-import './leafletSetup';
+import { storeMarkerIcon } from './leafletSetup';
 
 interface LocationPickerProps {
   initialLat?: number;
@@ -13,6 +14,8 @@ interface LocationPickerProps {
   /** false quando il raggio si sceglie fuori dalla mappa (es. selettore condiviso in Esplora). */
   showRadiusControl?: boolean;
   onLocationChange: (lat: number, lng: number, radius: number, label: string) => void;
+  /** Negozi da segnare sulla mappa (segnaposto rosso con la stella). */
+  stores?: { id: number; name: string; address: string; city: string; latitude: number; longitude: number }[];
 }
 
 interface NominatimResult {
@@ -51,6 +54,7 @@ export default function LocationPicker({
   radius: controlledRadius,
   showRadiusControl = true,
   onLocationChange,
+  stores = [],
 }: LocationPickerProps) {
   const { t } = useTranslation('map');
   const [lat, setLat] = useState(initialLat);
@@ -237,6 +241,15 @@ export default function LocationPicker({
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <Marker key={`${lat}-${lng}`} position={[lat, lng]} />
+          {stores.map((s) => (
+            <Marker key={`store-${s.id}`} position={[s.latitude, s.longitude]} icon={storeMarkerIcon}>
+              <Popup>
+                <Link to={`/stores/${s.id}`} className="font-semibold">{s.name}</Link>
+                <br />
+                {s.address}, {s.city}
+              </Popup>
+            </Marker>
+          ))}
           <Circle
             center={[lat, lng]}
             radius={radius * 1000}
