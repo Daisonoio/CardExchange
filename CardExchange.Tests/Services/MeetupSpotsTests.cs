@@ -28,17 +28,44 @@ public class MeetupSpotsTests
     }
 
     [Fact]
-    public void HomeStore_ComesFirst_WithinItsGroup_ButPartnersStayFirst()
+    public void HomeStoreWithin3Km_IsSuggestedFirst_EvenBeforeTheNearestPartner()
     {
         var ranked = MeetupSpots.Rank(new[]
         {
             new MeetupSpots.Candidate(1, 45.4580, 9.1825, IsPartner: true),                 // partner sul punto medio
-            new MeetupSpots.Candidate(2, 45.4800, 9.2000, IsPartner: true, IsHome: true),   // partner di casa, più lontano
+            new MeetupSpots.Candidate(2, 45.4600, 9.1900, IsPartner: false, IsHome: true),  // di casa, ~0.6 km, non partner
             new MeetupSpots.Candidate(3, 45.4590, 9.1830, IsPartner: false),                // non partner, vicinissimo
-            new MeetupSpots.Candidate(4, 45.4700, 9.1900, IsPartner: false, IsHome: true),  // non partner di casa
         }, 45.4580, 9.1825);
 
-        ranked.Select(r => r.StoreId).Should().Equal(2, 1, 4, 3);
+        ranked.Select(r => r.StoreId).Should().Equal(2, 1, 3);
+    }
+
+    [Fact]
+    public void TwoDifferentHomeStoresWithin3Km_TheOneWithMoreCardsWins()
+    {
+        var ranked = MeetupSpots.Rank(new[]
+        {
+            new MeetupSpots.Candidate(1, 45.4580, 9.1825, IsPartner: true),
+            new MeetupSpots.Candidate(2, 45.4600, 9.1840, IsPartner: false, IsHome: true, CardCount: 40),   // più vicino, meno carte
+            new MeetupSpots.Candidate(3, 45.4700, 9.1900, IsPartner: false, IsHome: true, CardCount: 300),  // ~1.5 km, più carte
+        }, 45.4580, 9.1825);
+
+        ranked.First().StoreId.Should().Be(3);
+    }
+
+    [Fact]
+    public void HomeStoreBeyond3Km_TheNearestPartnerIsSuggested()
+    {
+        var ranked = MeetupSpots.Rank(new[]
+        {
+            new MeetupSpots.Candidate(1, 45.4900, 9.1825, IsPartner: true),                 // partner ~3.6 km
+            new MeetupSpots.Candidate(2, 45.4650, 9.1825, IsPartner: true),                 // partner ~0.8 km
+            new MeetupSpots.Candidate(3, 45.5100, 9.1825, IsPartner: false, IsHome: true),  // di casa ~5.8 km
+        }, 45.4580, 9.1825);
+
+        ranked.First().StoreId.Should().Be(2);
+        MeetupSpots.Pick(new[] { new MeetupSpots.Ranked(7, false, 2), new MeetupSpots.Ranked(8, false, 1) })!.StoreId
+            .Should().Be(8, "senza partner, il negozio più vicino");
     }
 
     [Fact]
@@ -48,7 +75,7 @@ public class MeetupSpotsTests
         {
             new(1, 45.4580, 9.1825, IsPartner: false, HasTradeCard: true),   // carta da comprare, sul punto medio
             new(2, 45.4800, 9.2000, IsPartner: true),                        // partner pagante
-            new(3, 45.4700, 9.1900, IsPartner: false, IsHome: true),         // negozio di casa
+            new(3, 45.5000, 9.1900, IsPartner: false, IsHome: true),         // negozio di casa, oltre 3 km
             new(4, 45.4585, 9.1830, IsPartner: false),                       // qualsiasi, vicinissimo
         };
         MeetupSpots.Rank(stores, 45.4580, 9.1825).Select(r => r.StoreId).Should().Equal(2, 3, 1, 4);

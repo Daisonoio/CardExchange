@@ -13,9 +13,11 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 - Nella scheda di un negozio e sulle sue carte non compaiono confronti di prezzo con altri venditori
   (niente "disponibile a meno da…", né elenchi di privati con la stessa carta).
 - Nei risultati di ricerca negozi e privati sono mescolati per distanza; il valore di mercato resta solo un riferimento.
-- Quando due utenti fissano un incontro, i negozi partner sono proposti per primi come punto di scambio.
-  Tra questi va prima il negozio di casa di uno dei due (`User.HomeStoreId`, impostato dal QR del negozio o dalla sua scheda); il negozio di casa di un utente non si mostra mai agli altri.
-  Dopo partner e negozi di casa viene il negozio dove c'è la carta da comprare per pareggiare lo scambio (etichetta "Qui è presente una carta").
+- Quando due utenti fissano un incontro, il punto di scambio consigliato (preselezionato, `MeetupSpots.Pick`, distanze dal punto medio tra i due) è:
+  il negozio di casa di uno dei due (`User.HomeStoreId`, impostato dal QR del negozio o dalla sua scheda) se è entro 3 km; se entrambi ne hanno uno diverso
+  entro 3 km, quello con più carte disponibili; altrimenti il negozio partner più vicino (senza partner, il negozio più vicino).
+  Seguono gli altri partner, i negozi di casa, poi il negozio dove c'è la carta da comprare per pareggiare lo scambio (etichetta "Qui è presente una carta").
+  Il negozio di casa di un utente non si mostra mai agli altri.
   Eccezione: se uno dei due ha il "Sono qui" attivo (bancarella, stand in fiera) la sua bancarella è proposta per prima, solo per orari in cui è lì e mai se nello scambio c'è un minorenne o chi non ha indicato l'età.
 - "Completa lo scambio" (`Services/Trades/TradeStoreFillers.cs`): se un collezionista offre meno di quanto chiede a un altro privato,
   l'app suggerisce carte di negozi comodi per entrambi che l'altro ha in wishlist; chi propone le compra e paga in negozio
@@ -35,6 +37,7 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   Il negozio non fa nulla: conta come presenza verificata nelle sue statistiche. Se entrambi sono arrivati, il popup dell'esito arriva 2 ore dopo l'incontro con "Sì" già proposto.
 - "Offerta per chi scambia da te" (`TraderOfferService`, `TraderOfferCode`): facoltativa, la imposta il negozio; chi ha un incontro confermato lì
   vede l'offerta e un codice personale, il negozio lo riscatta in cassa solo quando vende (importo facoltativo, solo per le statistiche). Nessun pagamento nell'app.
+  L'offerta si propone a tutti, minorenni compresi: non è una promozione basata su profilazione.
 - Prenotazioni ("Prenota e ritira"): prima di prenotare l'utente conferma di aver letto che la prenotazione vale solo quando il negozio la accetta.
   Quelle mai confermate scadono da sole; quelle confermate e scadute aspettano l'esito dal negozio (popup a ogni accesso, `/api/reservations/store-attention`,
   chiusura con `/close`) e si chiudono da sole solo dopo 14 giorni. Pagina "Ordini" del negozio (`/stores/:id/reservations`): ordini per cliente,

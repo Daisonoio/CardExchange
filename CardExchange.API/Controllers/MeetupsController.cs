@@ -173,8 +173,15 @@ namespace CardExchange.API.Controllers
             var myHomeStoreId = homeStores.FirstOrDefault(h => h.Id == userId)?.StoreId;
             var homeIds = homeStores.Select(h => h.StoreId).ToHashSet();
 
+            // Carte disponibili di ogni negozio: tra due negozi di casa vicini si consiglia quello con più carte
+            var cardCounts = await _context.Cards.AsNoTracking()
+                .Where(c => ownerIds.Contains(c.UserId) && c.IsAvailableForTrade && c.Quantity - c.ReservedQuantity > 0)
+                .GroupBy(c => c.UserId).Select(g => new { OwnerId = g.Key, Count = g.Sum(c => c.Quantity - c.ReservedQuantity) })
+                .ToDictionaryAsync(x => x.OwnerId, x => x.Count);
+
             var ranked = MeetupSpots.Rank(
-                stores.Select(s => new MeetupSpots.Candidate(s.Id, (double)s.Latitude, (double)s.Longitude, partners.Contains(s.OwnerId), homeIds.Contains(s.Id), tradeStoreIds.Contains(s.Id))),
+                stores.Select(s => new MeetupSpots.Candidate(s.Id, (double)s.Latitude, (double)s.Longitude, partners.Contains(s.OwnerId),
+                    homeIds.Contains(s.Id), tradeStoreIds.Contains(s.Id), cardCounts.GetValueOrDefault(s.OwnerId))),
                 midLat, midLon);
             var byId = stores.ToDictionary(s => s.Id);
             int? Km(double? lat, double? lon, Store s) => KmFrom(lat, lon, s.Latitude, s.Longitude);
