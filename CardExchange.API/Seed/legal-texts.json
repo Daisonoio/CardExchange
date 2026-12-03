@@ -284,5 +284,49 @@
   "sortOrder": 0,
   "requiresAcceptance": false,
   "version": "1"
+ },
+ {
+  "key": "price-notice",
+  "language": "it",
+  "title": "Prezzi indicativi",
+  "body": "I prezzi sono indicativi e si aggiornano una volta al giorno: un rialzo o un ribasso improvviso può non essere ancora visibile. Il prezzo finale si concorda di persona o lo stabilisce il negozio in cassa.",
+  "kind": "snippet",
+  "showInFooter": false,
+  "sortOrder": 0,
+  "requiresAcceptance": false,
+  "version": "1"
+ },
+ {
+  "key": "price-notice",
+  "language": "en",
+  "title": "Indicative prices",
+  "body": "Prices are indicative and update once a day: a sudden rise or drop may not show yet. The final price is agreed in person or set by the store at the till.",
+  "kind": "snippet",
+  "showInFooter": false,
+  "sortOrder": 0,
+  "requiresAcceptance": false,
+  "version": "1"
+ },
+ {
+  "key": "reservation-price-notice",
+  "language": "it",
+  "title": "Prezzo della prenotazione",
+  "body": "Il prezzo mostrato è indicativo e aggiornato una volta al giorno. Il negozio lo conferma quando accetta la prenotazione: se cambia, ti avvisiamo prima del ritiro e puoi annullare. In cassa vale il prezzo del negozio.",
+  "kind": "snippet",
+  "showInFooter": false,
+  "sortOrder": 0,
+  "requiresAcceptance": false,
+  "version": "1"
+ },
+ {
+  "key": "reservation-price-notice",
+  "language": "en",
+  "title": "Reservation price",
+  "body": "The price shown is indicative and updated once a day. The store confirms it when accepting the reservation: if it changes, we tell you before pickup and you can cancel. At the till the store's price applies.",
+  "kind": "snippet",
+  "showInFooter": false,
+  "sortOrder": 0,
+  "requiresAcceptance": false,
+  "version": "1"
  }
 ]

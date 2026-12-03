@@ -690,5 +690,14 @@
   "Codice non trovato": "Code not found",
   "Codice già usato": "Code already used",
   "Codice scaduto": "Code expired",
-  "Riprova tra poco": "Try again shortly"
+  "Riprova tra poco": "Try again shortly",
+  "Prezzo aggiornato dal negozio": "Price updated by the store",
+  "{0} ha aggiornato il prezzo di {1}: {2} → {3}. Se non ti va bene puoi annullare la prenotazione prima del ritiro.": "{0} updated the price of {1}: {2} → {3}. If that doesn't work for you, you can cancel the reservation before pickup.",
+  "Prezzo cambiato": "Price changed",
+  "Il prezzo di riferimento di {0} da {1} è passato da {2} a {3}. Il prezzo che paghi lo decide il negozio in cassa: chiedi conferma prima di andare, oppure annulla la prenotazione.": "The reference price of {0} at {1} went from {2} to {3}. The store sets the price you pay at the till: ask them to confirm before you go, or cancel the reservation.",
+  "Prezzo cambiato in una prenotazione": "Price changed on a reservation",
+  "Il prezzo di riferimento di {0}, prenotata da @{1}, è passato da {2} a {3}: conferma al cliente il prezzo prima del ritiro.": "The reference price of {0}, reserved by @{1}, went from {2} to {3}: confirm the price with the customer before pickup.",
+  "Prezzo non valido": "Invalid price",
+  "Indica il prezzo": "Enter the price",
+  "Recupero avviato: segui l'avanzamento in sync-status.": "Sync started: follow its progress in sync-status."
 }

@@ -90,6 +90,62 @@ public class ReservationServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task StoreConfirmsADifferentPrice_TheCustomerIsToldBeforePickup()
+    {
+        await SeedAsync(copies: 1);
+        await using var db = NewContext();
+        var svc = Service(db);
+        var r = await svc.CreateAsync(_storeId, _users[0], _cardId, 1, _now);
+        r.PriceEur.Should().Be(280m);
+
+        await svc.Invoking(s => s.ConfirmAsync(r.Id, _ownerId, _now, -1m)).Should().ThrowAsync<ReservationException>();
+        var confirmed = await svc.ConfirmAsync(r.Id, _ownerId, _now, 310m);
+
+        confirmed.PriceEur.Should().Be(310m);
+        confirmed.OriginalPriceEur.Should().Be(280m);
+        confirmed.PriceChangedAt.Should().Be(_now);
+        _notifications.Verify(n => n.SendAsync(_users[0], NotificationType.StoreActivity, "Prezzo aggiornato dal negozio",
+            It.Is<string>(b => b.Contains("280,00 €") && b.Contains("310,00 €")), r.Id, "Reservation"), Times.Once);
+
+        // Stesso prezzo: nessun nuovo avviso
+        await svc.SetPriceAsync(r.Id, _ownerId, 310m, _now);
+        _notifications.Verify(n => n.SendAsync(_users[0], NotificationType.StoreActivity, "Prezzo aggiornato dal negozio",
+            It.IsAny<string>(), r.Id, "Reservation"), Times.Once);
+    }
+
+    [Fact]
+    public async Task ReferencePriceJumps_CustomerAndStoreAreWarnedOnce_SmallChangesAreIgnored()
+    {
+        await SeedAsync(copies: 2);
+        await using var db = NewContext();
+        var svc = Service(db);
+        var r = await svc.CreateAsync(_storeId, _users[0], _cardId, 1, _now);
+
+        // Piccola variazione del prezzo del negozio (sotto il 10%): nessun avviso
+        await db.Cards.IgnoreQueryFilters().Where(c => c.Id == _cardId).ExecuteUpdateAsync(x => x.SetProperty(c => c.AskingPrice, 290m));
+        db.ChangeTracker.Clear();
+        (await svc.CheckPriceDriftAsync(_now.AddHours(1))).Should().Be(0);
+
+        await db.Cards.IgnoreQueryFilters().Where(c => c.Id == _cardId).ExecuteUpdateAsync(x => x.SetProperty(c => c.AskingPrice, 350m));
+        db.ChangeTracker.Clear();
+        (await svc.CheckPriceDriftAsync(_now.AddHours(2))).Should().Be(1);
+        (await svc.CheckPriceDriftAsync(_now.AddHours(3))).Should().Be(0, "si avvisa una volta sola");
+
+        await using var check = NewContext();
+        (await check.Reservations.SingleAsync(x => x.Id == r.Id)).ReferencePriceEur.Should().Be(350m);
+        _notifications.Verify(n => n.SendAsync(_users[0], NotificationType.StoreActivity, "Prezzo cambiato", It.IsAny<string>(), r.Id, "Reservation"), Times.Once);
+        _notifications.Verify(n => n.SendAsync(_ownerId, NotificationType.StoreActivity, "Prezzo cambiato in una prenotazione", It.IsAny<string>(), _storeId, "StoreReservations"), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(5, 5.90, false)]    // meno di 1 €
+    [InlineData(5, 6.00, true)]
+    [InlineData(100, 109, false)]   // meno del 10%
+    [InlineData(100, 89, true)]
+    public void SignificantChange(decimal reserved, decimal current, bool expected) =>
+        ReservationService.IsSignificantChange(reserved, current).Should().Be(expected);
+
+    [Fact]
     public async Task Pickup_WithCode_RemovesCopy_CancelReleases()
     {
         await SeedAsync(copies: 2);

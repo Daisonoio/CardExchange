@@ -91,7 +91,14 @@
     "topHint": "Reservations and cards added to trades, by different people.",
     "topPeople_one": "{{count}} person",
     "topPeople_other": "{{count}} people",
-    "topEmpty": "No requests yet."
+    "topEmpty": "No requests yet.",
+    "pricePlaceholder": "Price €",
+    "priceLabel": "Price you'll charge at the till",
+    "confirmWithPrice": "Confirm at this price",
+    "updatePrice": "Update price",
+    "priceHint": "Check the price before confirming: if you change it, the customer is told and can cancel.",
+    "referenceChanged": "The reference price moved to {{price}}: confirm the price with the customer.",
+    "priceChanged": "Price updated: {{from}} → {{to}}"
   },
   "outcome": {
     "title": "Pickup time is up",
@@ -114,5 +121,9 @@
     "amountPlaceholder": "Spent € (optional)",
     "redeem": "Redeem",
     "redeemed": "Code {{code}} redeemed: {{offer}}"
+  },
+  "card": {
+    "priceChanged": "Price updated by the store: {{from}} → {{to}}. If that doesn't work for you, you can cancel.",
+    "referenceChanged": "The reference price has changed: now {{price}}. The store's price applies at the till: ask them to confirm before you go."
   }
 }

@@ -488,7 +488,10 @@ export const reservations = {
     client.post<import('../types').Reservation>(`/stores/${storeId}/reservations`, { cardId, quantity }),
   mine: () => client.get<import('../types').Reservation[]>('/reservations/mine'),
   forStore: (storeId: number) => client.get<import('../types').Reservation[]>(`/stores/${storeId}/reservations`),
-  confirm: (id: number) => client.post<import('../types').Reservation>(`/reservations/${id}/confirm`),
+  /** Il negozio può indicare il prezzo che chiederà in cassa: se cambia, il cliente viene avvisato. */
+  confirm: (id: number, priceEur?: number | null) =>
+    client.post<import('../types').Reservation>(`/reservations/${id}/confirm`, priceEur != null ? { priceEur } : {}),
+  setPrice: (id: number, priceEur: number) => client.post<import('../types').Reservation>(`/reservations/${id}/price`, { priceEur }),
   pickup: (id: number, code: string) => client.post<import('../types').Reservation>(`/reservations/${id}/pickup`, { code }),
   cancel: (id: number) => client.post<import('../types').Reservation>(`/reservations/${id}/cancel`),
   noShow: (id: number) => client.post<import('../types').Reservation>(`/reservations/${id}/no-show`),
@@ -634,6 +637,8 @@ export interface CatalogCardDto {
 }
 
 export const catalog = {
+  /** Ultimo aggiornamento riuscito di carte e prezzi (recupero notturno); pricesUpdatedAt = il più vecchio tra i giochi. */
+  syncStatus: () => client.get<{ pricesUpdatedAt?: string | null; games: { gameKey: string; lastSuccessAt?: string | null; cards: number; lastRunFailed: boolean }[] }>('/catalog/sync-status'),
   providers: () => client.get<{ key: string; gameName: string; importHint: string }[]>('/catalog/providers'),
   search: (key: string, q: string) => client.get<{ cards: CatalogCardDto[] }>(`/catalog/${key}/search`, { params: { q } }),
   importCard: (key: string, externalId: string) =>

@@ -33,12 +33,22 @@ namespace CardExchange.API.Services.Prices
         private readonly IPriceTrackingService _priceTracking;
         private readonly ILogger<DailyMaintenance> _logger;
         private readonly CardExchange.API.Services.Catalog.ICatalogRegistry? _catalog;
+        private readonly CardExchange.API.Services.Catalog.Bulk.CatalogBulkSync? _bulkSync;
+        private readonly CardExchange.API.Services.Catalog.Bulk.CatalogSyncOptions _syncOptions;
+        private readonly CardExchange.API.Services.Stores.ReservationService? _reservations;
 
         public DailyMaintenance(ApplicationDbContext context, ICatalogPriceRefresher refresher,
             IPriceTrackingService priceTracking, ILogger<DailyMaintenance> logger,
-            CardExchange.API.Services.Catalog.ICatalogRegistry? catalog = null)
+            CardExchange.API.Services.Catalog.ICatalogRegistry? catalog = null,
+            CardExchange.API.Services.Catalog.Bulk.CatalogBulkSync? bulkSync = null,
+            IConfiguration? configuration = null,
+            CardExchange.API.Services.Stores.ReservationService? reservations = null)
         {
             _catalog = catalog;
+            _bulkSync = bulkSync;
+            _reservations = reservations;
+            _syncOptions = configuration?.GetSection(CardExchange.API.Services.Catalog.Bulk.CatalogSyncOptions.Section)
+                .Get<CardExchange.API.Services.Catalog.Bulk.CatalogSyncOptions>() ?? new CardExchange.API.Services.Catalog.Bulk.CatalogSyncOptions();
             _context = context;
             _refresher = refresher;
             _priceTracking = priceTracking;
@@ -48,10 +58,14 @@ namespace CardExchange.API.Services.Prices
         public async Task<DailyMaintenanceReport> RunAsync(DailyMaintenanceOptions options, CancellationToken ct = default)
         {
             var expired = await ExpireOffersAsync(ct);
-            var (magic, pokemon, yugioh) = await RefreshPricesAsync(options, ct);
-            await RefreshCatalogProvidersAsync(options, ct);
+            // Prima il catalogo completo di ogni gioco (carte e prezzi in poche richieste); l'aggiornamento
+            // carta per carta resta solo per i giochi il cui recupero completo non è riuscito
+            var synced = await SyncCatalogsAsync(ct);
+            var (magic, pokemon, yugioh) = await RefreshPricesAsync(options, ct, synced);
+            await RefreshCatalogProvidersAsync(options, ct, synced);
             var snapshots = await SnapshotPricesAsync(ct);
             var alertUsers = await CheckPriceAlertsAsync(ct);
+            await CheckReservationPricesAsync(ct);
 
             var report = new DailyMaintenanceReport(expired, magic, pokemon, yugioh, snapshots, alertUsers);
             _logger.LogInformation("Manutenzione notturna completata: {@Report}", report);
@@ -79,11 +93,42 @@ namespace CardExchange.API.Services.Prices
                 _context.Cards.Any(c => c.CardInfoId == ci.Id) ||
                 _context.WishlistItems.Any(w => w.CardInfoId == ci.Id));
 
-        public async Task<(int Magic, int Pokemon, int YuGiOh)> RefreshPricesAsync(DailyMaintenanceOptions options, CancellationToken ct = default)
+        /// <summary>Recupero completo dei cataloghi; restituisce i giochi aggiornati (nessuno se disattivato).</summary>
+        public async Task<IReadOnlyCollection<string>> SyncCatalogsAsync(CancellationToken ct = default)
+        {
+            if (_bulkSync == null || !_syncOptions.Enabled) return Array.Empty<string>();
+            try
+            {
+                return await _bulkSync.RunAsync(_syncOptions, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Recupero completo dei cataloghi non riuscito");
+                return Array.Empty<string>();
+            }
+        }
+
+        /// <summary>Prenotazioni il cui prezzo di riferimento è cambiato molto: cliente e negozio avvisati prima del ritiro.</summary>
+        public async Task CheckReservationPricesAsync(CancellationToken ct = default)
+        {
+            if (_reservations == null) return;
+            try
+            {
+                await _reservations.CheckPriceDriftAsync(DateTime.UtcNow, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Controllo dei prezzi delle prenotazioni non riuscito");
+            }
+        }
+
+        public async Task<(int Magic, int Pokemon, int YuGiOh)> RefreshPricesAsync(DailyMaintenanceOptions options, CancellationToken ct = default,
+            IReadOnlyCollection<string>? alreadySynced = null)
         {
             int magic = 0, pokemon = 0, yugioh = 0;
+            bool Synced(string key) => alreadySynced?.Contains(key, StringComparer.OrdinalIgnoreCase) == true;
 
-            try
+            if (!Synced("magic")) try
             {
                 var magicInfos = await CardInfosInUse().Where(ci => ci.ScryfallId != null).ToListAsync(ct);
                 magic = await _refresher.RefreshMagicAsync(magicInfos, ct);
@@ -94,7 +139,7 @@ namespace CardExchange.API.Services.Prices
                 _logger.LogError(ex, "Aggiornamento prezzi Magic non riuscito");
             }
 
-            try
+            if (!Synced("pokemon")) try
             {
                 // Prima le più vecchie, così con la quota giornaliera si ruota su tutto il catalogo
                 var pokemonInfos = await CardInfosInUse().Where(ci => ci.PokemonTcgId != null)
@@ -107,7 +152,7 @@ namespace CardExchange.API.Services.Prices
                 _logger.LogError(ex, "Aggiornamento prezzi Pokémon non riuscito");
             }
 
-            try
+            if (!Synced("yugioh")) try
             {
                 var yugiohInfos = await CardInfosInUse().Where(ci => ci.YuGiOhId != null)
                     .OrderBy(ci => ci.YuGiOhUpdatedAt).Take(options.MaxYuGiOhPerRun).ToListAsync(ct);
@@ -123,12 +168,14 @@ namespace CardExchange.API.Services.Prices
         }
 
         /// <summary>Giochi dei provider generici (es. Lorcana): prima le schede aggiornate da più tempo.</summary>
-        public async Task<int> RefreshCatalogProvidersAsync(DailyMaintenanceOptions options, CancellationToken ct = default)
+        public async Task<int> RefreshCatalogProvidersAsync(DailyMaintenanceOptions options, CancellationToken ct = default,
+            IReadOnlyCollection<string>? alreadySynced = null)
         {
             if (_catalog == null) return 0;
             var total = 0;
             foreach (var provider in _catalog.All.OfType<CardExchange.API.Services.Catalog.GenericCatalogProvider>())
             {
+                if (alreadySynced?.Contains(provider.Key, StringComparer.OrdinalIgnoreCase) == true) continue;
                 try
                 {
                     var key = provider.Key;

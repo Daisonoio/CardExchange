@@ -1163,6 +1163,11 @@ export interface Reservation {
   awaitingOutcome?: boolean;
   /** Carta comprata per pareggiare uno scambio. */
   fromTrade?: boolean;
+  /** Prezzo cambiato dal negozio: quello di partenza e quando. */
+  originalPriceEur?: number | null;
+  priceChangedAt?: string | null;
+  /** Prezzo di riferimento cambiato di molto dopo la prenotazione (controllo notturno). */
+  referencePriceEur?: number | null;
 }
 
 const CONDITION_BY_NAME: Record<string, CardCondition> = {

@@ -247,6 +247,19 @@ builder.Services.AddScoped<CardExchange.API.Services.Scan.CardFingerprintIndexer
 builder.Services.AddSingleton<CardExchange.API.Services.Scan.CardFingerprintIndex>();
 builder.Services.AddHttpClient("card-images", c => { c.Timeout = TimeSpan.FromSeconds(20); c.DefaultRequestHeaders.UserAgent.ParseAdd("CardExchange/1.0"); });
 builder.Services.AddScoped<CardExchange.API.Services.Catalog.PokemonCatalogMirror>();
+// Recupero notturno del catalogo completo (carte e prezzi) di ogni gioco: Jobs:CatalogSync
+builder.Services.AddHttpClient(CardExchange.API.Services.Catalog.Bulk.BulkCatalogSource.HttpClientName, c =>
+{
+    c.Timeout = TimeSpan.FromMinutes(15);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("CardExchange/1.0");
+    c.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AutomaticDecompression = System.Net.DecompressionMethods.All });
+builder.Services.AddScoped<CardExchange.API.Services.Catalog.Bulk.IBulkCatalogSource, CardExchange.API.Services.Catalog.Bulk.MagicBulkSource>();
+builder.Services.AddScoped<CardExchange.API.Services.Catalog.Bulk.IBulkCatalogSource, CardExchange.API.Services.Catalog.Bulk.PokemonBulkSource>();
+builder.Services.AddScoped<CardExchange.API.Services.Catalog.Bulk.IBulkCatalogSource, CardExchange.API.Services.Catalog.Bulk.YuGiOhBulkSource>();
+builder.Services.AddScoped<CardExchange.API.Services.Catalog.Bulk.IBulkCatalogSource, CardExchange.API.Services.Catalog.Bulk.OnePieceBulkSource>();
+builder.Services.AddScoped<CardExchange.API.Services.Catalog.Bulk.IBulkCatalogSource, CardExchange.API.Services.Catalog.Bulk.LorcanaBulkSource>();
+builder.Services.AddScoped<CardExchange.API.Services.Catalog.Bulk.CatalogBulkSync>();
 builder.Services.AddScoped<CardExchange.API.Services.WishlistDigest>();
 builder.Services.AddScoped<CardExchange.API.Services.Billing.PurchaseService>();
 builder.Services.AddScoped<CardExchange.API.Services.Billing.StoreCommissions>();

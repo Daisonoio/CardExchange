@@ -160,11 +160,16 @@ namespace CardExchange.API.Services.Stores
             _db.Cards.IgnoreQueryFilters().Where(c => c.Id == cardId)
                 .ExecuteUpdateAsync(s => s.SetProperty(c => c.ReservedQuantity, c => c.ReservedQuantity >= quantity ? c.ReservedQuantity - quantity : 0));
 
-        public async Task<Reservation> ConfirmAsync(int id, int ownerId, DateTime nowUtc)
+        /// <summary>
+        /// Il negozio conferma la prenotazione. Può indicare il prezzo che chiederà in cassa: se è diverso da quello
+        /// visto dal cliente, il cliente lo sa subito (prima di andare in negozio) e può annullare.
+        /// </summary>
+        public async Task<Reservation> ConfirmAsync(int id, int ownerId, DateTime nowUtc, decimal? priceEur = null)
         {
             var r = await LoadAsync(id);
             RequireOwner(r, ownerId);
             if (r.Status != ReservationStatus.Pending) throw new ReservationException("Questa prenotazione non è in attesa di conferma");
+            var changed = ApplyStorePrice(r, priceEur, nowUtc);
             r.Status = ReservationStatus.Confirmed;
             r.ConfirmedAt = nowUtc;
             await _db.SaveChangesAsync();
@@ -172,7 +177,80 @@ namespace CardExchange.API.Services.Stores
             await NotifyAsync(r.UserId, "Prenotazione confermata",
                 $"{r.Store.Name} ha preparato {Name(r.Card)}. Ritirala entro {TimeZones.FormatWhen(r.ExpiresAt, tz)} in {r.Store.Address}, {r.Store.City} con il codice {r.PickupCode}. Si paga in negozio.",
                 r.Id, "Reservation");
+            if (changed) await NotifyPriceChangedAsync(r);
             return r;
+        }
+
+        /// <summary>Il negozio aggiorna il prezzo di una prenotazione ancora attiva: il cliente viene avvisato.</summary>
+        public async Task<Reservation> SetPriceAsync(int id, int ownerId, decimal priceEur, DateTime nowUtc)
+        {
+            var r = await LoadAsync(id);
+            RequireOwner(r, ownerId);
+            RequireActive(r);
+            if (ApplyStorePrice(r, priceEur, nowUtc))
+            {
+                await _db.SaveChangesAsync();
+                await NotifyPriceChangedAsync(r);
+            }
+            return r;
+        }
+
+        /// <summary>Prezzo deciso dal negozio; true se è cambiato.</summary>
+        private static bool ApplyStorePrice(Reservation r, decimal? priceEur, DateTime nowUtc)
+        {
+            if (priceEur == null) return false;
+            if (priceEur < 0 || priceEur > 100_000) throw new ReservationException("Prezzo non valido");
+            var price = Math.Round(priceEur.Value, 2);
+            if (r.PriceEur == price) return false;
+            r.OriginalPriceEur ??= r.PriceEur;
+            r.PriceEur = price;
+            r.PriceChangedAt = nowUtc;
+            // Il negozio ha deciso: l'avviso notturno sul prezzo di riferimento non serve più
+            r.ReferencePriceEur = null;
+            return true;
+        }
+
+        private Task NotifyPriceChangedAsync(Reservation r) =>
+            NotifyAsync(r.UserId, "Prezzo aggiornato dal negozio",
+                $"{r.Store.Name} ha aggiornato il prezzo di {Name(r.Card)}: {Euro(r.OriginalPriceEur)} → {Euro(r.PriceEur)}. Se non ti va bene puoi annullare la prenotazione prima del ritiro.",
+                r.Id, "Reservation");
+
+        public static string Euro(decimal? value) =>
+            value == null ? "da concordare" : value.Value.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("it-IT")) + " €";
+
+        /// <summary>Variazione che fa scattare l'avviso: almeno il 10% e almeno 1 €.</summary>
+        public static bool IsSignificantChange(decimal reserved, decimal current) =>
+            Math.Abs(current - reserved) >= Math.Max(1m, reserved * 0.10m);
+
+        /// <summary>
+        /// Ogni notte, dopo l'aggiornamento dei prezzi: se il prezzo di riferimento di una carta prenotata (quello
+        /// del negozio, o il valore di mercato se il negozio non l'ha indicato) è cambiato di molto, avvisa una volta
+        /// cliente e negozio prima del ritiro, così la differenza non si scopre in cassa.
+        /// </summary>
+        public async Task<int> CheckPriceDriftAsync(DateTime nowUtc, CancellationToken ct = default)
+        {
+            var active = await _db.Reservations
+                .Include(r => r.Store).Include(r => r.User).Include(r => r.Card).ThenInclude(c => c.CardInfo)
+                .Where(r => ActiveStatuses.Contains(r.Status) && r.ExpiresAt > nowUtc
+                            && r.PriceDriftNotifiedAt == null && r.PriceChangedAt == null && r.PriceEur != null)
+                .ToListAsync(ct);
+            var alerted = 0;
+            foreach (var r in active)
+            {
+                var current = CardPricing.EffectivePriceEur(r.Card);
+                if (current == null || !IsSignificantChange(r.PriceEur!.Value, current.Value)) continue;
+                r.ReferencePriceEur = Math.Round(current.Value, 2);
+                r.PriceDriftNotifiedAt = nowUtc;
+                alerted++;
+                await NotifyAsync(r.UserId, "Prezzo cambiato",
+                    $"Il prezzo di riferimento di {Name(r.Card)} da {r.Store.Name} è passato da {Euro(r.PriceEur)} a {Euro(r.ReferencePriceEur)}. Il prezzo che paghi lo decide il negozio in cassa: chiedi conferma prima di andare, oppure annulla la prenotazione.",
+                    r.Id, "Reservation");
+                await NotifyAsync(r.Store.OwnerId, "Prezzo cambiato in una prenotazione",
+                    $"Il prezzo di riferimento di {Name(r.Card)}, prenotata da @{r.User.Username}, è passato da {Euro(r.PriceEur)} a {Euro(r.ReferencePriceEur)}: conferma al cliente il prezzo prima del ritiro.",
+                    r.StoreId, "StoreReservations");
+            }
+            if (alerted > 0) await _db.SaveChangesAsync(ct);
+            return alerted;
         }
 
         /// <summary>Ritiro in cassa: il codice deve corrispondere; la copia esce dalla quantità del negozio.</summary>

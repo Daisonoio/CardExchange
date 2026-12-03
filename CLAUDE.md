@@ -5,6 +5,8 @@ Regole che valgono per ogni modifica al codice. Prima di proporre una funzione, 
 ## Nessuna transazione tra utenti
 - L'app non gestisce pagamenti tra utenti né chiude vendite: ci si accorda e si paga di persona.
 - Prezzi indicati dagli utenti e valore di mercato sono solo riferimenti.
+- I prezzi di mercato si aggiornano una volta al giorno: dove si mostrano prezzi c'è l'avviso `PriceNotice`
+  (testi "price-notice" e "reservation-price-notice" nella tabella `LegalTexts`) con la data dell'ultimo aggiornamento (`/api/catalog/sync-status`).
 - Prenotazioni in negozio, liste acquisti dei negozi e scambi si concludono e si pagano di persona.
 - Passano da Stripe solo i pagamenti verso CardExchange (abbonamenti, promozioni, pacchetti).
 
@@ -40,7 +42,9 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   L'offerta si propone a tutti, minorenni compresi: non è una promozione basata su profilazione.
 - Prenotazioni ("Prenota e ritira"): prima di prenotare l'utente conferma di aver letto che la prenotazione vale solo quando il negozio la accetta.
   Quelle mai confermate scadono da sole; quelle confermate e scadute aspettano l'esito dal negozio (popup a ogni accesso, `/api/reservations/store-attention`,
-  chiusura con `/close`) e si chiudono da sole solo dopo 14 giorni. Pagina "Ordini" del negozio (`/stores/:id/reservations`): ordini per cliente,
+  chiusura con `/close`) e si chiudono da sole solo dopo 14 giorni. Il negozio conferma il prezzo che chiederà in cassa (`/confirm` con `priceEur`,
+  `/price`): se cambia, il cliente è avvisato prima del ritiro e può annullare. Ogni notte, se il prezzo di riferimento di una carta prenotata
+  cambia di almeno il 10% e almeno 1 € (`ReservationService.CheckPriceDriftAsync`), cliente e negozio vengono avvisati una volta. Pagina "Ordini" del negozio (`/stores/:id/reservations`): ordini per cliente,
   carte più richieste, offerta e riscatto dei codici. Imbuto di "Completa lo scambio": proposte (`StoreFillerShown`), aggiunte, ritirate, con valore in euro.
 
 ## Esito degli scambi
@@ -85,5 +89,9 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 - Piani a pagamento spenti (`Features:PaidPlans = false`): l'interfaccia non mostra piani, prezzi, promozioni né inviti all'upgrade; i piani (`PlanCatalog`) contano solo se accesi.
 - Ogni controllo di funzione passa da `IEntitlementService` (`[RequireCapability]`, `HasAsync`, `LimitAsync`), mai da `Plan.Tier` o `ProfileType` direttamente.
 - Impronta visiva dello scanner: `Core/Rules/CardFingerprint.cs` e `card-exchange-frontend/src/utils/cardFingerprint.ts` fanno lo stesso calcolo; si cambiano insieme, alzando `CardFingerprint.Version`.
+- Catalogo: ogni notte il recupero completo di carte e prezzi di ogni gioco (`Services/Catalog/Bulk`, sezione `Jobs:CatalogSync`):
+  Magic dal file completo di Scryfall, Yu-Gi-Oh! in una richiesta, Pokémon a pagine da 250, One Piece ed elenchi Lorcana per set.
+  Ogni esecuzione è in `CatalogSyncRuns`; se un gioco fallisce restano i dati della notte prima e si usa l'aggiornamento carta per carta.
+  Avvio a mano: `POST /api/catalog/sync?game=` (amministratori). pokemontcg.io chiude il 1/3/2027: va sostituita `PokemonBulkSource`.
 - Transazioni sul database con `InTransactionAsync` (compatibile con la strategia di retry di SQL Server).
 - Test: `dotnet test CardExchange.Tests`; frontend `npx tsc -b` e `npx eslint src`.

@@ -43,6 +43,7 @@ namespace CardExchange.Infrastructure.Data
         public DbSet<StoreDemandSnapshot> StoreDemandSnapshots { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
         public DbSet<TraderOfferCode> TraderOfferCodes { get; set; }
+        public DbSet<CatalogSyncRun> CatalogSyncRuns { get; set; }
         public DbSet<CardImageFingerprint> CardImageFingerprints { get; set; }
         public DbSet<Promotion> Promotions { get; set; }
         public DbSet<SellerShowcase> SellerShowcases { get; set; }
@@ -443,10 +444,19 @@ namespace CardExchange.Infrastructure.Data
                 entity.HasIndex(r => new { r.UserId, r.Status });
                 entity.HasIndex(r => new { r.Status, r.ExpiresAt });
                 entity.Property(r => r.PriceEur).HasPrecision(10, 2);
+                entity.Property(r => r.OriginalPriceEur).HasPrecision(10, 2);
+                entity.Property(r => r.ReferencePriceEur).HasPrecision(10, 2);
                 entity.Property(r => r.PickupCode).HasMaxLength(8);
                 entity.HasOne(r => r.Store).WithMany().HasForeignKey(r => r.StoreId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(r => r.Card).WithMany().HasForeignKey(r => r.CardId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<CatalogSyncRun>(entity =>
+            {
+                entity.HasIndex(r => new { r.GameKey, r.Succeeded, r.FinishedAt });
+                entity.Property(r => r.GameKey).HasMaxLength(20);
+                entity.Property(r => r.Error).HasMaxLength(1000);
             });
 
             modelBuilder.Entity<TraderOfferCode>(entity =>

@@ -84,6 +84,10 @@ namespace CardExchange.API.DTOs.Scryfall
 
         [JsonPropertyName("lang")]
         public string? Lang { get; set; }
+
+        /// <summary>Carta solo digitale (MTG Arena / MTGO): esclusa dal catalogo.</summary>
+        [JsonPropertyName("digital")]
+        public bool Digital { get; set; }
     }
 
     public class ScryfallImageUris

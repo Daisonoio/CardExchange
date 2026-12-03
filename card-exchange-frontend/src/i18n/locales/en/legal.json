@@ -42,5 +42,8 @@
   "cookieNotice": {
     "more": "Cookies and privacy",
     "ok": "Got it"
+  },
+  "priceNotice": {
+    "updated": "Prices last updated: {{when}}"
   }
 }

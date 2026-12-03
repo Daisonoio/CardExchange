@@ -9,6 +9,7 @@ import { useFormat } from '../../i18n/format';
 import { apiErrorMessage } from '../../utils/apiError';
 import BottomSheet from '../ui/BottomSheet';
 import Button from '../ui/Button';
+import PriceNotice from '../legal/PriceNotice';
 
 /**
  * Carte disponibili nel negozio, con "Prenota e ritira" se il negozio accetta prenotazioni.
@@ -93,6 +94,8 @@ export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWant
           ))}
         </div>
       )}
+      {/* I prezzi sono giornalieri: un rialzo improvviso può non essere ancora visibile */}
+      <PriceNotice />
       <label className="relative block">
         <span className="sr-only">{t('cards.search')}</span>
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
@@ -165,6 +168,7 @@ export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWant
             <div role="note" className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 space-y-2">
               <p className="text-sm font-semibold flex items-center gap-1.5"><AlertTriangle size={16} className="shrink-0" /> {t('sheet.notValidTitle')}</p>
               <p className="text-xs">{t('sheet.notValidText')}</p>
+              <PriceNotice textKey="reservation-price-notice" tone="plain" />
               <label className="flex items-start gap-2 text-xs font-semibold">
                 <input type="checkbox" className="mt-0.5 w-4 h-4 accent-primary" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
                 {t('sheet.understood')}

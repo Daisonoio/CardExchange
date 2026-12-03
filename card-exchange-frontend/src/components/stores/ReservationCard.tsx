@@ -34,6 +34,16 @@ export default function ReservationCard({ r, children, showStore = true }: { r: 
           <p className="text-xs text-text-secondary">
             {r.priceEur != null && <><strong className="text-text">{euro(r.priceEur)}</strong> · {t('payInStore')}</>}
           </p>
+          {r.priceChangedAt && r.originalPriceEur != null && r.priceEur != null && (
+            <p role="status" className="mt-1 text-xs p-2 rounded-lg bg-amber-50 text-amber-800">
+              {t('card.priceChanged', { from: euro(r.originalPriceEur), to: euro(r.priceEur) })}
+            </p>
+          )}
+          {active && r.referencePriceEur != null && (
+            <p role="status" className="mt-1 text-xs p-2 rounded-lg bg-amber-50 text-amber-800">
+              {t('card.referenceChanged', { price: euro(r.referencePriceEur) })}
+            </p>
+          )}
           {active && <p className="text-xs text-text-secondary first-letter:uppercase">{t('until', { when: dateTime(r.expiresAt, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
         </div>
       </div>

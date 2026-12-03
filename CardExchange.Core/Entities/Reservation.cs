@@ -30,6 +30,14 @@ namespace CardExchange.Core.Entities
         public DateTime? ClosedAt { get; set; }
         public DateTime? ReminderSentAt { get; set; }
 
+        /// <summary>Prezzo al momento della prenotazione, se poi il negozio l'ha cambiato.</summary>
+        public decimal? OriginalPriceEur { get; set; }
+        /// <summary>Quando il negozio ha confermato un prezzo diverso (il cliente viene avvisato prima del ritiro).</summary>
+        public DateTime? PriceChangedAt { get; set; }
+        /// <summary>Nuovo prezzo di riferimento trovato di notte, se diverso di molto da quello prenotato.</summary>
+        public decimal? ReferencePriceEur { get; set; }
+        public DateTime? PriceDriftNotifiedAt { get; set; }
+
         public virtual Store Store { get; set; } = null!;
         public virtual Card Card { get; set; } = null!;
         public virtual User User { get; set; } = null!;

@@ -8,6 +8,7 @@ import { apiErrorMessage } from '../utils/apiError';
 import EmptyState from '../components/ui/EmptyState';
 import EmptyStateLink from '../components/ui/EmptyStateLink';
 import ReservationCard from '../components/stores/ReservationCard';
+import PriceNotice from '../components/legal/PriceNotice';
 
 /** Le prenotazioni dell'utente: codice di ritiro, scadenza, annullamento. */
 export default function ReservationsPage() {
@@ -42,6 +43,7 @@ export default function ReservationsPage() {
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><ShoppingBag size={20} className="text-primary" /> {t('title')}</h1>
       </div>
       {error && <p role="alert" className="text-sm p-3 rounded-xl bg-red-50 text-red-700">{error}</p>}
+      {list !== null && list.length > 0 && <PriceNotice textKey="reservation-price-notice" />}
       {list === null ? (
         <div className="flex justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
       ) : list.length === 0 ? (

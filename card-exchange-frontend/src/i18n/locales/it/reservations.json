@@ -91,7 +91,14 @@
     "topHint": "Prenotazioni e carte aggiunte agli scambi, per persone diverse.",
     "topPeople_one": "{{count}} persona",
     "topPeople_other": "{{count}} persone",
-    "topEmpty": "Ancora nessuna richiesta."
+    "topEmpty": "Ancora nessuna richiesta.",
+    "pricePlaceholder": "Prezzo €",
+    "priceLabel": "Prezzo che chiederai in cassa",
+    "confirmWithPrice": "Conferma a questo prezzo",
+    "updatePrice": "Aggiorna prezzo",
+    "priceHint": "Controlla il prezzo prima di confermare: se lo cambi, il cliente viene avvisato e può annullare.",
+    "referenceChanged": "Il prezzo di riferimento è passato a {{price}}: conferma il prezzo al cliente.",
+    "priceChanged": "Prezzo aggiornato: {{from}} → {{to}}"
   },
   "outcome": {
     "title": "Ritiro scaduto",
@@ -114,5 +121,9 @@
     "amountPlaceholder": "Spesa € (facoltativa)",
     "redeem": "Riscatta",
     "redeemed": "Codice {{code}} riscattato: {{offer}}"
+  },
+  "card": {
+    "priceChanged": "Prezzo aggiornato dal negozio: {{from}} → {{to}}. Se non ti va bene puoi annullare.",
+    "referenceChanged": "Il prezzo di riferimento è cambiato: ora {{price}}. In cassa vale il prezzo del negozio: chiedi conferma prima di andare."
   }
 }

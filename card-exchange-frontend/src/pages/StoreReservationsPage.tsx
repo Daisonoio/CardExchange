@@ -31,7 +31,7 @@ function groupByCustomer(list: Reservation[]): Order[] {
  * In fondo le carte più richieste e l'offerta facoltativa per chi scambia in negozio.
  */
 export default function StoreReservationsPage() {
-  const { t } = useTranslation('reservations');
+  const { t, i18n } = useTranslation('reservations');
   const { euro, dateTime } = useFormat();
   const { id } = useParams<{ id: string }>();
   const storeId = Number(id);
@@ -40,6 +40,8 @@ export default function StoreReservationsPage() {
   const [forbidden, setForbidden] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Prezzo che il negozio chiederà in cassa, modificabile prima di confermare
+  const [prices, setPrices] = useState<Record<number, string>>({});
 
   const load = useCallback(() => {
     reservations.forStore(storeId).then(({ data }) => setList(data)).catch(() => { setForbidden(true); setList([]); });
@@ -70,6 +72,15 @@ export default function StoreReservationsPage() {
       closed: all.filter((r) => r.status !== 'Pending' && r.status !== 'Confirmed'),
     };
   }, [list]);
+  // Decimali con la virgola in italiano (si accettano entrambi)
+  const decimalComma = !i18n.language?.startsWith('en');
+  const priceInput = (r: Reservation) => prices[r.id]
+    ?? (r.priceEur != null ? (decimalComma ? r.priceEur.toFixed(2).replace('.', ',') : r.priceEur.toFixed(2)) : '');
+  const parsedPrice = (r: Reservation) => {
+    const v = Number(priceInput(r).replace(',', '.'));
+    return priceInput(r).trim() === '' || Number.isNaN(v) ? null : v;
+  };
+  const priceChanged = (r: Reservation) => { const v = parsedPrice(r); return v != null && v !== r.priceEur; };
   const when = (iso: string) => dateTime(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const open = sections.overdue.length + sections.toConfirm.length + sections.toPrepare.length;
 
@@ -91,7 +102,7 @@ export default function StoreReservationsPage() {
             </p>
           </div>
           {kind === 'toConfirm' && order.items.length > 1 && (
-            <Button size="sm" disabled={busy !== null} onClick={() => run(key, all((r) => reservations.confirm(r.id)))}>{t('orders.confirmAll')}</Button>
+            <Button size="sm" disabled={busy !== null} onClick={() => run(key, all((r) => reservations.confirm(r.id, parsedPrice(r))))}>{t('orders.confirmAll')}</Button>
           )}
           {kind !== 'toConfirm' && order.items.length > 1 && (
             <Button size="sm" disabled={busy !== null} onClick={() => run(key, all((r) => reservations.close(r.id, true)))}>{t('orders.pickedUpAll')}</Button>
@@ -117,10 +128,30 @@ export default function StoreReservationsPage() {
                   </span>
                   {r.fromTrade && <span className="inline-flex items-center gap-1 text-primary"><Handshake size={11} /> {t('orders.fromTrade')}</span>}
                 </p>
+                {r.priceChangedAt && r.originalPriceEur != null && r.priceEur != null && (
+                  <p className="text-[11px] text-text-secondary">{t('orders.priceChanged', { from: euro(r.originalPriceEur), to: euro(r.priceEur) })}</p>
+                )}
+                {r.referencePriceEur != null && (
+                  <p role="status" className="text-[11px] p-1.5 rounded-lg bg-amber-50 text-amber-800">{t('orders.referenceChanged', { price: euro(r.referencePriceEur) })}</p>
+                )}
+                {kind !== 'overdue' && (
+                  <label className="flex items-center gap-2 text-[11px] text-text-secondary">
+                    {t('orders.priceLabel')}
+                    <input value={priceInput(r)} inputMode="decimal" placeholder={t('orders.pricePlaceholder')} aria-label={t('orders.priceLabel')}
+                      onChange={(e) => setPrices((p) => ({ ...p, [r.id]: e.target.value }))}
+                      className="w-24 px-2 py-1 rounded-lg border border-border text-sm text-text" />
+                    {kind === 'toPrepare' && priceChanged(r) && (
+                      <Button size="sm" variant="outline" disabled={busy !== null}
+                        onClick={() => run(`pr${r.id}`, () => reservations.setPrice(r.id, parsedPrice(r)!))}>{t('orders.updatePrice')}</Button>
+                    )}
+                  </label>
+                )}
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {kind === 'toConfirm' ? (
                     <>
-                      <Button size="sm" disabled={busy !== null} onClick={() => run(`c${r.id}`, () => reservations.confirm(r.id))}>{t('orders.confirm')}</Button>
+                      <Button size="sm" disabled={busy !== null} onClick={() => run(`c${r.id}`, () => reservations.confirm(r.id, parsedPrice(r)))}>
+                        {priceChanged(r) ? t('orders.confirmWithPrice') : t('orders.confirm')}
+                      </Button>
                       <Button size="sm" variant="outline" disabled={busy !== null}
                         onClick={() => run(`x${r.id}`, () => reservations.cancel(r.id), t('store.cancelConfirm'))}>{t('orders.cancel')}</Button>
                     </>
@@ -143,6 +174,7 @@ export default function StoreReservationsPage() {
   const section = (title: string, orders: Order[], kind: 'overdue' | 'toConfirm' | 'toPrepare') => orders.length > 0 && (
     <section className="space-y-2">
       <h2 className={`text-sm font-semibold ${kind === 'overdue' ? 'text-amber-700' : 'text-text'}`}>{title} · {orders.length}</h2>
+      {kind === 'toConfirm' && <p className="text-[11px] text-text-muted">{t('orders.priceHint')}</p>}
       {orders.map((o) => orderCard(o, kind))}
     </section>
   );

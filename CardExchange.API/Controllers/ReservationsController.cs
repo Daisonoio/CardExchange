@@ -26,6 +26,7 @@ namespace CardExchange.API.Controllers
         public record CreateReservationRequest(int CardId, int Quantity = 1);
         public record PickupRequest(string Code);
         public record CloseRequest(bool PickedUp);
+        public record PriceRequest(decimal? PriceEur);
 
         /// <summary>
         /// Carte disponibili del negozio (quelle in vendita o scambio del proprietario), con la quantità prenotabile.
@@ -135,8 +136,15 @@ namespace CardExchange.API.Controllers
             return Ok(await ToDtosAsync(ids, includeUser: true));
         }
 
+        /// <summary>Conferma; il negozio può indicare il prezzo che chiederà in cassa (il cliente viene avvisato se cambia).</summary>
         [HttpPost("api/reservations/{id:int}/confirm")]
-        public Task<IActionResult> Confirm(int id) => Act(id, () => _reservations.ConfirmAsync(id, CurrentUserId(), DateTime.UtcNow));
+        public Task<IActionResult> Confirm(int id, [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] PriceRequest? request = null) =>
+            Act(id, () => _reservations.ConfirmAsync(id, CurrentUserId(), DateTime.UtcNow, request?.PriceEur));
+
+        /// <summary>Il negozio aggiorna il prezzo di una prenotazione attiva.</summary>
+        [HttpPost("api/reservations/{id:int}/price")]
+        public Task<IActionResult> SetPrice(int id, [FromBody] PriceRequest request) => Act(id, () =>
+            request.PriceEur == null ? throw new ReservationException("Indica il prezzo") : _reservations.SetPriceAsync(id, CurrentUserId(), request.PriceEur.Value, DateTime.UtcNow));
 
         [HttpPost("api/reservations/{id:int}/pickup")]
         public Task<IActionResult> Pickup(int id, [FromBody] PickupRequest request) => Act(id, async () =>
@@ -248,6 +256,7 @@ namespace CardExchange.API.Controllers
                     Condition = r.Card.Condition, r.Card.Language, r.Card.Finish,
                     r.UserId, Username = r.User.Username,
                     r.Quantity, r.PriceEur, r.Status, r.ExpiresAt, r.PickupCode, r.CreatedAt, r.ConfirmedAt, r.ClosedAt,
+                    r.OriginalPriceEur, r.PriceChangedAt, r.ReferencePriceEur,
                     FromTrade = _context.TradeOfferStoreItems.Any(i => i.ReservationId == r.Id)
                 })
                 .ToListAsync();
@@ -256,6 +265,8 @@ namespace CardExchange.API.Controllers
                 r.Id, r.StoreId, r.StoreName, r.StoreAddress, r.StoreCity, r.CardId, r.CardName, r.SetName, r.ImageUrl,
                 condition = r.Condition.ToString(), r.Language, finish = r.Finish.ToString(),
                 r.Quantity, r.PriceEur, status = r.Status.ToString(), r.ExpiresAt, r.CreatedAt, r.ConfirmedAt, r.ClosedAt,
+                // Prezzo cambiato dal negozio (con quello di partenza) o prezzo di riferimento cambiato di notte
+                r.OriginalPriceEur, r.PriceChangedAt, r.ReferencePriceEur,
                 // Confermata e scaduta: il negozio deve dire se l'acquisto c'è stato
                 awaitingOutcome = r.Status == ReservationStatus.Confirmed && r.ExpiresAt <= DateTime.UtcNow,
                 // Carta comprata per pareggiare uno scambio ("Completa lo scambio")

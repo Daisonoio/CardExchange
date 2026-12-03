@@ -822,6 +822,48 @@ namespace CardExchange.Infrastructure.Migrations
                     b.ToTable("CatalogStatuses");
                 });
 
+            modelBuilder.Entity("CardExchange.Core.Entities.CatalogSyncRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cards")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Created")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GameKey")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("PricesChanged")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Succeeded")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameKey", "Succeeded", "FinishedAt");
+
+                    b.ToTable("CatalogSyncRuns");
+                });
+
             modelBuilder.Entity("CardExchange.Core.Entities.Conversation", b =>
                 {
                     b.Property<int>("Id")
@@ -2281,10 +2323,20 @@ namespace CardExchange.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<decimal?>("OriginalPriceEur")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<string>("PickupCode")
                         .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime?>("PriceChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PriceDriftNotifiedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal?>("PriceEur")
                         .HasPrecision(10, 2)
@@ -2292,6 +2344,10 @@ namespace CardExchange.Infrastructure.Migrations
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("ReferencePriceEur")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<DateTime?>("ReminderSentAt")
                         .HasColumnType("datetime2");

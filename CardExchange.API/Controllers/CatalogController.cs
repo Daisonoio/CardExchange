@@ -22,6 +22,43 @@ namespace CardExchange.API.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Quando sono stati aggiornati carte e prezzi di ogni gioco (recupero notturno). pricesUpdatedAt è il più
+        /// vecchio tra gli ultimi aggiornamenti riusciti: l'avviso sui prezzi mostra quella data.
+        /// </summary>
+        [HttpGet("sync-status")]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 300)]
+        public async Task<IActionResult> SyncStatus([FromServices] CardExchange.API.Services.Catalog.Bulk.CatalogBulkSync sync, CancellationToken ct = default)
+        {
+            var games = await sync.StatusAsync(ct);
+            var times = games.Where(g => g.LastSuccessAt != null).Select(g => g.LastSuccessAt!.Value).ToList();
+            return Ok(new { pricesUpdatedAt = times.Count > 0 ? times.Min() : (DateTime?)null, games });
+        }
+
+        /// <summary>Avvia subito il recupero completo (ad esempio al primo avvio): gira in background, può durare parecchi minuti.</summary>
+        [HttpPost("sync")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public IActionResult StartSync([FromServices] IServiceScopeFactory scopes, [FromServices] IConfiguration configuration, [FromQuery] string? game = null)
+        {
+            var options = configuration.GetSection(CardExchange.API.Services.Catalog.Bulk.CatalogSyncOptions.Section)
+                .Get<CardExchange.API.Services.Catalog.Bulk.CatalogSyncOptions>() ?? new();
+            if (!string.IsNullOrWhiteSpace(game)) options.Games = new[] { game.Trim() };
+            _ = Task.Run(async () =>
+            {
+                using var scope = scopes.CreateScope();
+                try
+                {
+                    await scope.ServiceProvider.GetRequiredService<CardExchange.API.Services.Catalog.Bulk.CatalogBulkSync>().RunAsync(options);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Recupero completo avviato a mano non riuscito");
+                }
+            });
+            return Accepted(new { message = "Recupero avviato: segui l'avanzamento in sync-status." });
+        }
+
         [HttpGet("providers")]
         [AllowAnonymous]
         public IActionResult Providers() =>

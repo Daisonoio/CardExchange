@@ -13,6 +13,7 @@ import TradeBalanceMeter from '../components/trades/TradeBalanceMeter';
 import OfflineDealNotice from '../components/trades/OfflineDealNotice';
 import PriceTag from '../components/cards/PriceTag';
 import { useFormat } from '../i18n/format';
+import PriceNotice from '../components/legal/PriceNotice';
 
 type ProposalMode = 'trade' | 'buy' | 'request';
 
@@ -423,6 +424,7 @@ export default function TradeRequestPage() {
           suggestMessage={suggestMessage}
         />
       )}
+      {mode === 'trade' && <PriceNotice className="-mt-3 mb-5" />}
       {mode === 'trade' && fillers && !fillerOpen && (
         <button type="button" onClick={() => setFillerOpen(true)}
           className="-mt-3 mb-5 w-full flex items-center gap-2 p-2.5 rounded-xl border border-primary/40 bg-primary/10 text-left text-xs font-semibold text-primary hover:bg-primary/15">
