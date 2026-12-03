@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, Marker, useMap } from 'react-leaflet';
 import { useTranslation } from 'react-i18next';
 import { Loader2, MapPin } from 'lucide-react';
 import type L from 'leaflet';
 import './leafletSetup';
+import BaseTiles from './BaseTiles';
+import { geoSearch } from '../../utils/geocoding';
 
 export interface AddressValue {
   address: string;
@@ -40,10 +42,7 @@ export default function AddressPicker({ value, onChange, markerIcon }: {
     setError(null);
     try {
       const q = [value.address, value.postalCode, value.city, value.province, 'Italia'].filter(Boolean).join(', ');
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1&addressdetails=1`, {
-        headers: { 'Accept-Language': 'it' },
-      });
-      const data = await res.json();
+      const data = await geoSearch(q, { limit: 1, lang: 'it' });
       if (!data.length) {
         setError(t('address.notFound'));
         return;
@@ -96,7 +95,7 @@ export default function AddressPicker({ value, onChange, markerIcon }: {
         <div className="space-y-1">
           <div className="h-48 rounded-xl overflow-hidden border border-border">
             <MapContainer center={[value.latitude, value.longitude]} zoom={16} style={{ height: '100%', width: '100%' }}>
-              <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              <BaseTiles />
               <Recenter lat={value.latitude} lng={value.longitude} />
               <Marker
                 position={[value.latitude, value.longitude]}

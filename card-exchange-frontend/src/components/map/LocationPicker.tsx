@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { MapContainer, TileLayer, Marker, Circle, Popup, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Circle, Popup, useMap, useMapEvents } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Search, MapPin, Loader2 } from 'lucide-react';
 import { storeMarkerIcon } from './leafletSetup';
+import BaseTiles from './BaseTiles';
+import { geoReverse, geoSearch, type NominatimResult } from '../../utils/geocoding';
 
 interface LocationPickerProps {
   initialLat?: number;
@@ -16,13 +18,6 @@ interface LocationPickerProps {
   onLocationChange: (lat: number, lng: number, radius: number, label: string) => void;
   /** Negozi da segnare sulla mappa (segnaposto rosso con la stella). */
   stores?: { id: number; name: string; address: string; city: string; latitude: number; longitude: number }[];
-}
-
-interface NominatimResult {
-  place_id: number;
-  display_name: string;
-  lat: string;
-  lon: string;
 }
 
 /* Moves map center when position changes */
@@ -66,7 +61,6 @@ export default function LocationPicker({
   const [results, setResults] = useState<NominatimResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown on outside click
@@ -88,46 +82,19 @@ export default function LocationPicker({
   // Reverse geocode to get label when user clicks map
   const reverseGeocode = useCallback(async (latitude: number, longitude: number) => {
     try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&zoom=12&addressdetails=1`,
-        { headers: { 'Accept-Language': 'it' } }
-      );
-      const data = await res.json();
-      const addr = data.address;
+      const data = await geoReverse(latitude, longitude, { zoom: 12, lang: 'it' });
+      const addr = data?.address;
       const parts = [addr?.city || addr?.town || addr?.village, addr?.state].filter(Boolean);
-      setLabel(parts.join(', ') || data.display_name?.split(',').slice(0, 2).join(',') || '');
+      setLabel(parts.join(', ') || data?.display_name?.split(',').slice(0, 2).join(',') || '');
     } catch {
       setLabel('');
     }
   }, []);
 
-  // Search via Nominatim
-  const searchLocation = useCallback(async (q: string) => {
-    if (q.length < 2) {
-      setResults([]);
-      return;
-    }
-    setSearching(true);
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=5&countrycodes=it&addressdetails=1`,
-        { headers: { 'Accept-Language': 'it' } }
-      );
-      const data: NominatimResult[] = await res.json();
-      setResults(data);
-      setShowResults(true);
-    } catch {
-      setResults([]);
-    } finally {
-      setSearching(false);
-    }
-  }, []);
-
-  // Debounced search — shows dropdown suggestions while typing
+  // Ricerca solo su richiesta (pulsante o Invio), mai mentre si scrive: è la regola di Nominatim
   const handleQueryChange = (value: string) => {
     setQuery(value);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => searchLocation(value), 400);
+    setShowResults(false);
   };
 
   const selectResult = (result: NominatimResult) => {
@@ -142,34 +109,29 @@ export default function LocationPicker({
     setResults([]);
   };
 
-  // Explicit search — triggered by button or Enter key; auto-selects first result
-  const handleExplicitSearch = useCallback(async () => {
-    if (query.length < 2) return;
+  // Un solo risultato: si sceglie subito; più risultati: l'elenco da cui scegliere
+  const handleExplicitSearch = async () => {
+    if (query.trim().length < 2) return;
     setSearching(true);
     setShowResults(false);
     try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5&countrycodes=it&addressdetails=1`,
-        { headers: { 'Accept-Language': 'it' } }
-      );
-      const data: NominatimResult[] = await res.json();
-      if (data.length > 0) {
+      const data = await geoSearch(query, { countrycodes: 'it', limit: 5, lang: 'it' });
+      if (data.length === 1) {
         selectResult(data[0]);
       } else {
-        setResults([]);
+        setResults(data);
         setShowResults(true);
       }
     } catch {
-      // ignore
+      setResults([]);
     } finally {
       setSearching(false);
     }
-  }, [query]);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (debounceRef.current) clearTimeout(debounceRef.current);
       handleExplicitSearch();
     }
   };
@@ -214,7 +176,7 @@ export default function LocationPicker({
           <div className="absolute z-[100] w-full mt-1 bg-surface-card border border-border rounded-xl shadow-lg overflow-hidden">
             {results.map((r) => (
               <button
-                key={r.place_id}
+                key={r.place_id ?? `${r.lat},${r.lon}`}
                 onClick={() => selectResult(r)}
                 className="w-full flex items-start gap-2 px-3 py-2.5 text-left hover:bg-primary/5 transition-colors border-b border-border/30 last:border-0"
               >
@@ -236,10 +198,7 @@ export default function LocationPicker({
           style={{ height: '100%', width: '100%' }}
           zoomControl={false}
         >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          <BaseTiles />
           <Marker key={`${lat}-${lng}`} position={[lat, lng]} />
           {stores.map((s) => (
             <Marker key={`store-${s.id}`} position={[s.latitude, s.longitude]} icon={storeMarkerIcon}>

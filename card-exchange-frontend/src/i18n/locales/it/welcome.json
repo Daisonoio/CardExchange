@@ -13,7 +13,10 @@
     "chosen": "Posizione: {{place}}",
     "privacy": "Agli altri mostriamo solo la città e la distanza arrotondata al km, mai l'indirizzo.",
     "gpsError": "Non riesco a leggere la posizione: scrivi la città.",
-    "saveError": "Salvataggio non riuscito, riprova."
+    "saveError": "Salvataggio non riuscito, riprova.",
+    "search": "Cerca",
+    "notFound": "Nessun luogo trovato: prova con il nome del comune.",
+    "searchError": "La ricerca non risponde, riprova tra poco."
   },
   "cards": {
     "title": "Quali carte cerchi?",

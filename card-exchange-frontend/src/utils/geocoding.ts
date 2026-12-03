@@ -1,4 +1,7 @@
-// Ricerca e geocodifica inversa con Nominatim (OpenStreetMap), limitata all'Italia.
+// Ricerca indirizzi e geocodifica inversa, sempre attraverso il nostro server (/api/geo): risposte salvate,
+// ritmo rispettoso verso il fornitore (OpenStreetMap o quello configurato), nessun contatto diretto dal browser.
+// Regola: si cerca solo quando l'utente preme "Cerca" o Invio, mai mentre scrive (autocompletamento vietato da Nominatim).
+import client from '../api/client';
 export interface Place {
   label: string;
   city: string;
@@ -14,9 +17,24 @@ interface NominatimAddress {
   county?: string; state?: string; postcode?: string; country_code?: string;
   'ISO3166-2-lvl6'?: string;
 }
-interface NominatimResult { lat: string; lon: string; display_name: string; address?: NominatimAddress }
+export interface NominatimResult { place_id?: number; lat: string; lon: string; display_name: string; address?: NominatimAddress & Record<string, string | undefined> }
 
-const BASE = 'https://nominatim.openstreetmap.org';
+/** Ricerca grezza (formato Nominatim). */
+export async function geoSearch(query: string, opts: { countrycodes?: string; limit?: number; lang?: string } = {}): Promise<NominatimResult[]> {
+  if (query.trim().length < 2) return [];
+  const { data } = await client.get<NominatimResult[]>('/geo/search', {
+    params: { q: query.trim(), countrycodes: opts.countrycodes, limit: opts.limit ?? 5, lang: opts.lang },
+  });
+  return Array.isArray(data) ? data : [];
+}
+
+/** Luogo di una posizione (formato Nominatim); zoom 12 = città, 18 = indirizzo. */
+export async function geoReverse(latitude: number, longitude: number, opts: { zoom?: number; lang?: string } = {}): Promise<NominatimResult | null> {
+  const { data } = await client.get<NominatimResult & { error?: string }>('/geo/reverse', {
+    params: { lat: latitude, lon: longitude, zoom: opts.zoom ?? 18, lang: opts.lang },
+  });
+  return !data || data.error ? null : data;
+}
 
 function toPlace(r: NominatimResult): Place {
   const a = r.address ?? {};
@@ -37,21 +55,13 @@ function toPlace(r: NominatimResult): Place {
 }
 
 export async function searchPlaces(query: string, language = 'it'): Promise<Place[]> {
-  if (query.trim().length < 2) return [];
-  const res = await fetch(`${BASE}/search?q=${encodeURIComponent(query)}&format=json&limit=5&countrycodes=it&addressdetails=1`, {
-    headers: { 'Accept-Language': language },
-  });
-  if (!res.ok) return [];
-  const data = (await res.json()) as NominatimResult[];
-  return data.map(toPlace);
+  // Comune e provincia omonimi danno due risultati uguali ("Bergamo, BG"): se ne tiene uno
+  const seen = new Set<string>();
+  return (await geoSearch(query, { countrycodes: 'it', limit: 5, lang: language })).map(toPlace)
+    .filter((p) => !seen.has(p.label) && !!seen.add(p.label));
 }
 
 export async function reversePlace(latitude: number, longitude: number, language = 'it'): Promise<Place | null> {
-  const res = await fetch(`${BASE}/reverse?lat=${latitude}&lon=${longitude}&format=json&zoom=12&addressdetails=1`, {
-    headers: { 'Accept-Language': language },
-  });
-  if (!res.ok) return null;
-  const data = (await res.json()) as NominatimResult & { error?: string };
-  if (data.error) return null;
-  return { ...toPlace(data), latitude, longitude };
+  const data = await geoReverse(latitude, longitude, { zoom: 12, lang: language });
+  return data ? { ...toPlace(data), latitude, longitude } : null;
 }

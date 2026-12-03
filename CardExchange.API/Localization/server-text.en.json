@@ -593,7 +593,7 @@
   "Imposta la tua zona nel profilo per promuovere la vetrina": "Set your area in your profile to promote your showcase",
   "Il titolo della scheda deve avere da 3 a 80 caratteri": "The card title must be 3 to 80 characters",
   "Il testo della scheda può avere al massimo 200 caratteri": "The card text can be at most 200 characters",
-  "Posizione non valida": "Invalid placement",
+  "Posizione non valida": "Invalid location",
   "Sponsor non trovato": "Sponsor not found",
   "Il nome dello sponsor deve avere da 2 a 80 caratteri": "The sponsor name must be 2 to 80 characters",
   "Logo e sito devono essere indirizzi https": "Logo and website must be https addresses",
@@ -699,5 +699,8 @@
   "Il prezzo di riferimento di {0}, prenotata da @{1}, è passato da {2} a {3}: conferma al cliente il prezzo prima del ritiro.": "The reference price of {0}, reserved by @{1}, went from {2} to {3}: confirm the price with the customer before pickup.",
   "Prezzo non valido": "Invalid price",
   "Indica il prezzo": "Enter the price",
-  "Recupero avviato: segui l'avanzamento in sync-status.": "Sync started: follow its progress in sync-status."
+  "Recupero avviato: segui l'avanzamento in sync-status.": "Sync started: follow its progress in sync-status.",
+  "Paese non valido": "Invalid country",
+  "La ricerca indirizzi non risponde, riprova tra poco.": "Address search isn't responding, try again shortly.",
+  "Troppe ricerche in poco tempo, riprova tra un minuto.": "Too many searches in a short time, try again in a minute."
 }

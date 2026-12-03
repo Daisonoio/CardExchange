@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapContainer, Marker, TileLayer } from 'react-leaflet';
+import { MapContainer, Marker } from 'react-leaflet';
 import { ArrowLeft, CalendarDays, Clock, Layers, Loader2, MapPin, MessageSquare, Navigation, QrCode, Radio, Store as StoreIcon, Users } from 'lucide-react';
 import { broadcasts, type LiveBroadcast } from '../api';
 import { useFormat } from '../i18n/format';
@@ -9,6 +9,7 @@ import EmptyState from '../components/ui/EmptyState';
 import EmptyStateLink from '../components/ui/EmptyStateLink';
 import FollowButton from '../components/social/FollowButton';
 import '../components/map/leafletSetup';
+import BaseTiles from '../components/map/BaseTiles';
 
 /** Dettaglio di un avviso "Sono qui": dove, fino a quando, mappa e indicazioni. */
 export default function LivePage() {
@@ -55,7 +56,7 @@ export default function LivePage() {
       <div className="bg-surface-card rounded-2xl border border-border/60 shadow-sm overflow-hidden">
         <div className="h-52">
           <MapContainer center={[item.latitude, item.longitude]} zoom={15} style={{ height: '100%', width: '100%' }} scrollWheelZoom={false}>
-            <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            <BaseTiles />
             <Marker position={[item.latitude, item.longitude]} />
           </MapContainer>
         </div>

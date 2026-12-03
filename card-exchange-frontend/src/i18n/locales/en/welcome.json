@@ -13,7 +13,10 @@
     "chosen": "Location: {{place}}",
     "privacy": "Others only see your city and the distance rounded to the km, never your address.",
     "gpsError": "Couldn't read your location: type your city.",
-    "saveError": "Couldn't save, please try again."
+    "saveError": "Couldn't save, please try again.",
+    "search": "Search",
+    "notFound": "No place found: try the town name.",
+    "searchError": "Search isn't responding, try again shortly."
   },
   "cards": {
     "title": "Which cards are you looking for?",

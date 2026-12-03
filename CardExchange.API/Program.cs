@@ -247,6 +247,14 @@ builder.Services.AddScoped<CardExchange.API.Services.Scan.CardFingerprintIndexer
 builder.Services.AddSingleton<CardExchange.API.Services.Scan.CardFingerprintIndex>();
 builder.Services.AddHttpClient("card-images", c => { c.Timeout = TimeSpan.FromSeconds(20); c.DefaultRequestHeaders.UserAgent.ParseAdd("CardExchange/1.0"); });
 builder.Services.AddScoped<CardExchange.API.Services.Catalog.PokemonCatalogMirror>();
+// Mappe e ricerca indirizzi dal nostro server (sezione Maps): fornitore configurabile, risposte salvate, max 1 richiesta/s
+builder.Services.Configure<CardExchange.API.Services.Maps.MapsOptions>(builder.Configuration.GetSection(CardExchange.API.Services.Maps.MapsOptions.Section));
+builder.Services.AddHttpClient(CardExchange.API.Services.Maps.GeocodingProxy.HttpClientName, c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(10);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd(builder.Configuration["Maps:UserAgent"] ?? "CardExchange/1.0");
+});
+builder.Services.AddScoped<CardExchange.API.Services.Maps.GeocodingProxy>();
 // Recupero notturno del catalogo completo (carte e prezzi) di ogni gioco: Jobs:CatalogSync
 builder.Services.AddHttpClient(CardExchange.API.Services.Catalog.Bulk.BulkCatalogSource.HttpClientName, c =>
 {

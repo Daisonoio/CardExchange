@@ -93,5 +93,9 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   Magic dal file completo di Scryfall, Yu-Gi-Oh! in una richiesta, Pokémon a pagine da 250, One Piece ed elenchi Lorcana per set.
   Ogni esecuzione è in `CatalogSyncRuns`; se un gioco fallisce restano i dati della notte prima e si usa l'aggiornamento carta per carta.
   Avvio a mano: `POST /api/catalog/sync?game=` (amministratori). pokemontcg.io chiude il 1/3/2027: va sostituita `PokemonBulkSource`.
+- Mappe e ricerca indirizzi (`docs/mappe.md`): il browser non chiama mai direttamente il fornitore. Ricerca e geocodifica inversa passano da
+  `/api/geo/search` e `/api/geo/reverse` (`Services/Maps/GeocodingProxy.cs`: risposte salvate 30 giorni, una richiesta al secondo verso il fornitore,
+  limite per IP). Si cerca solo quando l'utente preme "Cerca" o Invio, mai mentre scrive. Le mappe usano `BaseTiles`, con il fornitore delle tile
+  preso da `/api/geo/config`; fornitore e chiavi nella sezione `Maps` della configurazione.
 - Transazioni sul database con `InTransactionAsync` (compatibile con la strategia di retry di SQL Server).
 - Test: `dotnet test CardExchange.Tests`; frontend `npx tsc -b` e `npx eslint src`.

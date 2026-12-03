@@ -9,6 +9,7 @@ import { useGeolocation } from '../hooks/useGeolocation';
 import Button from '../components/ui/Button';
 import { resetSearchRadius } from '../hooks/useSearchRadius';
 import RadiusSlider from '../components/ui/RadiusSlider';
+import { geoReverse } from '../utils/geocoding';
 
 export default function EditProfilePage() {
   const { t } = useTranslation('profile');
@@ -96,11 +97,8 @@ export default function EditProfilePage() {
   const reverseGeocode = async (lat: number, lon: number) => {
     setIsReverseGeocoding(true);
     try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=${i18n.resolvedLanguage ?? 'it'}`
-      );
-      const data = await res.json();
-      const addr = data.address || {};
+      const data = await geoReverse(lat, lon, { lang: i18n.resolvedLanguage ?? 'it' });
+      const addr = data?.address || {};
       setLocationForm((prev) => ({
         ...prev,
         latitude: lat,

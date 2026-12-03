@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BellRing, Check, Crosshair, Heart, Loader2, MapPin, Search, Sparkles } from 'lucide-react';
@@ -39,7 +39,7 @@ export default function WelcomePage() {
   const [locating, setLocating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [searching, setSearching] = useState(false);
 
   // Passo 2: carte cercate
   const [added, setAdded] = useState<Added[]>([]);
@@ -48,14 +48,22 @@ export default function WelcomePage() {
   // Passo 3: risultato
   const [matches, setMatches] = useState<CarouselCard[] | null>(null);
 
-  useEffect(() => {
-    if (debounce.current) clearTimeout(debounce.current);
-    if (place && query === place.label) return;
-    debounce.current = setTimeout(() => {
-      searchPlaces(query, i18n.language).then(setResults).catch(() => setResults([]));
-    }, 350);
-    return () => { if (debounce.current) clearTimeout(debounce.current); };
-  }, [query, place, i18n.language]);
+  // Si cerca solo su richiesta (Invio o pulsante), mai mentre si scrive: regola del servizio di ricerca indirizzi
+  const searchCity = async () => {
+    if (query.trim().length < 2 || searching) return;
+    setSearching(true);
+    setError(null);
+    try {
+      const found = await searchPlaces(query, i18n.language);
+      if (found.length === 1) { setPlace(found[0]); setQuery(found[0].label); setResults([]); }
+      else { setResults(found); if (found.length === 0) setError(t('place.notFound')); }
+    } catch {
+      setResults([]);
+      setError(t('place.searchError'));
+    } finally {
+      setSearching(false);
+    }
+  };
 
   if (!user) return null;
 
@@ -141,10 +149,17 @@ export default function WelcomePage() {
           </button>
           <div className="relative">
             <label htmlFor="welcome-city" className="block text-xs font-semibold text-text-secondary mb-1">{t('place.orCity')}</label>
-            <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
-              <input id="welcome-city" value={query} onChange={(e) => { setQuery(e.target.value); setPlace(null); }} placeholder={t('place.cityPlaceholder')} autoComplete="off"
-                className="w-full pl-9 pr-3 py-3 rounded-xl border border-border bg-surface-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
+                <input id="welcome-city" value={query} onChange={(e) => { setQuery(e.target.value); setPlace(null); setResults([]); }} placeholder={t('place.cityPlaceholder')} autoComplete="off"
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchCity(); } }}
+                  className="w-full pl-9 pr-3 py-3 rounded-xl border border-border bg-surface-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+              </div>
+              <button type="button" onClick={searchCity} disabled={query.trim().length < 2 || searching}
+                className="px-4 rounded-xl bg-primary text-on-primary text-sm font-semibold disabled:opacity-40 flex items-center gap-1.5">
+                {searching ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />} {t('place.search')}
+              </button>
             </div>
             {results.length > 0 && !place && (
               <ul className="absolute z-10 mt-1 w-full bg-surface-card border border-border rounded-xl shadow-lg overflow-hidden" role="listbox">

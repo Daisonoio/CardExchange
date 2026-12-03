@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import { ArrowLeft, Bell, Crosshair, Loader2, MapPin, Radio, Store as StoreIcon, CalendarDays, Megaphone } from 'lucide-react';
 import { broadcasts, events, follows, stores, type LiveBroadcast } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -10,6 +10,7 @@ import { apiErrorMessage } from '../utils/apiError';
 import Button from '../components/ui/Button';
 import '../components/map/leafletSetup';
 import { useEntitlements } from '../hooks/useEntitlements';
+import BaseTiles from '../components/map/BaseTiles';
 
 type Point = { lat: number; lng: number };
 const DURATIONS = ['60', '120', '240', '480', 'eod'] as const;
@@ -229,7 +230,7 @@ export default function LiveComposePage() {
           </div>
           <div className="h-48 rounded-xl overflow-hidden border border-border">
             <MapContainer center={[shown.lat, shown.lng]} zoom={point ? 15 : 12} style={{ height: '100%', width: '100%' }} scrollWheelZoom={false}>
-              <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              <BaseTiles />
               <PickOnMap onPick={setPoint} />
               {point && <><Marker position={[point.lat, point.lng]} /><FollowPoint point={point} /></>}
             </MapContainer>

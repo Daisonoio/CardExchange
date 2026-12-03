@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Circle, MapContainer, Marker, TileLayer } from 'react-leaflet';
+import { Circle, MapContainer, Marker } from 'react-leaflet';
 import L from 'leaflet';
 import '../components/map/leafletSetup';
 import { Loader2, MapPin } from 'lucide-react';
@@ -9,6 +9,7 @@ import { useFormat } from '../i18n/format';
 import { apiErrorMessage } from '../utils/apiError';
 import { explore, type ExploreArea, type ExploreResponse } from './api';
 import { ThemeToggle } from './parts';
+import BaseTiles from '../components/map/BaseTiles';
 
 const RADII = [5, 10, 25, 50];
 
@@ -65,7 +66,7 @@ export default function MapPreview() {
       ) : (
         <div className="cx-map relative rounded-[24px] overflow-hidden" style={{ border: '1px solid var(--cx-border)' }}>
           <MapContainer key={`${center.join(',')}-${zoom}`} center={center} zoom={zoom} style={{ height: 440 }} zoomControl={false} attributionControl>
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
+            <BaseTiles />
             <Circle center={center} radius={radiusKm * 1000} pathOptions={{ color: '#8fc01a', weight: 1.5, fillColor: '#c8f53c', fillOpacity: 0.08 }} />
             <Circle center={center} radius={250} pathOptions={{ color: '#5b8cff', weight: 3, fillColor: '#5b8cff', fillOpacity: 0.9 }} />
             {data?.areas.map((a) => (
