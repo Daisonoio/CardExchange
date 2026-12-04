@@ -7,6 +7,7 @@ const GAME_META: Record<string, { short: string; color: string }> = {
   'Pokémon TCG': { short: 'Pokémon', color: 'bg-yellow-500' },
   'Yu-Gi-Oh!': { short: 'Yu-Gi-Oh!', color: 'bg-red-600' },
   'One Piece TCG': { short: 'One Piece', color: 'bg-sky-500' },
+  'Disney Lorcana': { short: 'Lorcana', color: 'bg-indigo-500' },
 };
 
 export default function GameSelector() {
@@ -18,7 +19,8 @@ export default function GameSelector() {
   return (
     <div className="sticky top-14 md:top-16 z-40 bg-night/90 backdrop-blur border-b border-border/50">
       <div className="max-w-2xl mx-auto px-4">
-        <div className="flex gap-2 py-2.5 overflow-x-auto scrollbar-hide">
+        {/* Telefono: scorre in orizzontale. Desktop: va a capo, così nessun gioco resta tagliato sul bordo */}
+        <div className="flex gap-2 py-2.5 overflow-x-auto scrollbar-hide md:flex-wrap md:overflow-visible">
           <button
             onClick={() => setSelectedGameId(null)}
             className={`px-5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
