@@ -83,6 +83,8 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   (audience = `Authentication:Google:ClientId`; vuoto = pulsante nascosto). Account collegato con `User.GoogleSubject` o, se Google
   ha verificato l'email, con la stessa email. Primo accesso: si completano username, data di nascita (14+) e termini come nell'iscrizione.
 - Funzioni per tipo di profilo (`User.ProfileType`: Collezionista, Venditore, Negozio, Organizzatore): diritti in `Core/Rules/Entitlements.cs` (`ProfileCatalog`); tutti si registrano come Collezionista, il tipo lo cambia solo l'amministrazione (pagina `/admin/users`, ogni modifica nel registro `AdminAuditEntry`).
+- Un gioco alla volta, come su CardTrader: il selettore in alto (`GameSelector`, `GameContext`) non ha la voce "Tutti" e c'è sempre
+  un gioco scelto (il primo alla prima visita). Collezione, wishlist, home, ricerca e negozi mostrano solo il gioco scelto.
 - Raggio di ricerca: 100 km per tutti (`ProfileCatalog.RadiusKm`); il server non lo supera e il cursore finisce lì.
   Il Collezionista non può far sapere dove si trova ("Sono qui"/avvisi): riservato a Venditore, Negozio e Organizzatore (limite `BroadcastsPerDay`), salvo lo stand di un espositore invitato a un evento.
 - Richiesta di un nuovo negozio: tutti i campi obbligatori tranne Instagram (`Core/Rules/StoreSubmissionRules.cs`, stessi controlli in `src/utils/storeSubmission.ts`); il riepilogo va per email alla casella `StoreRequests:NotifyEmail` della configurazione del server, mai mostrata nel frontend.

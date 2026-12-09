@@ -35,9 +35,6 @@
     "notifications": "Notifications",
     "logout": "Log out"
   },
-  "gameSelector": {
-    "all": "All"
-  },
   "verifyEmail": {
     "message": "Open the link we sent to <email>{{email}}</email> to secure your account and receive alerts.",
     "sendFailed": "Couldn't send the email. Please try again later.",

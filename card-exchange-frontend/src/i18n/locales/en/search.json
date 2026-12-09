@@ -15,8 +15,6 @@
   },
   "filters": {
     "toggle": "Filters",
-    "game": "Game",
-    "all": "All",
     "language": "Language",
     "any": "Any",
     "finish": "Finish",

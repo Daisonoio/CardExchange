@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Navigation, Loader2, Settings, Sparkles, X } from 'lucide-react';
+import { MapPin, Navigation, Loader2, Settings, Sparkles } from 'lucide-react';
 import { wishlist } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useGame } from '../context/GameContext';
@@ -19,7 +19,7 @@ import EmptyState from '../components/ui/EmptyState';
 export default function HomePage() {
   const { t } = useTranslation('home');
   const { user } = useAuth();
-  const { selectedGameId, selectedGame, setSelectedGameId } = useGame();
+  const { selectedGameId, selectedGame } = useGame();
   // Stesso raggio di Esplora e Matchmaking
   const [radiusKm] = useSearchRadius();
   const navigate = useNavigate();
@@ -83,14 +83,9 @@ export default function HomePage() {
     <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">
       <span className="text-text-muted">{t('nearby.scope', { km: radiusKm })}</span>
       {selectedGame && (
-        <button
-          type="button"
-          onClick={() => setSelectedGameId(null)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary font-semibold hover:bg-primary/15"
-          aria-label={t('nearby.clearGame', { game: selectedGame.name })}
-        >
-          {t('nearby.onlyGame', { game: selectedGame.name })} <X size={12} aria-hidden="true" />
-        </button>
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary/10 text-primary font-semibold">
+          {selectedGame.name}
+        </span>
       )}
       <button type="button" onClick={() => navigate('/explore')} className="text-primary font-semibold hover:underline">
         {t('nearby.changeRadius')}
@@ -170,11 +165,6 @@ export default function HomePage() {
           description={selectedGame ? t('empty.descriptionGame', { game: selectedGame.name, km: radiusKm }) : t('empty.description')}
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              {selectedGame && (
-                <Button onClick={() => setSelectedGameId(null)} size="sm">
-                  {t('nearby.allGames')}
-                </Button>
-              )}
               <Button onClick={() => navigate('/wishlist')} size="sm" variant="outline">
                 Wishlist
               </Button>

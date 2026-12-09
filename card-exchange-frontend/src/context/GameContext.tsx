@@ -14,8 +14,9 @@ export interface GameInfo {
 interface GameContextType {
   games: GameInfo[];
   selectedGame: GameInfo | null;
+  /** Sempre un gioco (come su CardTrader non esiste la vista "tutti"); null solo finché l'elenco non è caricato. */
   selectedGameId: number | null;
-  setSelectedGameId: (id: number | null) => void;
+  setSelectedGameId: (id: number) => void;
   isLoading: boolean;
 }
 
@@ -36,9 +37,8 @@ const STORAGE_KEY = 'cardexchange_selected_game';
 export function GameProvider({ children }: { children: ReactNode }) {
   const [games, setGames] = useState<GameInfo[]>([]);
   const [selectedGameId, setSelectedGameIdState] = useState<number | null>(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored || stored === 'all') return null;
-    return parseInt(stored, 10);
+    const stored = Number(localStorage.getItem(STORAGE_KEY));
+    return Number.isInteger(stored) && stored > 0 ? stored : null;
   });
   const [isLoading, setIsLoading] = useState(true);
 
@@ -49,15 +49,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
         const active = list.filter((g: GameInfo) => g.isActive);
         setGames(active);
 
-        // If stored game is not found among active games, reset to null (all games)
+        // Senza una scelta valida (prima visita, gioco disattivato, vecchia scelta "tutti") si parte dal primo gioco
         if (active.length > 0) {
-          const storedId = localStorage.getItem(STORAGE_KEY);
-          if (storedId !== null && storedId !== 'all') {
-            const storedNum = parseInt(storedId, 10);
-            if (!active.find((g: GameInfo) => g.id === storedNum)) {
-              setSelectedGameIdState(null);
-              localStorage.setItem(STORAGE_KEY, 'all');
-            }
+          const stored = Number(localStorage.getItem(STORAGE_KEY));
+          if (!active.some((g: GameInfo) => g.id === stored)) {
+            setSelectedGameIdState(active[0].id);
+            localStorage.setItem(STORAGE_KEY, String(active[0].id));
           }
         }
       })
@@ -65,9 +62,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const setSelectedGameId = useCallback((id: number | null) => {
+  const setSelectedGameId = useCallback((id: number) => {
     setSelectedGameIdState(id);
-    localStorage.setItem(STORAGE_KEY, id === null ? 'all' : String(id));
+    localStorage.setItem(STORAGE_KEY, String(id));
   }, []);
 
   const selectedGame = games.find(g => g.id === selectedGameId) ?? null;

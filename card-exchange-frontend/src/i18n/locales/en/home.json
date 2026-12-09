@@ -11,9 +11,6 @@
     "results_one": "{{count}} result",
     "results_other": "{{count}} results",
     "scope": "Cards from your wishlist within {{km}} km",
-    "onlyGame": "Only {{game}}",
-    "clearGame": "Remove the {{game}} filter and show all games",
-    "allGames": "Show all games",
     "changeRadius": "Change radius"
   },
   "empty": {

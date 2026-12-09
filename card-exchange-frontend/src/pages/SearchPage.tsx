@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Crown, Loader2, Lock, MapPin, Search, SlidersHorizontal, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,6 @@ const selectCls = 'w-full px-3 py-2.5 rounded-xl border border-border bg-surface
 
 type Filters = {
   searchTerm: string;
-  gameId: string;
   language: string;
   finish: string;
   maxCondition: string;
@@ -33,16 +32,16 @@ type Filters = {
   sortBy: 'distance' | 'price' | 'newest';
 };
 
-const EMPTY: Filters = { searchTerm: '', gameId: '', language: '', finish: '', maxCondition: '', minPrice: '', maxPrice: '', radiusKm: '25', sortBy: 'distance' };
+const EMPTY: Filters = { searchTerm: '', language: '', finish: '', maxCondition: '', minPrice: '', maxPrice: '', radiusKm: '25', sortBy: 'distance' };
 
-function toParams(f: Filters, page: number): AdvancedSearchParams {
+function toParams(f: Filters, page: number, gameId: number | null): AdvancedSearchParams {
   const num = (s: string) => {
     const v = Number(s.replace(',', '.'));
     return s.trim() && Number.isFinite(v) ? v : undefined;
   };
   return {
     searchTerm: f.searchTerm.trim() || undefined,
-    gameId: num(f.gameId),
+    gameId: gameId ?? undefined,
     language: f.language || undefined,
     finish: f.finish ? (Number(f.finish) as CardFinish) : undefined,
     maxCondition: num(f.maxCondition),
@@ -104,7 +103,7 @@ function ResultCard({ c }: { c: AdvancedSearchCard }) {
 export default function SearchPage() {
   const { t } = useTranslation('search');
   const navigate = useNavigate();
-  const { games } = useGame();
+  const { selectedGameId } = useGame();
   const { entitlements, has, paidPlans } = useEntitlements();
   const premium = entitlements ? has('AdvancedSearch') : null;
   const [filters, setFilters] = useState<Filters>(EMPTY);
@@ -114,12 +113,19 @@ export default function SearchPage() {
   const [showFilters, setShowFilters] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Cambiando gioco in alto i risultati del gioco precedente non valgono più
+  useEffect(() => {
+    setResult(null);
+    setItems([]);
+    setShowFilters(true);
+  }, [selectedGameId]);
+
 
   const run = async (page = 1, f = filters) => {
     setLoading(true);
     setError(null);
     try {
-      const { data } = await advancedSearch.search(toParams(f, page));
+      const { data } = await advancedSearch.search(toParams(f, page, selectedGameId));
       setResult(data);
       setItems((prev) => (page === 1 ? data.cards : [...prev, ...data.cards]));
       if (page === 1) setShowFilters(false);
@@ -194,13 +200,6 @@ export default function SearchPage() {
 
         {showFilters && (
           <div className="p-3 rounded-2xl bg-surface-card border border-border grid grid-cols-2 gap-3">
-            <label className="col-span-2 sm:col-span-1">
-              <span className="block text-xs text-text-secondary mb-1">{t('filters.game')}</span>
-              <select value={filters.gameId} onChange={(e) => set('gameId', e.target.value)} className={selectCls}>
-                <option value="">{t('filters.all')}</option>
-                {games.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-              </select>
-            </label>
             <label>
               <span className="block text-xs text-text-secondary mb-1">{t('filters.language')}</span>
               <select value={filters.language} onChange={(e) => set('language', e.target.value)} className={selectCls}>
