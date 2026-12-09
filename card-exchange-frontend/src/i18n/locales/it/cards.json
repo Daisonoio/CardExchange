@@ -30,7 +30,8 @@
   },
   "search": {
     "placeholder": "Cerca una carta...",
-    "noResults": "Nessun risultato trovato"
+    "noResults": "Nessun risultato trovato",
+    "unavailable": "Il catalogo di questo gioco non risponde in questo momento: riprova tra poco."
   },
   "priceHistory": {
     "loadError": "Impossibile caricare lo storico prezzi",

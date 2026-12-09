@@ -30,7 +30,8 @@
   },
   "search": {
     "placeholder": "Search for a card...",
-    "noResults": "No results found"
+    "noResults": "No results found",
+    "unavailable": "This game's catalogue isn't responding right now: please try again shortly."
   },
   "priceHistory": {
     "loadError": "Couldn't load price history",

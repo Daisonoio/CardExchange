@@ -94,7 +94,9 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 - Catalogo: ogni notte il recupero completo di carte e prezzi di ogni gioco (`Services/Catalog/Bulk`, sezione `Jobs:CatalogSync`):
   Magic dal file completo di Scryfall, Yu-Gi-Oh! in una richiesta, Pokémon a pagine da 250, One Piece ed elenchi Lorcana per set.
   Ogni esecuzione è in `CatalogSyncRuns`; se un gioco fallisce restano i dati della notte prima e si usa l'aggiornamento carta per carta.
-  Avvio a mano: `POST /api/catalog/sync?game=` (amministratori).
+  Avvio a mano: `POST /api/catalog/sync?game=` (amministratori); in sviluppo, senza login, `POST /api/dev/catalog-sync?game=&full=&wait=`
+  (`full=true` = tutta la manutenzione notturna) e lo stato in `GET /api/dev/catalog-sync`. Al primo avvio i giochi mai scaricati
+  si recuperano subito (`CatalogFirstSyncHostedService`, `Jobs:CatalogSync:SyncMissingOnStartup`). Un recupero alla volta.
   La ricerca delle carte (Yu-Gi-Oh!, One Piece, Lorcana) usa il catalogo locale (`Services/Catalog/LocalCatalogSearch.cs`: ogni parola nel nome
   o nel codice, punteggiatura ignorata, codici di stampa Yu-Gi-Oh!) se il gioco ha almeno un recupero completo riuscito; altrimenti la fonte esterna. pokemontcg.io chiude il 1/3/2027: va sostituita `PokemonBulkSource`.
 - Mappe e ricerca indirizzi (`docs/mappe.md`): il browser non chiama mai direttamente il fornitore. Ricerca e geocodifica inversa passano da

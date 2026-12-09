@@ -151,4 +151,23 @@ public class CatalogBulkSyncTests : IDisposable
         await sync.RunAsync(new CatalogSyncOptions { Games = new[] { "magic" } });
         (await _db.CatalogSyncRuns.CountAsync()).Should().Be(3);
     }
+
+    [Fact]
+    public async Task MissingGames_AreThoseWithoutASuccessfulRun()
+    {
+        var sources = new[] { "magic", "onepiece", "lorcana" }.Select(k =>
+        {
+            var m = new Mock<IBulkCatalogSource>();
+            m.Setup(x => x.Key).Returns(k);
+            return m.Object;
+        }).ToList();
+        _db.CatalogSyncRuns.AddRange(
+            new CatalogSyncRun { GameKey = "magic", StartedAt = DateTime.UtcNow, FinishedAt = DateTime.UtcNow, Succeeded = true, Cards = 10 },
+            new CatalogSyncRun { GameKey = "onepiece", StartedAt = DateTime.UtcNow, FinishedAt = DateTime.UtcNow, Succeeded = false });
+        await _db.SaveChangesAsync();
+
+        var sync = new CatalogBulkSync(_db, sources, NullLogger<CatalogBulkSync>.Instance);
+
+        (await sync.MissingGamesAsync()).Should().BeEquivalentTo("onepiece", "lorcana");
+    }
 }

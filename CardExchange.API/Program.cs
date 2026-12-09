@@ -290,6 +290,7 @@ builder.Services.AddScoped<CardExchange.API.Services.Prices.ICatalogPriceRefresh
 builder.Services.AddScoped<CardExchange.API.Services.Prices.DailyMaintenance>();
 builder.Services.AddScoped<WeeklyDigest>();
 builder.Services.AddHostedService<CardExchange.API.Services.Prices.DailyMaintenanceHostedService>();
+builder.Services.AddHostedService<CardExchange.API.Services.Catalog.Bulk.CatalogFirstSyncHostedService>();
 builder.Services.AddScoped<MeetupReminders>();
 builder.Services.AddHostedService<MeetupRemindersHostedService>();
 

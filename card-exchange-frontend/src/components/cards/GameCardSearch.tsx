@@ -144,6 +144,8 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
   const [results, setResults] = useState<GameCard[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+  // La ricerca non è riuscita (catalogo non raggiungibile): è diverso da "nessun risultato"
+  const [failed, setFailed] = useState(false);
   const [mode, setMode] = useState<'autocomplete' | 'results'>('autocomplete');
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -174,6 +176,7 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
     setSuggestions([]);
     const request = ++requestRef.current;
     setResults([]);
+    setFailed(false);
     try {
       const found = await searchCards(gameKey, name);
       if (request !== requestRef.current) return;
@@ -181,7 +184,10 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
       setResults(found.map((c) => ({ ...c, game })));
       setIsOpen(true);
     } catch {
-      if (request === requestRef.current) setResults([]);
+      if (request === requestRef.current) {
+        setResults([]);
+        setFailed(true);
+      }
     } finally {
       if (request === requestRef.current) setIsSearching(false);
     }
@@ -294,8 +300,8 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
           )}
 
           {mode === 'results' && !isSearching && results.length === 0 && (
-            <div className="py-8 text-center text-sm text-text-muted">
-              {t('search.noResults')}
+            <div className="py-8 px-4 text-center text-sm text-text-muted" role={failed ? 'alert' : undefined}>
+              {failed ? t('search.unavailable') : t('search.noResults')}
             </div>
           )}
 

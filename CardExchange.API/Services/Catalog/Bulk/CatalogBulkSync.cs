@@ -12,6 +12,11 @@ namespace CardExchange.API.Services.Catalog.Bulk
         /// <summary>Giochi da scaricare (chiavi); vuoto = tutti.</summary>
         public string[] Games { get; set; } = Array.Empty<string>();
         public int BatchSize { get; set; } = BulkCatalogSource.DefaultBatchSize;
+        /// <summary>
+        /// All'avvio scarica subito i giochi che non hanno mai avuto un recupero riuscito (database nuovo), senza aspettare la notte:
+        /// fino ad allora la ricerca dipenderebbe dalle fonti esterne.
+        /// </summary>
+        public bool SyncMissingOnStartup { get; set; } = true;
     }
 
     /// <summary>Ultimo aggiornamento riuscito dei prezzi di un gioco.</summary>
@@ -36,6 +41,22 @@ namespace CardExchange.API.Services.Catalog.Bulk
 
         /// <summary>Scarica i giochi indicati; restituisce le chiavi di quelli aggiornati con successo.</summary>
         public async Task<IReadOnlyList<string>> RunAsync(CatalogSyncOptions options, CancellationToken ct = default)
+        {
+            // Notte, primo avvio, amministratore e strumento di sviluppo: un recupero alla volta, gli altri aspettano
+            await RunGate.WaitAsync(ct);
+            try
+            {
+                return await RunLockedAsync(options, ct);
+            }
+            finally
+            {
+                RunGate.Release();
+            }
+        }
+
+        private static readonly SemaphoreSlim RunGate = new(1, 1);
+
+        private async Task<IReadOnlyList<string>> RunLockedAsync(CatalogSyncOptions options, CancellationToken ct)
         {
             var succeeded = new List<string>();
             foreach (var source in _sources)
@@ -82,6 +103,14 @@ namespace CardExchange.API.Services.Catalog.Bulk
             return succeeded;
         }
 
+        /// <summary>Giochi senza nessun recupero completo riuscito.</summary>
+        public async Task<string[]> MissingGamesAsync(CancellationToken ct = default)
+        {
+            var done = await _db.CatalogSyncRuns.AsNoTracking()
+                .Where(r => r.Succeeded && r.Cards > 0).Select(r => r.GameKey).Distinct().ToListAsync(ct);
+            return _sources.Select(s => s.Key).Where(k => !done.Contains(k, StringComparer.OrdinalIgnoreCase)).ToArray();
+        }
+
         /// <summary>Per ogni gioco: ultimo aggiornamento riuscito e se l'ultimo tentativo è fallito.</summary>
         public async Task<IReadOnlyList<CatalogSyncStatus>> StatusAsync(CancellationToken ct = default)
         {
@@ -106,6 +135,48 @@ namespace CardExchange.API.Services.Catalog.Bulk
                     cards, r.LastAt > r.LastSuccessAt || r.LastSuccessAt == null));
             }
             return result.OrderBy(r => r.GameKey).ToList();
+        }
+    }
+
+    /// <summary>
+    /// Primo riempimento del catalogo: poco dopo l'avvio scarica i giochi mai recuperati per intero (<see cref="CatalogSyncOptions.SyncMissingOnStartup"/>).
+    /// </summary>
+    public class CatalogFirstSyncHostedService : BackgroundService
+    {
+        private readonly IServiceScopeFactory _scopeFactory;
+        private readonly IConfiguration _configuration;
+        private readonly ILogger<CatalogFirstSyncHostedService> _logger;
+
+        public CatalogFirstSyncHostedService(IServiceScopeFactory scopeFactory, IConfiguration configuration, ILogger<CatalogFirstSyncHostedService> logger)
+        {
+            _scopeFactory = scopeFactory;
+            _configuration = configuration;
+            _logger = logger;
+        }
+
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            var options = _configuration.GetSection(CatalogSyncOptions.Section).Get<CatalogSyncOptions>() ?? new CatalogSyncOptions();
+            if (!options.Enabled || !options.SyncMissingOnStartup) return;
+            try
+            {
+                // Lascia finire l'avvio (migrazioni, dati iniziali) prima di scaricare
+                await Task.Delay(TimeSpan.FromSeconds(20), stoppingToken);
+                using var scope = _scopeFactory.CreateScope();
+                var sync = scope.ServiceProvider.GetRequiredService<CatalogBulkSync>();
+                var missing = await sync.MissingGamesAsync(stoppingToken);
+                if (options.Games.Length > 0) missing = missing.Where(k => options.Games.Contains(k, StringComparer.OrdinalIgnoreCase)).ToArray();
+                if (missing.Length == 0) return;
+                _logger.LogInformation("Catalogo mai scaricato per {Games}: recupero completo avviato ora", string.Join(", ", missing));
+                await sync.RunAsync(new CatalogSyncOptions { Games = missing, BatchSize = options.BatchSize }, stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Primo recupero del catalogo non riuscito: si riprova la notte");
+            }
         }
     }
 }
