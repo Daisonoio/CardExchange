@@ -20,6 +20,7 @@ namespace CardExchange.API.Controllers
         private readonly CardExchange.API.Services.Catalog.OnePieceCatalogProvider _catalogProvider;
         private readonly IOnePieceTcgService _onePiece;
         private readonly ApplicationDbContext _context;
+        private readonly CardExchange.API.Services.Catalog.LocalCatalogSearch _localSearch;
         private readonly ILogger<OnePieceTcgController> _logger;
 
         private const int StalenessHours = 24;
@@ -28,11 +29,13 @@ namespace CardExchange.API.Controllers
             CardExchange.API.Services.Catalog.OnePieceCatalogProvider catalogProvider,
             IOnePieceTcgService onePiece,
             ApplicationDbContext context,
+            CardExchange.API.Services.Catalog.LocalCatalogSearch localSearch,
             ILogger<OnePieceTcgController> logger)
         {
             _catalogProvider = catalogProvider;
             _onePiece = onePiece;
             _context = context;
+            _localSearch = localSearch;
             _logger = logger;
         }
 
@@ -51,6 +54,23 @@ namespace CardExchange.API.Controllers
                 return BadRequest(new { message = "Il termine di ricerca deve essere almeno 2 caratteri" });
 
             pageSize = Math.Clamp(pageSize, 1, 50);
+            page = Math.Max(1, page);
+
+            // 0. Catalogo completo copiato ogni notte: nessuna chiamata esterna e ricerca più tollerante
+            var local = await _localSearch.SearchAsync("onepiece", q, (page - 1) * pageSize, pageSize, HttpContext.RequestAborted);
+            if (local != null && local.Total > 0)
+            {
+                return Ok(new
+                {
+                    source = "catalog",
+                    query = q,
+                    page,
+                    pageSize,
+                    totalCount = local.Total,
+                    totalPages = (local.Total + pageSize - 1) / pageSize,
+                    cards = local.Cards.Select(MapToResponse)
+                });
+            }
 
             // 1. Catalogo completo (tutte le stampe). Prima si cercava nel DB locale, ma bastava una carta
             //    già importata per nascondere tutte le altre stampe con lo stesso nome.

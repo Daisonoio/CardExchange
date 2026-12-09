@@ -190,6 +190,7 @@ builder.Services.AddScoped<CardExchange.API.Services.Billing.IStripeBilling, Car
 builder.Services.AddHttpClient<CardExchange.API.Services.Catalog.IExchangeRates, CardExchange.API.Services.Catalog.EcbExchangeRates>(c =>
     c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddScoped<CardExchange.API.Services.Catalog.CatalogStore>();
+builder.Services.AddScoped<CardExchange.API.Services.Catalog.LocalCatalogSearch>();
 builder.Services.AddHttpClient<CardExchange.API.Services.Catalog.LorcanaProvider>(c =>
 {
     c.BaseAddress = new Uri(CardExchange.API.Services.Catalog.LorcanaProvider.BaseUrl);

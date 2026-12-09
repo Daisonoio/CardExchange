@@ -20,6 +20,7 @@ namespace CardExchange.API.Controllers
         private readonly CardExchange.API.Services.Catalog.YuGiOhCatalogProvider _catalogProvider;
         private readonly IYuGiOhService _yugioh;
         private readonly ApplicationDbContext _context;
+        private readonly CardExchange.API.Services.Catalog.LocalCatalogSearch _localSearch;
         private readonly CardExchange.API.Services.Prices.ICatalogPriceRefresher _priceRefresher;
         private readonly ILogger<YuGiOhController> _logger;
 
@@ -30,12 +31,14 @@ namespace CardExchange.API.Controllers
             CardExchange.API.Services.Catalog.YuGiOhCatalogProvider catalogProvider,
             IYuGiOhService yugioh,
             ApplicationDbContext context,
+            CardExchange.API.Services.Catalog.LocalCatalogSearch localSearch,
             CardExchange.API.Services.Prices.ICatalogPriceRefresher priceRefresher,
             ILogger<YuGiOhController> logger)
         {
             _catalogProvider = catalogProvider;
             _yugioh = yugioh;
             _context = context;
+            _localSearch = localSearch;
             _priceRefresher = priceRefresher;
             _logger = logger;
         }
@@ -55,6 +58,23 @@ namespace CardExchange.API.Controllers
                 return BadRequest(new { message = "Il termine di ricerca deve essere almeno 2 caratteri" });
 
             pageSize = Math.Clamp(pageSize, 1, 50);
+            page = Math.Max(1, page);
+
+            // 0. Catalogo completo copiato ogni notte: nessuna chiamata esterna e ricerca più tollerante
+            var local = await _localSearch.SearchAsync("yugioh", q, (page - 1) * pageSize, pageSize, HttpContext.RequestAborted);
+            if (local != null && local.Total > 0)
+            {
+                return Ok(new
+                {
+                    source = "catalog",
+                    query = q,
+                    page,
+                    pageSize,
+                    totalCount = local.Total,
+                    totalPages = (local.Total + pageSize - 1) / pageSize,
+                    cards = local.Cards.Select(MapToResponse)
+                });
+            }
 
             // 1. Catalogo completo: tutte le stampe. Prima si cercava nel DB locale, ma bastava una carta
             //    già importata per nascondere tutte le altre con lo stesso nome.

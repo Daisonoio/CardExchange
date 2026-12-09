@@ -14,11 +14,13 @@ namespace CardExchange.API.Controllers
     public class CatalogController : ControllerBase
     {
         private readonly ICatalogRegistry _registry;
+        private readonly LocalCatalogSearch _localSearch;
         private readonly ILogger<CatalogController> _logger;
 
-        public CatalogController(ICatalogRegistry registry, ILogger<CatalogController> logger)
+        public CatalogController(ICatalogRegistry registry, LocalCatalogSearch localSearch, ILogger<CatalogController> logger)
         {
             _registry = registry;
+            _localSearch = localSearch;
             _logger = logger;
         }
 
@@ -70,9 +72,17 @@ namespace CardExchange.API.Controllers
             var provider = _registry.Get(key);
             if (provider == null) return NotFound(new { message = "Gioco non supportato" });
             if (string.IsNullOrWhiteSpace(q) || q.Trim().Length < 2) return BadRequest(new { message = "Scrivi almeno 2 caratteri" });
+            limit = Math.Clamp(limit, 1, 50);
+            // Giochi con il catalogo copiato ogni notte: si cerca nel database, senza chiamare la fonte esterna
+            if (provider is GenericCatalogProvider)
+            {
+                var local = await _localSearch.SearchAsync(provider.Key, q.Trim(), 0, limit, ct);
+                if (local != null && local.Total > 0)
+                    return Ok(new { cards = local.Cards.Select(ToCatalogCard) });
+            }
             try
             {
-                var cards = await provider.SearchAsync(q.Trim(), Math.Clamp(limit, 1, 50), ct);
+                var cards = await provider.SearchAsync(q.Trim(), limit, ct);
                 return Ok(new { cards });
             }
             catch (HttpRequestException ex)
@@ -81,6 +91,26 @@ namespace CardExchange.API.Controllers
                 return StatusCode(StatusCodes.Status502BadGateway, new { message = "Il catalogo non risponde, riprova tra poco." });
             }
         }
+
+        /// <summary>Scheda salvata dal recupero notturno, nella stessa forma della ricerca sulla fonte esterna.</summary>
+        private static CatalogCard ToCatalogCard(CardExchange.Core.Entities.CardInfo ci) => new()
+        {
+            ExternalId = ci.ExternalId ?? string.Empty,
+            Name = ci.Name,
+            Subtitle = ci.TypeLine,
+            SetCode = ci.CardSet?.Code,
+            SetName = ci.CardSet?.Name,
+            Number = ci.CardNumber,
+            Rarity = ci.Rarity,
+            Type = ci.Type,
+            Text = ci.Description,
+            ImageSmall = ci.ImageSmall,
+            ImageLarge = ci.ImageLarge ?? ci.ImageNormal,
+            PriceEur = ci.PriceEur,
+            PriceEurFoil = ci.PriceEurFoil,
+            PriceUsd = ci.PriceUsd,
+            PriceUsdFoil = ci.PriceUsdFoil,
+        };
 
         public class ImportRequest
         {
