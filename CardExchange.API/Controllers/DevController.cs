@@ -129,7 +129,15 @@ namespace CardExchange.API.Controllers
             if (!_env.IsDevelopment()) return NotFound();
             var cards = await _context.CardInfos.AsNoTracking()
                 .GroupBy(ci => ci.CardSet.Game.Name).Select(g => new { game = g.Key, cards = g.Count() }).ToListAsync();
-            return Ok(new { running = _runningSince != null, runningSince = _runningSince, last = _lastSync, games = await sync.StatusAsync(), cards });
+            // Ultimo tentativo di ogni gioco, con il motivo se è fallito
+            var runs = await _context.CatalogSyncRuns.AsNoTracking().OrderByDescending(r => r.Id).Take(200).ToListAsync();
+            var lastRuns = runs.GroupBy(r => r.GameKey).Select(g => g.First()).Select(r => new
+            {
+                game = r.GameKey, r.StartedAt, r.FinishedAt, r.Succeeded, r.Cards, r.Created, r.PricesChanged,
+                error = r.Error,
+                running = r.FinishedAt == null
+            }).ToList();
+            return Ok(new { running = _runningSince != null, runningSince = _runningSince, last = _lastSync, games = await sync.StatusAsync(), lastRuns, cards });
         }
     }
 }

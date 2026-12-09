@@ -133,7 +133,7 @@ namespace CardExchange.API.Services
         {
             dest.YuGiOhId = src.Id;
             dest.Name = src.Name;
-            dest.Description = src.Desc;
+            dest.Description = src.Desc is { Length: > 1000 } ? src.Desc[..1000] : src.Desc; // colonna da 1000 caratteri (alcuni testi Pendulum sono più lunghi)
             dest.YuGiOhType = src.Type;
             dest.YuGiOhFrameType = src.FrameType;
             dest.YuGiOhAttribute = src.Attribute;

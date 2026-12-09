@@ -82,7 +82,10 @@ namespace CardExchange.API.Services.Catalog.Bulk
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
-                    error = ex.Message.Length > 1000 ? ex.Message[..1000] : ex.Message;
+                    // La causa vera (es. errore del database) è spesso nell'eccezione interna
+                    var root = ex.GetBaseException();
+                    var message = root == ex ? ex.Message : $"{ex.Message} → {root.Message}";
+                    error = message.Length > 1000 ? message[..1000] : message;
                     _logger.LogError(ex, "Recupero del catalogo {Game} non riuscito: restano i dati della notte prima", source.Key);
                 }
                 finally
