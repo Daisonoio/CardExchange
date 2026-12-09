@@ -321,6 +321,8 @@ export interface GameCard {
   priceEur?: string;
   /** Extra info line (type, HP, etc.) */
   subtitle?: string;
+  /** Gioco della carta: indicato dalla ricerca, serve per aggiungerla con il catalogo giusto */
+  game?: { id: number; name: string; catalogKey?: string };
 }
 
 // === Paged ===

@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useGame } from '../context/GameContext';
 import type { WishlistItem, ScryfallCard, GameCard, CardCondition, CardFinish } from '../types';
 import { CONDITION_LABELS } from '../types';
-import GameCardSearch, { importGameCard } from '../components/cards/GameCardSearch';
+import GameCardSearch, { importPickedCard, isMagicCard } from '../components/cards/GameCardSearch';
 import WishlistGridItem from '../components/cards/WishlistGridItem';
 import EditWishlistSheet from '../components/cards/EditWishlistSheet';
 import LanguageFinishPicker from '../components/cards/LanguageFinishPicker';
@@ -34,7 +34,6 @@ export default function WishlistPage() {
   const [printings, setPrintings] = useState<ScryfallCard[]>([]);
   const [loadingPrintings, setLoadingPrintings] = useState(false);
   const [showPrintings, setShowPrintings] = useState(false);
-  const isMagic = !selectedGame || selectedGame.name.toLowerCase().includes('magic');
   const [addForm, setAddForm] = useState({
     priority: 2 as 1 | 2 | 3,
     preferredCondition: undefined as CardCondition | undefined,
@@ -95,7 +94,7 @@ export default function WishlistPage() {
   const handleSelectCard = (card: GameCard) => {
     setSelectedCard(card);
     setSaveError(null);
-    if (isMagic) loadPrintings(card.name);
+    if (isMagicCard(card, selectedGame?.name)) loadPrintings(card.name);
   };
 
   const handleSelectPrinting = (card: ScryfallCard) => {
@@ -109,6 +108,7 @@ export default function WishlistPage() {
       imageLarge: card.image_uris?.normal || card.images?.normal || card.image_uris?.large || card.images?.large || card.card_faces?.[0]?.image_uris?.normal || '',
       priceEur: card.prices?.eur,
       subtitle: card.type_line || card.typeLine,
+      game: selectedCard?.game,
     });
     setShowPrintings(false);
   };
@@ -125,7 +125,7 @@ export default function WishlistPage() {
     setIsSaving(true);
     setSaveError(null);
     try {
-      const cardInfoId = await importGameCard(selectedGame?.name, selectedCard.externalId, selectedGame?.catalogKey);
+      const cardInfoId = await importPickedCard(selectedCard, selectedGame);
 
       await wishlist.create(user!.id, {
         cardInfoId,
@@ -283,7 +283,7 @@ export default function WishlistPage() {
               <h3 className="text-base font-bold">{selectedCard.name}</h3>
 
               {/* Set selector (printings only for Magic) */}
-              {isMagic ? (
+              {isMagicCard(selectedCard, selectedGame?.name) ? (
                 <button
                   onClick={() => setShowPrintings(!showPrintings)}
                   className="mt-1.5 flex items-center gap-1.5 text-sm text-primary hover:underline"
@@ -303,7 +303,7 @@ export default function WishlistPage() {
               )}
 
               {/* Printings dropdown (Magic only) */}
-              {isMagic && showPrintings && (
+              {isMagicCard(selectedCard, selectedGame?.name) && showPrintings && (
                 <div className="mt-2 max-h-48 overflow-y-auto border border-border rounded-xl bg-surface-dark">
                   {loadingPrintings ? (
                     <div className="flex justify-center py-4">

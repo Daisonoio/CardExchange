@@ -9,7 +9,7 @@ import { useGame } from '../context/GameContext';
 import { useFormat } from '../i18n/format';
 import { apiErrorMessage } from '../utils/apiError';
 import { readPrices } from '../utils/buyListCsv';
-import GameCardSearch, { importGameCard } from '../components/cards/GameCardSearch';
+import GameCardSearch, { importPickedCard } from '../components/cards/GameCardSearch';
 import Button from '../components/ui/Button';
 import { useEntitlements } from '../hooks/useEntitlements';
 
@@ -58,7 +58,7 @@ export default function StoreBuyListPage() {
     setBusy(true);
     setError(null);
     try {
-      const cardInfoId = await importGameCard(selectedGame?.name, adding.externalId, selectedGame?.catalogKey);
+      const cardInfoId = await importPickedCard(adding, selectedGame);
       await buyList.create(storeId, toInput(cardInfoId));
       setAdding(null);
       setShowSearch(false);

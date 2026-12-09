@@ -13,7 +13,7 @@ import EditCardSheet from '../components/cards/EditCardSheet';
 import LanguageFinishPicker from '../components/cards/LanguageFinishPicker';
 import ImportCollectionSheet from '../components/cards/ImportCollectionSheet';
 import { readLastLanguage, saveLastLanguage } from '../utils/lastLanguage';
-import GameCardSearch, { importGameCard, searchGameCards } from '../components/cards/GameCardSearch';
+import GameCardSearch, { importPickedCard, isMagicCard, searchGameCards } from '../components/cards/GameCardSearch';
 import CardScanner from '../components/cards/CardScanner';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
@@ -105,7 +105,7 @@ export default function CollectionPage() {
   const handleSelectCard = (card: GameCard) => {
     setSelectedCard(card);
     setShowPrintings(false);
-    if (isMagic) loadPrintings(card.name);
+    if (isMagicCard(card, selectedGame?.name)) loadPrintings(card.name);
   };
 
   const handleSelectPrinting = (card: ScryfallCard) => {
@@ -118,6 +118,7 @@ export default function CollectionPage() {
       imageLarge: card.image_uris?.normal || card.images?.normal || card.image_uris?.large || card.images?.large || card.card_faces?.[0]?.image_uris?.normal || '',
       priceEur: card.prices?.eur,
       subtitle: card.type_line || card.typeLine,
+      game: selectedCard?.game,
     });
     setShowPrintings(false);
   };
@@ -132,7 +133,7 @@ export default function CollectionPage() {
     if (!selectedCard) return;
     setIsSaving(true);
     try {
-      const cardInfoId = await importGameCard(selectedGame?.name, selectedCard.externalId, selectedGame?.catalogKey);
+      const cardInfoId = await importPickedCard(selectedCard, selectedGame);
 
       await cards.create(user!.id, {
         cardInfoId,
@@ -416,7 +417,7 @@ export default function CollectionPage() {
                 <p className="font-semibold text-sm">{selectedCard.name}</p>
 
                 {/* Edition selector (Magic only) */}
-                {isMagic ? (
+                {isMagicCard(selectedCard, selectedGame?.name) ? (
                   <button
                     onClick={() => setShowPrintings(!showPrintings)}
                     className="mt-0.5 flex items-center gap-1.5 text-sm text-primary hover:underline"
@@ -438,7 +439,7 @@ export default function CollectionPage() {
             </div>
 
             {/* Printings dropdown (Magic only) */}
-            {isMagic && showPrintings && (
+            {isMagicCard(selectedCard, selectedGame?.name) && showPrintings && (
               <div className="max-h-48 overflow-y-auto border border-border rounded-xl bg-surface-dark">
                 {loadingPrintings ? (
                   <div className="flex justify-center py-4">

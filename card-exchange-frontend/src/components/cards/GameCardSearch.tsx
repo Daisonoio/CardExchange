@@ -122,6 +122,26 @@ async function searchCards(gameKey: GameKey, query: string): Promise<GameCard[]>
   }
 }
 
+/** Normalizza per confrontare i nomi: minuscole, solo lettere e cifre separate da uno spazio. */
+function simplify(s: string): string {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+/** Ordine dei risultati di più giochi: nome identico, poi che inizia con la ricerca, poi con tutte le parole. */
+export function rankAcrossGames(cards: GameCard[], query: string): GameCard[] {
+  const q = simplify(query);
+  const words = q.split(' ').filter(Boolean);
+  const score = (name: string) => {
+    const n = simplify(name);
+    if (n === q) return 0;
+    if (n.startsWith(q)) return 1;
+    return words.every((w) => n.includes(w)) ? 2 : 3;
+  };
+  return cards.map((c, i) => ({ c, i, s: score(c.name) }))
+    .sort((a, b) => a.s - b.s || a.i - b.i)
+    .map((x) => x.c);
+}
+
 async function autocompleteCards(gameKey: GameKey, query: string): Promise<string[]> {
   // Only Scryfall has a dedicated autocomplete endpoint; for other games we skip autocomplete
   if (gameKey === 'magic' || gameKey === 'generic') {
@@ -135,8 +155,11 @@ async function autocompleteCards(gameKey: GameKey, query: string): Promise<strin
 export default function GameCardSearch({ onSelect, placeholder }: GameCardSearchProps) {
   const { t } = useTranslation('cards');
   const { euro } = useFormat();
-  const { selectedGame } = useGame();
+  const { selectedGame, games } = useGame();
+  // "Tutti i giochi": si cerca in ogni gioco attivo e i risultati indicano a quale appartengono
+  const allGames = !selectedGame && games.length > 0;
   const gameKey = getGameKey(selectedGame?.name, selectedGame?.catalogKey);
+  const requestRef = useRef(0);
 
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -171,14 +194,34 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
     setMode('results');
     setIsOpen(true);
     setSuggestions([]);
+    const request = ++requestRef.current;
+    setResults([]);
     try {
-      const cards = await searchCards(gameKey, name);
-      setResults(cards);
+      if (allGames) {
+        // I risultati compaiono man mano che ogni gioco risponde: un catalogo lento non blocca gli altri
+        let merged: GameCard[] = [];
+        await Promise.all(games.map(async (g) => {
+          try {
+            const found = await searchCards(getGameKey(g.name, g.catalogKey), name);
+            if (request !== requestRef.current) return;
+            const tagged = found.map((c) => ({ ...c, game: { id: g.id, name: g.name, catalogKey: g.catalogKey } }));
+            merged = rankAcrossGames([...merged, ...tagged], name);
+            setResults(merged);
+          } catch {
+            // Un gioco che non risponde non nasconde i risultati degli altri
+          }
+        }));
+      } else {
+        const found = await searchCards(gameKey, name);
+        if (request !== requestRef.current) return;
+        const game = selectedGame ? { id: selectedGame.id, name: selectedGame.name, catalogKey: selectedGame.catalogKey } : undefined;
+        setResults(found.map((c) => ({ ...c, game })));
+      }
       setIsOpen(true);
     } catch {
-      setResults([]);
+      if (request === requestRef.current) setResults([]);
     } finally {
-      setIsSearching(false);
+      if (request === requestRef.current) setIsSearching(false);
     }
   };
 
@@ -205,6 +248,8 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
     }
     if (mode === 'results') return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    // Tutti i giochi: si cerca con "Cerca" o Invio, per non interrogare cinque cataloghi a ogni lettera
+    if (allGames) return;
     // For non-Magic games, trigger direct search instead of autocomplete
     if (gameKey !== 'magic' && gameKey !== 'generic') {
       debounceRef.current = setTimeout(() => {
@@ -214,7 +259,7 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
       debounceRef.current = setTimeout(() => fetchAutocomplete(query), 300);
     }
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [query, fetchAutocomplete, mode, gameKey]);
+  }, [query, fetchAutocomplete, mode, gameKey, allGames]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -282,7 +327,7 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
             </ul>
           )}
 
-          {mode === 'results' && isSearching && (
+          {mode === 'results' && isSearching && results.length === 0 && (
             <div className="flex items-center justify-center py-8">
               <Loader2 size={24} className="animate-spin text-primary" />
             </div>
@@ -294,10 +339,10 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
             </div>
           )}
 
-          {mode === 'results' && !isSearching && results.length > 0 && (
-            <ul>
+          {mode === 'results' && results.length > 0 && (
+            <ul aria-busy={isSearching}>
               {results.map((card) => (
-                <li key={card.externalId}>
+                <li key={`${card.game?.id ?? ''}:${card.externalId}`}>
                   <button
                     onClick={() => handleSelect(card)}
                     className="w-full text-left px-4 py-3 hover:bg-surface-dark transition-colors flex items-center gap-3 border-b border-border/50 last:border-0"
@@ -312,6 +357,9 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
                     )}
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-text truncate">{card.name}</p>
+                      {allGames && card.game && (
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">{card.game.name}</p>
+                      )}
                       <p className="text-xs text-text-secondary">
                         {card.setName} &middot; {card.rarity}
                         {card.priceEur && (
@@ -327,12 +375,27 @@ export default function GameCardSearch({ onSelect, placeholder }: GameCardSearch
                   </button>
                 </li>
               ))}
+              {isSearching && (
+                <li className="flex justify-center py-3"><Loader2 size={18} className="animate-spin text-primary" /></li>
+              )}
             </ul>
           )}
         </div>
       )}
     </div>
   );
+}
+
+/** Aggiunge al database la carta scelta, con il gioco a cui appartiene (anche se la ricerca era su tutti i giochi). */
+export function importPickedCard(card: GameCard, fallback?: { name: string; catalogKey?: string } | null): Promise<number> {
+  const game = card.game ?? fallback ?? undefined;
+  return importGameCard(game?.name, card.externalId, game?.catalogKey);
+}
+
+/** true se la carta è di Magic (solo Magic ha la scelta dell'edizione). */
+export function isMagicCard(card: GameCard | null, selectedGameName?: string): boolean {
+  const name = card?.game?.name ?? selectedGameName;
+  return !name || name.toLowerCase().includes('magic');
 }
 
 // Helper: import a card using the correct API for the current game
