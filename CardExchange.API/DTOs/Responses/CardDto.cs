@@ -1,4 +1,4 @@
-﻿namespace CardExchange.API.DTOs.Responses
+namespace CardExchange.API.DTOs.Responses
 {
     public class CardDto
     {
@@ -19,6 +19,8 @@
         public int Quantity { get; set; }
         public string? Notes { get; set; }
         public bool IsAvailableForTrade { get; set; }
+        /// <summary>La stessa carta è nella wishlist di chi guarda (solo nelle ricerche di carte vicine).</summary>
+        public bool IsWanted { get; set; }
         public decimal? EstimatedValue { get; set; }
         /// <summary>Valore di mercato della copia (riferimento, già corretto per condizione e finitura).</summary>
         public decimal? MarketValue { get; set; }

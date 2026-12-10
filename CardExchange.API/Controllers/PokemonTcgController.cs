@@ -59,8 +59,11 @@ namespace CardExchange.API.Controllers
 
             // 1. Catalogo completo: tutte le stampe. Prima si cercava nel DB locale, ma bastava una carta
             //    già importata per nascondere tutte le altre stampe con lo stesso nome.
-            var apiQuery = $"name:\"{q}\"";
+            // Anche il nome scritto a metà: "dark arbo" trova Dark Arbok (prima serviva il nome esatto)
+            var apiQuery = PrefixQuery(q);
             var result = await _pokemonTcg.SearchCardsAsync(apiQuery, page, pageSize);
+            // pokemontcg.io risponde spesso 500/502 per un attimo: un secondo tentativo
+            result ??= await _pokemonTcg.SearchCardsAsync(apiQuery, page, pageSize);
             if (result != null)
             {
                 return Ok(new
@@ -461,6 +464,19 @@ namespace CardExchange.API.Controllers
             };
         }
 
+        /// <summary>
+        /// Ricerca per inizio del nome su pokemontcg.io: name:"dark arbo*". Con un apostrofo la frase tra virgolette fa
+        /// rispondere 500 al servizio: allora una condizione per parola (name:blaine's* name:char*).
+        /// </summary>
+        public static string PrefixQuery(string q)
+        {
+            var clean = q.Replace("\"", " ").Replace("*", " ").Trim();
+            var words = clean.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (clean.Contains('\''))
+                return string.Join(" ", words.Select(w => $"name:{w}*"));
+            return $"name:\"{string.Join(' ', words)}*\"";
+        }
+
         private static object MapApiCardToResponse(PokemonTcgCard card)
         {
             return new
@@ -507,5 +523,6 @@ namespace CardExchange.API.Controllers
     public class PokemonImportRequest
     {
         public string PokemonTcgId { get; set; } = string.Empty;
+    
     }
 }

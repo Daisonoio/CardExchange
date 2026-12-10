@@ -88,4 +88,11 @@ public class LocalCatalogSearchTests : IDisposable
 
         (await new LocalCatalogSearch(_db).SearchAsync("lorcana", "elsa", 0, 10)).Should().BeNull();
     }
+
+    [Theory]
+    [InlineData("dark arbo", "name:\"dark arbo*\"")]
+    [InlineData(" Charizard ex* ", "name:\"Charizard ex*\"")]
+    [InlineData("blaine's char", "name:blaine's* name:char*")]
+    public void PokemonSearch_MatchesTheBeginningOfTheName(string input, string expected) =>
+        CardExchange.API.Controllers.PokemonTcgController.PrefixQuery(input).Should().Be(expected);
 }

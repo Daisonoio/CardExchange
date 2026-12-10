@@ -11,7 +11,8 @@
   "item": {
     "edit": "Edit",
     "remove": "Remove",
-    "trade": "Trade"
+    "trade": "Trade",
+    "wanted": "In your wishlist"
   },
   "gridItem": {
     "viewPhoto": "View photo",

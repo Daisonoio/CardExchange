@@ -155,6 +155,8 @@ export const finishValue = (finish?: CardFinish | string | null): CardFinish | u
 
 export interface Card {
   id: number;
+  /** Nella wishlist di chi guarda (ricerca di carte vicine) */
+  isWanted?: boolean;
   userId: number;
   userUsername?: string;
   cardInfoId: number;

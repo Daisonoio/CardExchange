@@ -781,12 +781,21 @@ namespace CardExchange.API.Controllers
                     }
                 }
 
-                // Ordina per distanza
+                // Prima le carte che chi guarda ha nella wishlist, poi le altre; in ogni gruppo per distanza
+                var wantedIds = viewerId == userId
+                    ? (await _context.WishlistItems.AsNoTracking().Where(w => w.UserId == userId).Select(w => w.CardInfoId).ToListAsync()).ToHashSet()
+                    : new HashSet<int>();
                 var sortedCards = cardsInRadius
-                    .OrderBy(x => x.distance)
+                    .OrderBy(x => wantedIds.Contains(x.card.CardInfoId) ? 0 : 1)
+                    .ThenBy(x => x.distance)
                     .Select(x => x.card);
 
-                var cardDtos = sortedCards.Select(MapToDto);
+                var cardDtos = sortedCards.Select(c =>
+                {
+                    var dto = MapToDto(c);
+                    dto.IsWanted = wantedIds.Contains(c.CardInfoId);
+                    return dto;
+                }).ToList();
 
                 return Ok(new
                 {
