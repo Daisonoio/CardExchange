@@ -13,6 +13,7 @@ import PushToggle from '../components/notifications/PushToggle';
 import { HomeStoreCard } from '../components/stores/HomeStore';
 import LanguageSwitcher from '../components/ui/LanguageSwitcher';
 import InviteCard from '../components/users/InviteCard';
+import { useMyStoreId } from '../hooks/useMyStore';
 
 export default function ProfilePage() {
   const { t } = useTranslation('profile');
@@ -21,6 +22,8 @@ export default function ProfilePage() {
   const [showReviews, setShowReviews] = useState(false);
   const [showBlocked, setShowBlocked] = useState(false);
   const { paidPlans, has } = useEntitlements();
+  // Titolare di un negozio verificato: accesso diretto alla sua scheda
+  const myStoreId = useMyStoreId();
 
   if (!user) return null;
 
@@ -32,6 +35,7 @@ export default function ProfilePage() {
   const initials = `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase();
 
   const menuItems = [
+    ...(myStoreId ? [{ label: t('menu.myStore'), icon: Store, to: `/stores/${myStoreId}` }] : []),
     { label: t('menu.editProfile'), icon: Pencil, to: '/profile/edit' },
     { label: t('menu.results'), icon: TrendingUp, to: '/results' },
     { label: t('qr:me.menu'), icon: QrCode, to: '/qr/me' },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Loader2, TrendingDown, TrendingUp, Users } from 'lucide-react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -54,7 +54,8 @@ export default function StoreResultsPage() {
         </BackButton>
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-text">{t('results.title')}</h1>
-          <p className="text-sm text-text-secondary truncate">{data.store.name}</p>
+          {/* Il nome porta alla scheda del negozio */}
+          <Link to={`/stores/${data.store.id}`} className="block text-sm text-primary font-semibold truncate hover:underline">{data.store.name}</Link>
         </div>
       </div>
 

@@ -88,6 +88,7 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 - Funzioni per tipo di profilo (`User.ProfileType`: Collezionista, Venditore, Negozio, Organizzatore): diritti in `Core/Rules/Entitlements.cs` (`ProfileCatalog`); tutti si registrano come Collezionista, il tipo lo cambia solo l'amministrazione (pagina `/admin/users`, ogni modifica nel registro `AdminAuditEntry`).
 - Navigazione: per chi è titolare di un negozio verificato (`useMyStoreId`, da `/api/stores/mine`) la voce "Match" della barra e del menu
   diventa "Statistiche" e apre `/stores/{id}/results`; per gli altri resta "Match".
+  La scheda del proprio negozio si apre da Profilo → "Il mio negozio" e dal nome del negozio nella pagina delle statistiche.
 - Un gioco alla volta, come su CardTrader: il selettore in alto (`GameSelector`, `GameContext`) non ha la voce "Tutti" e c'è sempre
   un gioco scelto (il primo alla prima visita). Collezione, wishlist, home, ricerca e negozi mostrano solo il gioco scelto.
 - Raggio di ricerca: 100 km per tutti (`ProfileCatalog.RadiusKm`); il server non lo supera e il cursore finisce lì.
