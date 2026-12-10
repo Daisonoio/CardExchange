@@ -82,6 +82,22 @@ export default function StorePage() {
         {!store.isOwner && store.status === 'Verified' && <FollowButton target={{ storeId: store.id }} showCount />}
       </div>
 
+      {/* Stato del negozio e punto d'incontro consigliato: subito sotto il nome */}
+      {(store.isOwner || store.status !== 'Verified') && (
+        <div className={`p-3 rounded-xl text-sm ${STATUS_LABEL[store.status].cls}`}>
+          <strong>{t(STATUS_LABEL[store.status].textKey)}</strong>
+          {store.reviewNote && <span> · {store.reviewNote}</span>}
+          {store.status === 'Pending' && <span className="block text-xs mt-0.5">{t('page.pendingNote')}</span>}
+        </div>
+      )}
+
+      {store.isSafeMeetupSpot && (
+        <div className="flex items-center gap-2 p-3 rounded-xl bg-green-50 text-green-800 text-sm">
+          <ShieldCheck size={18} className="shrink-0" />
+          {t('page.safeMeetupSpot')}
+        </div>
+      )}
+
       {!store.isOwner && store.status === 'Verified' && (
         <StoreCardsShortcut storeId={store.id} onOpen={(wanted) => {
           setWantedOnly(wanted);
@@ -205,26 +221,11 @@ export default function StorePage() {
         </Link>
       )}
 
-      {(store.isOwner || store.status !== 'Verified') && (
-        <div className={`p-3 rounded-xl text-sm ${STATUS_LABEL[store.status].cls}`}>
-          <strong>{t(STATUS_LABEL[store.status].textKey)}</strong>
-          {store.reviewNote && <span> · {store.reviewNote}</span>}
-          {store.status === 'Pending' && <span className="block text-xs mt-0.5">{t('page.pendingNote')}</span>}
-        </div>
-      )}
-
       {store.isOwner && store.status === 'Verified' && !store.isFeatured && paidPlans && (
         <Link to="/premium?for=store" className="block p-3 rounded-xl bg-secondary/10 text-sm text-text hover:bg-secondary/20">
           <strong className="flex items-center gap-1"><Sparkles size={14} className="text-amber-700" /> {t('page.promoteTitle')}</strong>
           <span className="text-xs text-text-secondary">{t('page.promoteDescription')}</span>
         </Link>
-      )}
-
-      {store.isSafeMeetupSpot && (
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-green-50 text-green-800 text-sm">
-          <ShieldCheck size={18} className="shrink-0" />
-          {t('page.safeMeetupSpot')}
-        </div>
       )}
 
       {store.description && <p className="text-sm text-text whitespace-pre-line">{store.description}</p>}
