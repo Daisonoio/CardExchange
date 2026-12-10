@@ -19,7 +19,7 @@ import EmptyState from '../components/ui/EmptyState';
 export default function HomePage() {
   const { t } = useTranslation('home');
   const { user } = useAuth();
-  const { selectedGameId, selectedGame } = useGame();
+  const { selectedGameId, selectedGame, isLoading: gamesLoading } = useGame();
   // Stesso raggio di Esplora e Matchmaking
   const [radiusKm] = useSearchRadius();
   const navigate = useNavigate();
@@ -33,40 +33,48 @@ export default function HomePage() {
   const [allTotal, setAllTotal] = useState<number | undefined>(undefined);
   const onAllTotal = useCallback((n: number) => setAllTotal(n), []);
 
+  const userId = user?.id;
+  // Con la posizione del profilo quella del telefono non serve: non deve far ripartire il caricamento
+  const lat = hasProfileLocation ? null : position?.latitude ?? null;
+  const lng = hasProfileLocation ? null : position?.longitude ?? null;
+
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
+    // Si aspetta il gioco scelto: prima si chiedevano le carte di tutti i giochi e poi di uno solo, e vinceva la
+    // risposta arrivata per ultima (carosello che a volte c'era e a volte no)
+    if (gamesLoading) return;
+    let cancelled = false;
 
     const load = async () => {
+      if (!hasProfileLocation && lat == null) {
+        setTopCards([]);
+        setIsLoading(false);
+        return;
+      }
       setIsLoading(true);
       try {
-        let params: Record<string, string | number> = {};
-
-        if (hasProfileLocation) {
-          params = {};
-        } else if (position) {
-          params = { latitude: position.latitude, longitude: position.longitude };
-        } else {
-          setIsLoading(false);
-          return;
-        }
-
+        const params: Record<string, string | number> = lat != null && lng != null ? { latitude: lat, longitude: lng } : {};
         if (selectedGameId) params.gameId = selectedGameId;
         params.radiusKm = radiusKm;
-        const { data } = await wishlist.topNearbyMatches(user.id, params);
-        const cardsData = (data as any).cards ?? [];
-        setTopCards(cardsData);
+        const { data } = await wishlist.topNearbyMatches(userId, params);
+        // Una risposta superata (gioco, raggio o posizione cambiati nel frattempo) non sovrascrive quella giusta
+        if (!cancelled) setTopCards((data as any).cards ?? []);
       } catch (err: any) {
+        if (cancelled) return;
+        // Niente carosello del gioco precedente se il caricamento non riesce
+        setTopCards([]);
         const msg = err?.response?.data?.message;
         if (msg !== 'NO_LOCATION') {
           console.error('Errore caricamento home:', err);
         }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     load();
-  }, [user, position, hasProfileLocation, selectedGameId, radiusKm]);
+    return () => { cancelled = true; };
+  }, [userId, lat, lng, hasProfileLocation, selectedGameId, radiusKm, gamesLoading]);
 
   const handleCardClick = (card: CarouselCard) => {
     navigate(`/collection/${card.ownerId}`, {
