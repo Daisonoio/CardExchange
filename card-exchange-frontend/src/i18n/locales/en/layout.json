@@ -22,7 +22,7 @@
     "notifications": "Notifications",
     "logout": "Log out",
     "following": "Following & I'm here",
-    "storeStats": "Store stats"
+    "myStore": "My store"
   },
   "topBar": {
     "explore": "Explore",
@@ -35,7 +35,7 @@
     "chat": "Chat",
     "notifications": "Notifications",
     "logout": "Log out",
-    "storeStats": "Stats"
+    "myStore": "My store"
   },
   "verifyEmail": {
     "message": "Open the link we sent to <email>{{email}}</email> to secure your account and receive alerts.",
