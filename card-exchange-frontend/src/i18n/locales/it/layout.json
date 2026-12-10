@@ -21,7 +21,8 @@
     "menu": "Menu",
     "notifications": "Notifiche",
     "logout": "Esci",
-    "following": "Seguiti e Sono qui"
+    "following": "Seguiti e Sono qui",
+    "storeStats": "Statistiche del negozio"
   },
   "topBar": {
     "explore": "Esplora",
@@ -33,7 +34,8 @@
     "profile": "Profilo",
     "chat": "Chat",
     "notifications": "Notifiche",
-    "logout": "Esci"
+    "logout": "Esci",
+    "storeStats": "Statistiche"
   },
   "verifyEmail": {
     "message": "Apri il link che ti abbiamo inviato a <email>{{email}}</email> per proteggere l'account e ricevere gli avvisi.",

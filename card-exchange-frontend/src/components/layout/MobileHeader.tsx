@@ -3,8 +3,9 @@ import { useLocation, NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Menu, X, Bell, MessageSquare, Sparkles, Radio,
-  ArrowLeftRight, LogOut, MapPinned,
+  ArrowLeftRight, LogOut, MapPinned, BarChart3,
 } from 'lucide-react';
+import { useMyStoreId } from '../../hooks/useMyStore';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtime } from '../../context/RealtimeContext';
 import NotificationCenter from '../notifications/NotificationCenter';
@@ -42,6 +43,11 @@ export default function MobileHeader() {
   const [showNotif, setShowNotif] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  // Per i negozi "Match" diventa il collegamento alle statistiche del negozio
+  const myStoreId = useMyStoreId();
+  const sidebarLinks = SIDEBAR_LINKS.map((item) => item.to === '/matchmaking' && myStoreId
+    ? { to: `/stores/${myStoreId}/results`, icon: BarChart3, label: 'mobileHeader.storeStats' }
+    : item);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -149,7 +155,7 @@ export default function MobileHeader() {
 
         {/* Nav links */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {SIDEBAR_LINKS.map(({ to, icon: Icon, label }) => (
+          {sidebarLinks.map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
               to={to}

@@ -3,8 +3,9 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Compass, Library, Heart, Sparkles, ArrowLeftRight,
-  UserCircle, LogOut, Bell, MessageSquare, MapPinned, Radio,
+  UserCircle, LogOut, Bell, MessageSquare, MapPinned, Radio, BarChart3,
 } from 'lucide-react';
+import { useMyStoreId } from '../../hooks/useMyStore';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtime } from '../../context/RealtimeContext';
 import NotificationCenter from '../notifications/NotificationCenter';
@@ -26,6 +27,11 @@ export default function TopBar() {
   const { chatUnread, notifUnread, setNotifUnread } = useRealtime();
   const navigate = useNavigate();
   const [showNotif, setShowNotif] = useState(false);
+  // Per i negozi "Match" diventa il collegamento alle statistiche del negozio
+  const myStoreId = useMyStoreId();
+  const navItems = NAV_ITEMS.map((item) => item.to === '/matchmaking' && myStoreId
+    ? { to: `/stores/${myStoreId}/results`, icon: BarChart3, label: 'topBar.storeStats' }
+    : item);
 
   const handleLogout = () => {
     logout();
@@ -41,7 +47,7 @@ export default function TopBar() {
           </NavLink>
 
           <nav className="flex items-center gap-1">
-            {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
+            {navItems.map(({ to, icon: Icon, label }) => (
               <NavLink
                 key={to}
                 to={to}

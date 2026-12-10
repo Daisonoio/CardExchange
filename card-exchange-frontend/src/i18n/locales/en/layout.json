@@ -21,7 +21,8 @@
     "menu": "Menu",
     "notifications": "Notifications",
     "logout": "Log out",
-    "following": "Following & I'm here"
+    "following": "Following & I'm here",
+    "storeStats": "Store stats"
   },
   "topBar": {
     "explore": "Explore",
@@ -33,7 +34,8 @@
     "profile": "Profile",
     "chat": "Chat",
     "notifications": "Notifications",
-    "logout": "Log out"
+    "logout": "Log out",
+    "storeStats": "Stats"
   },
   "verifyEmail": {
     "message": "Open the link we sent to <email>{{email}}</email> to secure your account and receive alerts.",

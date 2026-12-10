@@ -86,6 +86,8 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   o email (`?metodo=email` apre il modulo); senza ClientId in produzione si va diretti al modulo, in sviluppo Google appare disattivato con il motivo. Account collegato con `User.GoogleSubject` o, se Google
   ha verificato l'email, con la stessa email. Primo accesso: si completano username, data di nascita (14+) e termini come nell'iscrizione.
 - Funzioni per tipo di profilo (`User.ProfileType`: Collezionista, Venditore, Negozio, Organizzatore): diritti in `Core/Rules/Entitlements.cs` (`ProfileCatalog`); tutti si registrano come Collezionista, il tipo lo cambia solo l'amministrazione (pagina `/admin/users`, ogni modifica nel registro `AdminAuditEntry`).
+- Navigazione: per chi è titolare di un negozio verificato (`useMyStoreId`, da `/api/stores/mine`) la voce "Match" della barra e del menu
+  diventa "Statistiche" e apre `/stores/{id}/results`; per gli altri resta "Match".
 - Un gioco alla volta, come su CardTrader: il selettore in alto (`GameSelector`, `GameContext`) non ha la voce "Tutti" e c'è sempre
   un gioco scelto (il primo alla prima visita). Collezione, wishlist, home, ricerca e negozi mostrano solo il gioco scelto.
 - Raggio di ricerca: 100 km per tutti (`ProfileCatalog.RadiusKm`); il server non lo supera e il cursore finisce lì.
