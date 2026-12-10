@@ -52,10 +52,38 @@ namespace CardExchange.API.Services.Catalog.Bulk
         protected async Task<T> GetJsonAsync<T>(string url, CancellationToken ct) where T : class
         {
             using var response = await Client().GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
-            response.EnsureSuccessStatusCode();
+            await EnsureSuccessAsync(response, url, ct);
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
             return await JsonSerializer.DeserializeAsync<T>(stream, JsonOptions, ct)
                    ?? throw new InvalidOperationException($"Risposta vuota da {url}");
+        }
+
+        /// <summary>
+        /// Come EnsureSuccessStatusCode, ma l'errore dice chi ha risposto: sito, server (es. cloudflare o un proxy
+        /// della rete locale) e l'inizio della risposta. Un 403 da più fonti insieme indica di solito un blocco di rete.
+        /// </summary>
+        public static async Task EnsureSuccessAsync(HttpResponseMessage response, string url, CancellationToken ct)
+        {
+            if (response.IsSuccessStatusCode) return;
+            string body;
+            try
+            {
+                body = await response.Content.ReadAsStringAsync(ct);
+            }
+            catch (Exception)
+            {
+                body = string.Empty;
+            }
+            body = System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(body, "<[^>]+>", " "), @"\s+", " ").Trim();
+            if (body.Length > 300) body = body[..300] + "…";
+            var server = response.Headers.Server.Count > 0 ? response.Headers.Server.ToString() : "non indicato";
+            var hints = new List<string> { $"server: {server}" };
+            if (response.Headers.Contains("cf-ray")) hints.Add("protezione Cloudflare del sito");
+            if (response.Headers.Contains("Via") || response.Headers.Contains("X-Squid-Error") || response.Headers.Contains("Proxy-Agent"))
+                hints.Add("risposta di un proxy della rete");
+            throw new HttpRequestException(
+                $"{(int)response.StatusCode} ({response.ReasonPhrase}) da {new Uri(url).Host} [{string.Join("; ", hints)}]" + (body.Length > 0 ? $": {body}" : ""),
+                null, response.StatusCode);
         }
 
         protected async Task<int> EnsureGameAsync(string name, string publisher, string description, CancellationToken ct)

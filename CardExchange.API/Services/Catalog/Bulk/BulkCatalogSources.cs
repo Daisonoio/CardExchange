@@ -45,7 +45,7 @@ namespace CardExchange.API.Services.Catalog.Bulk
             if (string.IsNullOrEmpty(url)) throw new InvalidOperationException("Scryfall non ha indicato il file completo");
 
             using var response = await Client().GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
-            response.EnsureSuccessStatusCode();
+            await EnsureSuccessAsync(response, url, ct);
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
 
             var total = BulkSyncResult.Empty;
@@ -169,7 +169,7 @@ namespace CardExchange.API.Services.Catalog.Bulk
                         await Task.Delay(RetryDelay ?? TimeSpan.FromSeconds(10 * attempt * attempt), ct);
                         continue;
                     }
-                    response.EnsureSuccessStatusCode();
+                    await EnsureSuccessAsync(response, BaseUrl + path, ct);
                     await using var body = await response.Content.ReadAsStreamAsync(ct);
                     return await JsonSerializer.DeserializeAsync<PokemonTcgResponse<List<T>>>(body, JsonOptions, ct)
                            ?? throw new InvalidOperationException("Risposta vuota da pokemontcg.io");

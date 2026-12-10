@@ -170,4 +170,23 @@ public class CatalogBulkSyncTests : IDisposable
 
         (await sync.MissingGamesAsync()).Should().BeEquivalentTo("onepiece", "lorcana");
     }
+
+    [Fact]
+    public async Task ErrorSaysWhoRefused()
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.Forbidden)
+        {
+            ReasonPhrase = "Forbidden",
+            Content = new StringContent("<html><body><h1>Access denied</h1> Error 1020</body></html>")
+        };
+        response.Headers.Server.ParseAdd("cloudflare");
+        response.Headers.Add("cf-ray", "abc123");
+
+        var act = () => BulkCatalogSource.EnsureSuccessAsync(response, "https://db.ygoprodeck.com/api/v7/cardinfo.php", CancellationToken.None);
+
+        var ex = await act.Should().ThrowAsync<HttpRequestException>();
+        ex.Which.Message.Should().Contain("403").And.Contain("db.ygoprodeck.com").And.Contain("cloudflare")
+            .And.Contain("Cloudflare").And.Contain("Access denied Error 1020");
+        ex.Which.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
 }
