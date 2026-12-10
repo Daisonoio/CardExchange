@@ -8,6 +8,7 @@ import { formatEventDate } from '../utils/eventDate';
 import { useFormat } from '../i18n/format';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
+import BackButton from '../components/ui/BackButton';
 
 type Targets = Awaited<ReturnType<typeof promotions.targets>>['data'];
 
@@ -209,7 +210,7 @@ export default function PromotionsPage() {
   return (
     <div className="pb-24 space-y-4 max-w-2xl">
       <div className="flex items-center gap-2">
-        <Link to="/profile" className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></Link>
+        <BackButton fallback={"/profile"} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><Megaphone size={20} className="text-primary" /> {t('title')}</h1>
       </div>
       <p className="text-sm text-text-secondary">{t('intro')}</p>

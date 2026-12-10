@@ -6,6 +6,7 @@ import { showcase as showcaseApi, type MyShowcase, type ShowcaseStats } from '..
 import { apiErrorMessage } from '../utils/apiError';
 import Gate from '../components/ui/Gate';
 import Button from '../components/ui/Button';
+import BackButton from '../components/ui/BackButton';
 
 const MAX_FEATURED = 12;
 
@@ -52,7 +53,7 @@ export default function MyShowcasePage() {
   return (
     <div className="pb-24 space-y-4 max-w-2xl">
       <div className="flex items-center gap-2">
-        <Link to="/profile" className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></Link>
+        <BackButton fallback={"/profile"} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><Store size={20} className="text-primary" /> {t('myTitle')}</h1>
       </div>
       <p className="text-sm text-text-secondary">{t('myIntro')}</p>

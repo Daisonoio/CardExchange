@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2, PiggyBank, QrCode, Users } from 'lucide-react';
 import { commissions } from '../api';
 import { useFormat } from '../i18n/format';
 import EmptyState from '../components/ui/EmptyState';
+import BackButton from '../components/ui/BackButton';
 
 type Data = Awaited<ReturnType<typeof commissions.forStore>>['data'];
 
@@ -26,7 +27,7 @@ export default function StoreEarningsPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-4 pb-24">
       <div className="flex items-center gap-2">
-        <Link to={`/stores/${id}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></Link>
+        <BackButton fallback={`/stores/${id}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><PiggyBank size={20} className="text-primary" /> {t('earnings.title')}</h1>
       </div>
       <p className="text-sm text-text-secondary">{t('earnings.intro', { rate: Math.round(data.rate * 100) })}</p>

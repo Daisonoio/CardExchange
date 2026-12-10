@@ -9,6 +9,7 @@ import { apiErrorMessage } from '../utils/apiError';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
 import { useEntitlements } from '../hooks/useEntitlements';
+import BackButton from '../components/ui/BackButton';
 
 type State = { kind: 'loading' } | { kind: 'ok'; data: StoreDemand } | { kind: 'plan' } | { kind: 'error'; message: string };
 
@@ -60,7 +61,7 @@ export default function StoreDemandPage() {
 
   const header = (
     <div className="flex items-center gap-2">
-      <Link to={`/stores/${id}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></Link>
+      <BackButton fallback={`/stores/${id}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></BackButton>
       <h1 className="text-xl font-bold text-text flex items-center gap-2"><Target size={20} className="text-primary" /> {t('demand.title')}</h1>
     </div>
   );

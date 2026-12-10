@@ -12,6 +12,7 @@ import { readPrices } from '../utils/buyListCsv';
 import GameCardSearch, { importPickedCard } from '../components/cards/GameCardSearch';
 import Button from '../components/ui/Button';
 import { useEntitlements } from '../hooks/useEntitlements';
+import BackButton from '../components/ui/BackButton';
 
 type GameCardPick = { externalId: string; name: string; imageUrl?: string; setName?: string };
 
@@ -131,7 +132,7 @@ export default function StoreBuyListPage() {
   const inputCls = 'mt-1 w-full px-3 py-2 rounded-xl border border-border text-sm font-normal text-text bg-surface-card';
   const header = (
     <div className="flex items-center gap-2">
-      <Link to={`/stores/${storeId}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></Link>
+      <BackButton fallback={`/stores/${storeId}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></BackButton>
       <h1 className="text-xl font-bold text-text flex items-center gap-2"><ShoppingCart size={20} className="text-primary" /> {t('store.title')}</h1>
     </div>
   );

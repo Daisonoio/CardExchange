@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Loader2, QrCode } from 'lucide-react';
 import { broadcasts, showcase, stores } from '../api';
 import { useAuth } from '../context/AuthContext';
 import QrPoster from '../components/qr/QrPoster';
 import EmptyState from '../components/ui/EmptyState';
+import BackButton from '../components/ui/BackButton';
 
 type Poster = { url: string; title: string; subtitle?: string; cta: string; fileName: string };
 
@@ -16,7 +17,6 @@ export default function QrPage() {
   const { t } = useTranslation('qr');
   const { kind, id } = useParams<{ kind: string; id?: string }>();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [poster, setPoster] = useState<Poster | null | undefined>(undefined);
   const origin = window.location.origin;
 
@@ -77,9 +77,9 @@ export default function QrPage() {
   return (
     <div className="pb-24 space-y-4 max-w-xl mx-auto">
       <div className="no-print flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-text flex items-center gap-2"><QrCode size={20} className="text-primary" /> {t('title')}</h1>
           <p className="text-sm text-text-secondary">{t(`${kind === 'store' ? 'store' : kind === 'live' ? 'live' : kind === 'showcase' ? 'showcase' : 'me'}.hint`)}</p>

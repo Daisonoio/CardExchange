@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Gauge, Loader2, RefreshCw } from 'lucide-react';
 import { planMetrics, type PlanMetricsResult } from '../api';
 import { useFormat } from '../i18n/format';
 import TradeOutcomeStatsCard from '../components/trades/TradeOutcomeStatsCard';
+import BackButton from '../components/ui/BackButton';
 
 type Status = 'ok' | 'low' | 'alarm' | 'none';
 
@@ -37,7 +37,6 @@ function statusOf(key: MetricKey, value: number | null): Status {
 export default function AdminMetricsPage() {
   const { t } = useTranslation('admin');
   const { date } = useFormat();
-  const navigate = useNavigate();
   const [city, setCity] = useState('');
   const [data, setData] = useState<PlanMetricsResult | null>(null);
   const [error, setError] = useState(false);
@@ -62,7 +61,7 @@ export default function AdminMetricsPage() {
   return (
     <div className="pb-24 space-y-4 max-w-3xl">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></button>
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2 flex-1"><Gauge size={20} className="text-primary" /> {t('metrics.title')}</h1>
         <button onClick={load} aria-label={t('monitoring.refresh')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center"><RefreshCw size={16} /></button>
       </div>

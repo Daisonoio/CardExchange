@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Eye, FilePlus, Loader2, Save } from 'lucide-react';
 import { legal, type LegalTextRow } from '../api';
@@ -7,6 +6,7 @@ import LegalBody from '../components/legal/LegalBody';
 import Button from '../components/ui/Button';
 import { useFormat } from '../i18n/format';
 import { apiErrorMessage } from '../utils/apiError';
+import BackButton from '../components/ui/BackButton';
 
 type Kind = LegalTextRow['kind'];
 
@@ -18,7 +18,6 @@ type Kind = LegalTextRow['kind'];
 export default function AdminLegalTextsPage() {
   const { t } = useTranslation('admin');
   const { dateTime } = useFormat();
-  const navigate = useNavigate();
   const [rows, setRows] = useState<LegalTextRow[] | null>(null);
   const [kind, setKind] = useState<Kind>('document');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -72,7 +71,7 @@ export default function AdminLegalTextsPage() {
   return (
     <div className="pb-24 space-y-4 max-w-4xl">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-card border border-border flex items-center justify-center shrink-0"><ArrowLeft size={18} /></button>
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-card border border-border flex items-center justify-center shrink-0"><ArrowLeft size={18} /></BackButton>
         <div>
           <h1 className="text-xl font-bold text-text">{t('legal.title')}</h1>
           <p className="text-xs text-text-secondary">{t('legal.subtitle')}</p>

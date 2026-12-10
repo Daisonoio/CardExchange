@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { tradeOffers, type TradeFailureReason } from '../api';
 import { apiErrorMessage } from '../utils/apiError';
 import Button from '../components/ui/Button';
+import BackButton from '../components/ui/BackButton';
 
 const REASONS: TradeFailureReason[] = ['OtherNoShow', 'OtherWithdrew', 'CardsNotAsDescribed', 'NoAgreement', 'IChangedMind', 'Safety', 'Other'];
 
@@ -50,9 +51,9 @@ export default function TradeNotCompletedPage() {
   return (
     <div className="max-w-md mx-auto pb-24 space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-card border border-border flex items-center justify-center shrink-0">
+        <BackButton fallback={'/trades'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-card border border-border flex items-center justify-center shrink-0">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <h1 className="text-xl font-bold text-text">{t('outcome.form.title')}</h1>
       </div>
       <p className="text-sm text-text-secondary">

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Library, Loader2, Store as StoreIcon, Tag } from 'lucide-react';
 import { insights, type InsightMetric, type InsightSection } from '../api';
 import { useFormat } from '../i18n/format';
+import BackButton from '../components/ui/BackButton';
 
 const ICONS = { collector: Library, seller: Tag, store: StoreIcon, organizer: CalendarDays } as const;
 // Pagine di dettaglio già esistenti per ogni ruolo
@@ -20,7 +21,6 @@ const DETAIL_LINK: Record<InsightSection['role'], (s: InsightSection) => string 
  */
 export default function ResultsPage() {
   const { t } = useTranslation('results');
-  const navigate = useNavigate();
   const [days, setDays] = useState(30);
   const [data, setData] = useState<{ days: number; sections: InsightSection[] } | null>(null);
   const [error, setError] = useState(false);
@@ -36,9 +36,9 @@ export default function ResultsPage() {
   return (
     <div className="pb-24 space-y-4 max-w-3xl mx-auto">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-card border border-border flex items-center justify-center shrink-0">
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-card border border-border flex items-center justify-center shrink-0">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <div className="flex-1 min-w-0">
           <h1 className="text-xl font-bold text-text">{t('title')}</h1>
           <p className="text-xs text-text-secondary">{t('subtitle')}</p>

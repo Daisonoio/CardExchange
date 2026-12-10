@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Camera, CheckCircle2, Gift, Loader2, Stamp } from 'lucide-react';
 import { loyalty, type LoyaltyInfo, type LoyaltyScanResult } from '../api';
@@ -8,6 +8,7 @@ import Gate from '../components/ui/Gate';
 import Button from '../components/ui/Button';
 import QrReader from '../components/qr/QrReader';
 import StampRow from '../components/loyalty/StampRow';
+import BackButton from '../components/ui/BackButton';
 
 type Mode = 'stamp' | 'redeem';
 
@@ -85,7 +86,7 @@ export default function StoreLoyaltyPage() {
   return (
     <div className="pb-24 space-y-4 max-w-2xl">
       <div className="flex items-center gap-2">
-        <Link to={`/stores/${storeId}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></Link>
+        <BackButton fallback={`/stores/${storeId}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><Stamp size={20} className="text-amber-600" /> {t('store.title')}</h1>
       </div>
 

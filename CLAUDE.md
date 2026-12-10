@@ -78,6 +78,8 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 ## Codice
 - Backend ASP.NET Core 9 + EF Core (SQL Server in produzione, migrazioni in `CardExchange.Infrastructure/Migrations`).
 - Frontend React 19 + TypeScript + Tailwind in `card-exchange-frontend`; testi in `src/i18n/locales/{it,en}`.
+- Freccia "indietro" delle pagine: sempre `BackButton` / `useGoBack(fallback)` (`components/ui/BackButton.tsx`): torna alla pagina di
+  provenienza; se la pagina è stata aperta direttamente (notifica, link, nuova scheda) va a `fallback`. Mai un indirizzo fisso né `navigate(-1)` da solo.
 - Testi del server (messaggi API, notifiche, email) scritti in italiano nel codice; la traduzione inglese va in `CardExchange.API/Localization/server-text.en.json` (frasi esatte o modelli con `{0}`, `{n}`, `{when}`, `{month}`).
 - Accesso con Google (`Services/Auth/GoogleTokenValidator.cs`, `AuthController` `/api/auth/google`): l'ID token si verifica sul server
   (audience = `Authentication:Google:ClientId`; vuoto = pulsante nascosto). "Registrati" (`/register`) chiede prima il metodo: Google

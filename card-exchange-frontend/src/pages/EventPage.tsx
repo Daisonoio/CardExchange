@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, CalendarDays, Clock, Loader2, MapPin, Store as StoreIcon, Ticket, Users, Megaphone } from 'lucide-react';
 import { events, referrals } from '../api';
@@ -18,6 +18,7 @@ import EventExhibitors from '../components/events/EventExhibitors';
 import OrganizerPackagePanel from '../components/events/OrganizerPackagePanel';
 import EventAttendeesPanel from '../components/events/EventAttendeesPanel';
 import { formatDateTime, formatEuro, formatTime } from '../i18n/format';
+import BackButton from '../components/ui/BackButton';
 
 const fmt = (iso: string) =>
   formatDateTime(iso, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -27,7 +28,6 @@ export default function EventPage() {
   const { t } = useTranslation('events');
   const { paidPlans } = useEntitlements();
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { games } = useGame();
   const [event, setEvent] = useState<CardEventDetail | null | undefined>(undefined);
@@ -70,9 +70,9 @@ export default function EventPage() {
   return (
     <div className="pb-24 space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
+        <BackButton fallback={'/local?tab=events'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <div className="flex-1 min-w-0">
           <h1 className="text-xl font-bold text-text">{event.title}</h1>
           <p className="text-sm text-text-secondary">{EVENT_TYPE_LABELS[event.type] ?? event.type} · {t('detail.organizedBy', { username: event.organizer.username })}</p>

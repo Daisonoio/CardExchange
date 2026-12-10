@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, ShieldCheck } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import { moderation } from '../api';
@@ -12,13 +11,13 @@ import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import StoresModeration from '../components/stores/StoresModeration';
 import SafetyFlagsModeration from '../components/moderation/SafetyFlagsModeration';
+import BackButton from '../components/ui/BackButton';
 
 type Tab = 'safety' | 'open' | 'closed' | 'stores';
 
 /** Coda delle segnalazioni per moderatori (permesso ADMIN.REPORTS.MANAGE). */
 export default function ModerationPage() {
   const { t } = useTranslation('admin');
-  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('safety');
   const [items, setItems] = useState<ModerationReport[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,9 +59,9 @@ export default function ModerationPage() {
   return (
     <div className="pb-20">
       <div className="flex items-center gap-3 mb-4">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center">
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <h1 className="text-xl font-bold text-text flex-1">{t('moderation.title')}</h1>
       </div>
 

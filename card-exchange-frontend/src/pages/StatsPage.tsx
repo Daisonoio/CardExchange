@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ArrowLeft, Crown, Download, FileJson, FileSpreadsheet, Info, Loader2, Lock, TrendingDown, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import type { BasicStats, CollectionInsights, StatsCardLine, ValueChange } from 
 import { apiErrorMessage } from '../utils/apiError';
 import Button from '../components/ui/Button';
 import { useEntitlements } from '../hooks/useEntitlements';
+import BackButton from '../components/ui/BackButton';
 
 const euro = (v: number, opts?: Intl.NumberFormatOptions) => formatEuro(v, opts);
 const shortDate = (iso: string) => formatDate(`${iso}T00:00:00`, { day: 'numeric', month: 'short' });
@@ -118,7 +119,6 @@ function ExportPanel() {
 
 export default function StatsPage() {
   const { t } = useTranslation('stats');
-  const navigate = useNavigate();
   const [basic, setBasic] = useState<BasicStats | null>(null);
   const { entitlements, has, paidPlans } = useEntitlements();
   const premium = entitlements ? has('Statistics') : null;
@@ -144,9 +144,9 @@ export default function StatsPage() {
 
   const header = (
     <div className="flex items-center gap-3">
-      <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
+      <BackButton fallback={'/collection'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
         <ArrowLeft size={18} />
-      </button>
+      </BackButton>
       <h1 className="text-xl font-bold text-text flex-1">{t('title')}</h1>
     </div>
   );

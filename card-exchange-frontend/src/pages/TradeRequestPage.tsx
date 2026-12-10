@@ -14,6 +14,7 @@ import OfflineDealNotice from '../components/trades/OfflineDealNotice';
 import PriceTag from '../components/cards/PriceTag';
 import { useFormat } from '../i18n/format';
 import PriceNotice from '../components/legal/PriceNotice';
+import BackButton from '../components/ui/BackButton';
 
 type ProposalMode = 'trade' | 'buy' | 'request';
 
@@ -361,9 +362,9 @@ export default function TradeRequestPage() {
     <div className="pb-24">
       {/* Header */}
       <div className="flex items-center gap-3 mb-4">
-        <button onClick={() => navigate(-1)} className="p-2 rounded-xl hover:bg-surface-dark">
+        <BackButton fallback={'/explore'} className="p-2 rounded-xl hover:bg-surface-dark">
           <ArrowLeft size={20} />
-        </button>
+        </BackButton>
         <div>
           <h1 className="text-xl font-bold text-text">{counterOfferId ? t('request.counterTitle') : t('request.newTitle')}</h1>
           <p className="text-sm text-text-secondary">{t('request.toUser', { username: otherUsername || t('request.userFallback', { id: receiverId }) })}</p>

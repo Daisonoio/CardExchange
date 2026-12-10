@@ -11,6 +11,7 @@ import Button from '../components/ui/Button';
 import '../components/map/leafletSetup';
 import { useEntitlements } from '../hooks/useEntitlements';
 import BaseTiles from '../components/map/BaseTiles';
+import BackButton from '../components/ui/BackButton';
 
 type Point = { lat: number; lng: number };
 const DURATIONS = ['60', '120', '240', '480', 'eod'] as const;
@@ -149,9 +150,9 @@ export default function LiveComposePage() {
   return (
     <div className="pb-24 max-w-xl space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
+        <BackButton fallback={'/home'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><Radio size={20} className="text-primary" /> {t('compose.title')}</h1>
       </div>
       <p className="text-sm text-text-secondary">{t('compose.intro')}</p>

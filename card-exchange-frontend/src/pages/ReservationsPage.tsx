@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Loader2, ShoppingBag } from 'lucide-react';
 import { reservations } from '../api';
@@ -9,11 +8,11 @@ import EmptyState from '../components/ui/EmptyState';
 import EmptyStateLink from '../components/ui/EmptyStateLink';
 import ReservationCard from '../components/stores/ReservationCard';
 import PriceNotice from '../components/legal/PriceNotice';
+import BackButton from '../components/ui/BackButton';
 
 /** Le prenotazioni dell'utente: codice di ritiro, scadenza, annullamento. */
 export default function ReservationsPage() {
   const { t } = useTranslation('reservations');
-  const navigate = useNavigate();
   const [list, setList] = useState<Reservation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,7 +38,7 @@ export default function ReservationsPage() {
   return (
     <div className="pb-24 space-y-4 max-w-2xl">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></button>
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><ShoppingBag size={20} className="text-primary" /> {t('title')}</h1>
       </div>
       {error && <p role="alert" className="text-sm p-3 rounded-xl bg-red-50 text-red-700">{error}</p>}

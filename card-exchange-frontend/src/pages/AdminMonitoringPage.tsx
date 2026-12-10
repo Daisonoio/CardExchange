@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Activity, ArrowLeft, CheckCircle2, ChevronDown, ChevronUp, Loader2, RefreshCw, XCircle } from 'lucide-react';
 import { monitoring, type MonitoringOverview } from '../api';
 import { useFormat } from '../i18n/format';
+import BackButton from '../components/ui/BackButton';
 
 const CATALOG_NAMES: Record<string, string> = { magic: 'Magic', pokemon: 'Pokémon', yugioh: 'Yu-Gi-Oh!', onepiece: 'One Piece', lorcana: 'Disney Lorcana' };
 
@@ -11,7 +11,6 @@ const CATALOG_NAMES: Record<string, string> = { magic: 'Magic', pokemon: 'Pokém
 export default function AdminMonitoringPage() {
   const { t } = useTranslation('admin');
   const { dateTime, number } = useFormat();
-  const navigate = useNavigate();
   const [data, setData] = useState<MonitoringOverview | null>(null);
   const [includeResolved, setIncludeResolved] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
@@ -33,7 +32,7 @@ export default function AdminMonitoringPage() {
   return (
     <div className="pb-24 space-y-4 max-w-3xl">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></button>
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2 flex-1"><Activity size={20} className="text-primary" /> {t('monitoring.title')}</h1>
         <button onClick={load} aria-label={t('monitoring.refresh')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center"><RefreshCw size={16} /></button>
       </div>

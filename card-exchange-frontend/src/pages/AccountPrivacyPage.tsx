@@ -6,6 +6,7 @@ import { account } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { apiErrorMessage } from '../utils/apiError';
 import Button from '../components/ui/Button';
+import BackButton from '../components/ui/BackButton';
 
 /** Account e privacy: scaricare tutti i propri dati, eliminare l'account, documenti legali. */
 export default function AccountPrivacyPage() {
@@ -56,7 +57,7 @@ export default function AccountPrivacyPage() {
   return (
     <div className="pb-24 max-w-lg mx-auto space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></button>
+        <BackButton fallback={'/profile'} aria-label={t('back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><ShieldCheck size={20} className="text-primary" /> {t('account.title')}</h1>
       </div>
 

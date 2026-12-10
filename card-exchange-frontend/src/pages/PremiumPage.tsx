@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BadgeCheck, Check, Copy, CreditCard, Crown, Info, Landmark, Loader2, Minus, Store as StoreIcon, Tent } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import { billing } from '../api';
@@ -10,6 +10,7 @@ import { refreshEntitlements } from '../hooks/useEntitlements';
 import { apiErrorMessage } from '../utils/apiError';
 import Button from '../components/ui/Button';
 import BottomSheet from '../components/ui/BottomSheet';
+import BackButton from '../components/ui/BackButton';
 
 const euro = (v: number) => formatEuro(v);
 const day = (iso: string) => formatDate(iso, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -102,7 +103,6 @@ function CopyRow({ label, value }: { label: string; value?: string }) {
 
 export default function PremiumPage() {
   const { t } = useTranslation('premium');
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [plans, setPlans] = useState<SubscriptionPlan[] | null>(null);
   const [options, setOptions] = useState<BillingOptions | null>(null);
@@ -283,9 +283,9 @@ export default function PremiumPage() {
   return (
     <div className="max-w-lg mx-auto pb-24 space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <h1 className="text-xl font-bold text-text flex-1">{t('title')}</h1>
       </div>
 

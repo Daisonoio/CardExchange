@@ -15,6 +15,7 @@ import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
 import PlanBadge from '../components/users/PlanBadge';
 import FollowButton from '../components/social/FollowButton';
+import { useGoBack } from '../components/ui/BackButton';
 
 export default function UserCollectionPage() {
   const { t } = useTranslation('collection');
@@ -22,6 +23,8 @@ export default function UserCollectionPage() {
   const { userId } = useParams<{ userId: string }>();
   const { user: currentUser } = useAuth();
   const navigate = useNavigate();
+  // Indietro: alla pagina di provenienza, o a Esplora se il profilo è stato aperto da un link
+  const goBack = useGoBack('/explore');
   const location = useLocation();
 
   const [owner, setOwner] = useState<User | null>(null);
@@ -153,7 +156,7 @@ export default function UserCollectionPage() {
       <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3 flex-1 min-w-0">
           <button
-            onClick={() => navigate(-1)}
+            onClick={goBack}
             aria-label={t('common:actions.back')}
             className="w-9 h-9 rounded-full bg-surface-card border border-border flex items-center justify-center hover:bg-surface-raised transition shrink-0 mt-0.5"
           >
@@ -197,7 +200,7 @@ export default function UserCollectionPage() {
             )}
             {owner && owner.id !== currentUser?.id && (
               <span className="ml-auto sm:ml-0">
-                <UserSafetyMenu userId={owner.id} username={owner.username} onBlockedChange={(b) => b && navigate(-1)} />
+                <UserSafetyMenu userId={owner.id} username={owner.username} onBlockedChange={(b) => b && goBack()} />
               </span>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Loader2, MessageCircle, Store as StoreIcon, Tag } from 'lucide-react';
 import { buyList } from '../api';
@@ -9,11 +9,11 @@ import { useFormat } from '../i18n/format';
 import { apiErrorMessage } from '../utils/apiError';
 import EmptyState from '../components/ui/EmptyState';
 import EmptyStateLink from '../components/ui/EmptyStateLink';
+import BackButton from '../components/ui/BackButton';
 
 /** "Vendi ai negozi": richieste di negozi vicini che corrispondono a carte della mia collezione. */
 export default function SellPage() {
   const { t } = useTranslation('buylist');
-  const navigate = useNavigate();
   const { euro, dateTime } = useFormat();
   const [list, setList] = useState<BuyOrderForMe[] | null>(null);
   const [choice, setChoice] = useState<Record<number, { cardId: number; quantity: number }>>({});
@@ -39,7 +39,7 @@ export default function SellPage() {
   return (
     <div className="pb-24 space-y-4 max-w-2xl">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></button>
+        <BackButton fallback={'/home'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><Tag size={20} className="text-primary" /> {t('sell.title')}</h1>
       </div>
       <p className="text-sm text-text-secondary">{t('sell.intro')}</p>

@@ -7,6 +7,7 @@ import { loyalty, type LoyaltyCardInfo } from '../api';
 import EmptyState from '../components/ui/EmptyState';
 import EmptyStateLink from '../components/ui/EmptyStateLink';
 import StampRow from '../components/loyalty/StampRow';
+import BackButton from '../components/ui/BackButton';
 
 /**
  * Codice personale da mostrare in cassa: QR più codice da digitare. Vale 2 minuti e si rinnova da solo,
@@ -77,7 +78,7 @@ export default function LoyaltyPage() {
   return (
     <div className="pb-24 space-y-4 max-w-xl">
       <div className="flex items-center gap-2">
-        <Link to="/profile" className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></Link>
+        <BackButton fallback={"/profile"} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></BackButton>
         <h1 className="text-xl font-bold text-text flex items-center gap-2"><Stamp size={20} className="text-amber-600" /> {t('title')}</h1>
       </div>
 

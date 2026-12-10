@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowLeftRight, BarChart3, CalendarDays, PackageCheck, PiggyBank, ShoppingCart, Target, Clock, Globe, Instagram, Loader2, MapPin, Phone, QrCode, Radio, ShieldCheck, Sparkles, Stamp } from 'lucide-react';
 import { events, loyalty, stores, type LoyaltyInfo } from '../api';
@@ -17,6 +17,7 @@ import StoreCardsShortcut from '../components/stores/StoreCardsShortcut';
 import { HomeStoreToggle } from '../components/stores/HomeStore';
 import { PlanTag } from '../components/ui/Gate';
 import { useEntitlements } from '../hooks/useEntitlements';
+import BackButton from '../components/ui/BackButton';
 
 const STATUS_LABEL: Record<Store['status'], { textKey: string; cls: string }> = {
   Pending: { textKey: 'page.status.Pending', cls: 'bg-amber-50 text-amber-700' },
@@ -30,7 +31,6 @@ export default function StorePage() {
   const { t } = useTranslation('stores');
   const { paidPlans, has } = useEntitlements();
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { games } = useGame();
   const { dateTime } = useFormat();
   const [store, setStore] = useState<Store | null | undefined>(undefined);
@@ -66,9 +66,9 @@ export default function StorePage() {
   return (
     <div className="pb-24 space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
+        <BackButton fallback={'/explore'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <div className="flex-1 min-w-0">
           <h1 className="text-xl font-bold text-text truncate">{store.name}</h1>
           {store.isFeatured && (

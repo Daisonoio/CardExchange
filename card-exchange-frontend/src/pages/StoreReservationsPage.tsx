@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Clock, Flame, Handshake, Loader2, PackageCheck, Tag, TicketPercent } from 'lucide-react';
 import { reservations, traderOffer } from '../api';
@@ -9,6 +9,7 @@ import { useFormat } from '../i18n/format';
 import { apiErrorMessage } from '../utils/apiError';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
+import BackButton from '../components/ui/BackButton';
 
 interface Order {
   username: string;
@@ -182,7 +183,7 @@ export default function StoreReservationsPage() {
   return (
     <div className="pb-24 space-y-4 max-w-2xl">
       <div className="flex items-center gap-2">
-        <Link to={`/stores/${storeId}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></Link>
+        <BackButton fallback={`/stores/${storeId}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={t('common:actions.back')}><ArrowLeft size={20} /></BackButton>
         <div>
           <h1 className="text-xl font-bold text-text flex items-center gap-2"><PackageCheck size={20} className="text-primary" /> {t('orders.title')}</h1>
           <p className="text-xs text-text-secondary">{t('orders.subtitle')}</p>

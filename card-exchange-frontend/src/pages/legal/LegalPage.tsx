@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import BrandLogo from '../../components/brand/BrandLogo';
@@ -7,6 +7,7 @@ import LegalBody from '../../components/legal/LegalBody';
 import { legal, type LegalDocument, type LegalDocumentLink } from '../../api';
 import { useFormat } from '../../i18n/format';
 import { legalPath } from '../../utils/legalPath';
+import BackButton from '../../components/ui/BackButton';
 
 
 /**
@@ -16,7 +17,6 @@ import { legalPath } from '../../utils/legalPath';
 export default function LegalPage({ doc }: { doc?: string }) {
   const { t, i18n } = useTranslation('legal');
   const { date } = useFormat();
-  const navigate = useNavigate();
   const params = useParams<{ key: string }>();
   const key = doc ?? params.key ?? 'privacy';
   const lang = i18n.language?.startsWith('en') ? 'en' : 'it';
@@ -36,9 +36,9 @@ export default function LegalPage({ doc }: { doc?: string }) {
     <div className="min-h-screen bg-surface-dark">
       <header className="bg-surface-card border-b border-border">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-          <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+          <BackButton fallback={'/'} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
             <ArrowLeft size={16} /> {t('back')}
-          </button>
+          </BackButton>
           <Link to="/" aria-label="CardExchange"><BrandLogo layout="horizontal" theme="dark" height={28} title="" /></Link>
         </div>
       </header>

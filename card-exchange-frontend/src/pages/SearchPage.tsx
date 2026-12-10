@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, Crown, Loader2, Lock, MapPin, Search, SlidersHorizontal, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { advancedSearch } from '../api';
@@ -12,6 +12,7 @@ import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import PlanBadge from '../components/users/PlanBadge';
 import { useEntitlements } from '../hooks/useEntitlements';
+import BackButton from '../components/ui/BackButton';
 
 const euro = (v: number) => formatEuro(v);
 const CONDITION_BY_NAME: Record<string, number> = {
@@ -102,7 +103,6 @@ function ResultCard({ c }: { c: AdvancedSearchCard }) {
 /** Ricerca avanzata (Premium): carte in scambio vicino a te con filtri su lingua, finitura, condizione e prezzo. */
 export default function SearchPage() {
   const { t } = useTranslation('search');
-  const navigate = useNavigate();
   const { selectedGameId } = useGame();
   const { entitlements, has, paidPlans } = useEntitlements();
   const premium = entitlements ? has('AdvancedSearch') : null;
@@ -140,9 +140,9 @@ export default function SearchPage() {
 
   const header = (
     <div className="flex items-center gap-3">
-      <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
+      <BackButton fallback={'/explore'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
         <ArrowLeft size={18} />
-      </button>
+      </BackButton>
       <h1 className="text-xl font-bold text-text flex-1">{t('title')}</h1>
     </div>
   );

@@ -10,6 +10,7 @@ import { apiErrorMessage } from '../utils/apiError';
 import AddressPicker from '../components/map/AddressPicker';
 import type { AddressValue } from '../components/map/AddressPicker';
 import Button from '../components/ui/Button';
+import BackButton from '../components/ui/BackButton';
 
 const toLocalInput = (d: Date) => {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -83,9 +84,9 @@ export default function EventFormPage() {
   return (
     <div className="pb-24 space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center">
+        <BackButton fallback={'/local?tab=events'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <h1 className="text-xl font-bold text-text">{t('form.title')}</h1>
       </div>
 

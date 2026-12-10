@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Loader2, TrendingDown, TrendingUp, Users } from 'lucide-react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -7,6 +7,7 @@ import { stores } from '../api';
 import type { StoreReports, StoreStats } from '../types';
 import { useFormat } from '../i18n/format';
 import EmptyState from '../components/ui/EmptyState';
+import BackButton from '../components/ui/BackButton';
 
 const METRICS: (keyof StoreStats)[] = [
   'tradesCompletedAtStore', 'eventCheckIns', 'eventRegistrations', 'meetupsScheduled',
@@ -48,9 +49,9 @@ export default function StoreResultsPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       <div className="flex items-center gap-2">
-        <Link to={`/stores/${data.store.id}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={data.store.name}>
+        <BackButton fallback={`/stores/${data.store.id}`} className="p-1.5 -ml-1.5 rounded-lg hover:bg-surface-hover" aria-label={data.store.name}>
           <ArrowLeft size={20} />
-        </Link>
+        </BackButton>
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-text">{t('results.title')}</h1>
           <p className="text-sm text-text-secondary truncate">{data.store.name}</p>

@@ -11,6 +11,7 @@ import AddressPicker from '../components/map/AddressPicker';
 import { storeMarkerIcon } from '../components/map/leafletSetup';
 import Button from '../components/ui/Button';
 import { checkStoreSubmission, type StoreField, type SubmissionProblems } from '../utils/storeSubmission';
+import BackButton from '../components/ui/BackButton';
 
 const EMPTY: StoreInput = {
   name: '', description: '', address: '', city: '', province: '', postalCode: '', country: 'IT',
@@ -103,9 +104,9 @@ export default function StoreFormPage() {
   return (
     <div className="pb-24 space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center">
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <h1 className="text-xl font-bold text-text">{id ? t('form.editTitle') : t('form.createTitle')}</h1>
       </div>
       {!id && (

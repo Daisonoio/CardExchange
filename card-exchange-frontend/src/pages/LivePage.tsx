@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, Marker } from 'react-leaflet';
 import { ArrowLeft, CalendarDays, Clock, Layers, Loader2, MapPin, MessageSquare, Navigation, QrCode, Radio, Store as StoreIcon, Users } from 'lucide-react';
@@ -10,13 +10,13 @@ import EmptyStateLink from '../components/ui/EmptyStateLink';
 import FollowButton from '../components/social/FollowButton';
 import '../components/map/leafletSetup';
 import BaseTiles from '../components/map/BaseTiles';
+import BackButton from '../components/ui/BackButton';
 
 /** Dettaglio di un avviso "Sono qui": dove, fino a quando, mappa e indicazioni. */
 export default function LivePage() {
   const { t } = useTranslation('live');
   const { time } = useFormat();
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const [item, setItem] = useState<LiveBroadcast | null | undefined>(undefined);
   const [ending, setEnding] = useState(false);
 
@@ -39,9 +39,9 @@ export default function LivePage() {
   return (
     <div className="pb-24 space-y-4 max-w-xl">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
+        <BackButton fallback={'/home'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0">
           <ArrowLeft size={18} />
-        </button>
+        </BackButton>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-text-muted flex items-center gap-1">
             <Radio size={12} /> {t('page.title')}

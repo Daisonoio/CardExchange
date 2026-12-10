@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Coins, Loader2 } from 'lucide-react';
 import { purchases } from '../api';
 import { useFormat } from '../i18n/format';
 import { apiErrorMessage } from '../utils/apiError';
 import Button from '../components/ui/Button';
+import BackButton from '../components/ui/BackButton';
 
 type Mine = Awaited<ReturnType<typeof purchases.mine>>['data'];
 type Products = Awaited<ReturnType<typeof purchases.products>>['data'];
@@ -13,7 +14,6 @@ type Products = Awaited<ReturnType<typeof purchases.products>>['data'];
 /** Saldo dei crediti promozione e storico degli acquisti una tantum (pagina di ritorno da Stripe). */
 export default function PurchasesPage() {
   const { t } = useTranslation('purchases');
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const { euro, dateTime } = useFormat();
   const [mine, setMine] = useState<Mine | null>(null);
@@ -50,7 +50,7 @@ export default function PurchasesPage() {
   return (
     <div className="max-w-lg mx-auto pb-24 space-y-4">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></button>
+        <BackButton fallback={'/profile'} aria-label={t('common:actions.back')} className="w-9 h-9 rounded-full bg-surface-dark flex items-center justify-center shrink-0"><ArrowLeft size={18} /></BackButton>
         <h1 className="text-xl font-bold text-text">{t('title')}</h1>
       </div>
       {checkout === 'success' && <p role="status" className="p-3 rounded-xl bg-green-50 text-green-800 text-sm">{t('success')}</p>}

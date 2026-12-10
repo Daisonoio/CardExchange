@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, Navigation, MapPin, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { users, priceTracking } from '../api';
@@ -10,11 +9,11 @@ import Button from '../components/ui/Button';
 import { resetSearchRadius } from '../hooks/useSearchRadius';
 import RadiusSlider from '../components/ui/RadiusSlider';
 import { geoReverse } from '../utils/geocoding';
+import BackButton from '../components/ui/BackButton';
 
 export default function EditProfilePage() {
   const { t } = useTranslation('profile');
   const { user, refreshUser } = useAuth();
-  const navigate = useNavigate();
   const { position, isLoading: geoLoading, requestPosition } = useGeolocation();
 
   const [form, setForm] = useState({
@@ -178,9 +177,9 @@ export default function EditProfilePage() {
     <div className="max-w-lg mx-auto pb-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
-        <button onClick={() => navigate('/profile')} className="p-1.5 hover:bg-surface-dark rounded-lg transition">
+        <BackButton fallback={'/profile'} className="p-1.5 hover:bg-surface-dark rounded-lg transition">
           <ArrowLeft size={20} />
-        </button>
+        </BackButton>
         <h1 className="text-lg font-bold">{t('edit.title')}</h1>
       </div>
 
