@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { referrals, stores } from '../api';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Mail } from 'lucide-react';
+import { auth, referrals, stores } from '../api';
 import GoogleSignIn from '../components/auth/GoogleSignIn';
 import { clearStoredReferral, getStoredReferral } from '../utils/referral';
 import { clearStoredStoreSlug, getStoredStoreSlug } from '../utils/storeAttribution';
@@ -18,6 +19,17 @@ export default function RegisterPage() {
   const { t } = useTranslation('auth');
   const { register } = useAuth();
   const navigate = useNavigate();
+  // Prima si sceglie come registrarsi (Google o email); ?metodo=email apre subito il modulo
+  const [searchParams, setSearchParams] = useSearchParams();
+  const method = searchParams.get('metodo') === 'email' ? 'email' : 'choose';
+  const chooseEmail = () => setSearchParams((p) => { p.set('metodo', 'email'); return p; });
+  const backToChoice = () => setSearchParams((p) => { p.delete('metodo'); return p; });
+  // Senza Google configurato, in produzione la scelta non serve: si va al modulo con l'email
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    auth.providers().then(({ data }) => setGoogleEnabled(!!data.google?.clientId)).catch(() => setGoogleEnabled(false));
+  }, []);
+  const showChoice = method === 'choose' && !(googleEnabled === false && !import.meta.env.DEV);
   const [form, setForm] = useState({
     email: '',
     username: '',
@@ -126,7 +138,40 @@ export default function RegisterPage() {
           )}
         </div>
 
+        {showChoice ? (
+          <div className="bg-surface-card rounded-2xl p-6 shadow-sm border border-border/50 space-y-4">
+            <h2 className="text-base font-bold text-text text-center">{t('register.chooseTitle')}</h2>
+            <div className="space-y-2">
+              <GoogleSignIn
+                variant="plain"
+                text="signup_with"
+                fallback={
+                  <div className="space-y-1.5">
+                    <button type="button" disabled
+                      className="w-full py-3 rounded-full border border-border text-sm font-semibold text-text-muted cursor-not-allowed">
+                      {t('register.withGoogle')}
+                    </button>
+                    {/* Solo in sviluppo: in produzione senza Google si va direttamente al modulo */}
+                    <p className="text-[11px] text-text-muted text-center">{t('google.notConfigured')}</p>
+                  </div>
+                }
+              />
+              <p className="text-[11px] text-text-muted text-center">{t('register.googleNote')}</p>
+            </div>
+            <div className="flex items-center gap-3 text-xs text-text-muted">
+              <span className="flex-1 h-px bg-border" />{t('google.or')}<span className="flex-1 h-px bg-border" />
+            </div>
+            <Button type="button" variant="outline" className="w-full" onClick={chooseEmail}>
+              <Mail size={16} /> {t('register.withEmail')}
+            </Button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="bg-surface-card rounded-2xl p-6 shadow-sm border border-border/50 space-y-3">
+          {googleEnabled !== false || import.meta.env.DEV ? (
+            <button type="button" onClick={backToChoice} className="inline-flex items-center gap-1 text-sm text-primary font-semibold hover:underline">
+              <ArrowLeft size={14} /> {t('register.otherMethods')}
+            </button>
+          ) : null}
           {error && (
             <div className="px-4 py-3 rounded-xl bg-red-50 text-danger text-sm">{error}</div>
           )}
@@ -215,7 +260,7 @@ export default function RegisterPage() {
             {t('register.submit')}
           </Button>
         </form>
-        <div className="mt-4"><GoogleSignIn /></div>
+        )}
 
         <p className="text-center text-sm text-text-secondary mt-6">
           {t('register.haveAccount')}{' '}

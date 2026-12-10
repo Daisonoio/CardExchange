@@ -80,7 +80,8 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 - Frontend React 19 + TypeScript + Tailwind in `card-exchange-frontend`; testi in `src/i18n/locales/{it,en}`.
 - Testi del server (messaggi API, notifiche, email) scritti in italiano nel codice; la traduzione inglese va in `CardExchange.API/Localization/server-text.en.json` (frasi esatte o modelli con `{0}`, `{n}`, `{when}`, `{month}`).
 - Accesso con Google (`Services/Auth/GoogleTokenValidator.cs`, `AuthController` `/api/auth/google`): l'ID token si verifica sul server
-  (audience = `Authentication:Google:ClientId`; vuoto = pulsante nascosto). Account collegato con `User.GoogleSubject` o, se Google
+  (audience = `Authentication:Google:ClientId`; vuoto = pulsante nascosto). "Registrati" (`/register`) chiede prima il metodo: Google
+  o email (`?metodo=email` apre il modulo); senza ClientId in produzione si va diretti al modulo, in sviluppo Google appare disattivato con il motivo. Account collegato con `User.GoogleSubject` o, se Google
   ha verificato l'email, con la stessa email. Primo accesso: si completano username, data di nascita (14+) e termini come nell'iscrizione.
 - Funzioni per tipo di profilo (`User.ProfileType`: Collezionista, Venditore, Negozio, Organizzatore): diritti in `Core/Rules/Entitlements.cs` (`ProfileCatalog`); tutti si registrano come Collezionista, il tipo lo cambia solo l'amministrazione (pagina `/admin/users`, ogni modifica nel registro `AdminAuditEntry`).
 - Un gioco alla volta, come su CardTrader: il selettore in alto (`GameSelector`, `GameContext`) non ha la voce "Tutti" e c'è sempre

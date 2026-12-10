@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { auth } from '../../api';
@@ -35,12 +35,22 @@ function loadGoogleScript() {
  * Pulsante "Continua con Google" (Google Identity Services). Compare solo se il server ha un ClientId configurato.
  * Account esistente: entra. Primo accesso: si completa l'iscrizione (username, data di nascita, termini).
  */
-export default function GoogleSignIn() {
+interface GoogleSignInProps {
+  /** "divider": riga "oppure" sopra il pulsante (login); "plain": solo il pulsante (scelta del metodo di registrazione) */
+  variant?: 'divider' | 'plain';
+  /** Testo del pulsante Google: "Continua con Google" o "Registrati con Google" */
+  text?: 'continue_with' | 'signup_with';
+  /** Cosa mostrare se Google non è configurato sul server (di base nulla) */
+  fallback?: ReactNode;
+}
+
+export default function GoogleSignIn({ variant = 'divider', text = 'continue_with', fallback = null }: GoogleSignInProps) {
   const { t, i18n } = useTranslation('auth');
   const { loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const box = useRef<HTMLDivElement>(null);
-  const [clientId, setClientId] = useState<string | null>(null);
+  // undefined = configurazione non ancora letta, null = Google non configurato
+  const [clientId, setClientId] = useState<string | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   // Il pulsante si inizializza una volta: la funzione di accesso più recente si legge da qui
   const loginRef = useRef(loginWithGoogle);
@@ -69,19 +79,22 @@ export default function GoogleSignIn() {
         },
       });
       window.google.accounts.id.renderButton(box.current, {
-        theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 320,
+        theme: 'filled_black', size: 'large', shape: 'pill', text, width: 320,
         locale: i18n.language?.startsWith('en') ? 'en' : 'it',
       });
     }).catch(() => { if (!cancelled) setError(t('google.unavailable')); });
     return () => { cancelled = true; };
-  }, [clientId, navigate, t, i18n.language]);
+  }, [clientId, navigate, t, i18n.language, text]);
 
-  if (!clientId) return null;
+  if (clientId === undefined) return variant === 'plain' ? <div className="min-h-[44px]" /> : null;
+  if (!clientId) return <>{fallback}</>;
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3 text-xs text-text-muted">
-        <span className="flex-1 h-px bg-border" />{t('google.or')}<span className="flex-1 h-px bg-border" />
-      </div>
+      {variant === 'divider' && (
+        <div className="flex items-center gap-3 text-xs text-text-muted">
+          <span className="flex-1 h-px bg-border" />{t('google.or')}<span className="flex-1 h-px bg-border" />
+        </div>
+      )}
       <div ref={box} className="flex justify-center min-h-[44px]" />
       {error && <p role="alert" className="text-sm text-danger text-center">{error}</p>}
     </div>
