@@ -228,27 +228,30 @@ export default function StorePage() {
         </Link>
       )}
 
-      {store.description && <p className="text-sm text-text whitespace-pre-line">{store.description}</p>}
+      {/* Descrizione, mappa, contatti e giochi: per chi visita. Il titolare li ha già in "Modifica" */}
+      {!store.isOwner && store.description && <p className="text-sm text-text whitespace-pre-line">{store.description}</p>}
 
-      <StoresMap items={[store]} />
+      {!store.isOwner && <StoresMap items={[store]} />}
 
-      <ul className="bg-surface-card rounded-2xl border border-border divide-y divide-border/60 text-sm">
-        <li className="flex items-start gap-3 p-3">
-          <MapPin size={16} className="mt-0.5 text-primary shrink-0" />
-          <div className="flex-1">
-            {store.address}, {store.postalCode ? `${store.postalCode} ` : ''}{store.city}
-            <a href={directions} target="_blank" rel="noopener noreferrer" className="block text-xs font-semibold text-primary hover:underline">{t('page.directions')}</a>
-          </div>
-        </li>
-        {store.openingHours && <li className="flex items-start gap-3 p-3"><Clock size={16} className="mt-0.5 text-primary shrink-0" />{store.openingHours}</li>}
-        {store.phone && <li className="flex items-center gap-3 p-3"><Phone size={16} className="text-primary shrink-0" /><a href={`tel:${store.phone}`} className="hover:underline">{store.phone}</a></li>}
-        {store.website && <li className="flex items-center gap-3 p-3"><Globe size={16} className="text-primary shrink-0" /><a href={store.website} target="_blank" rel="noopener noreferrer" className="hover:underline truncate">{store.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></li>}
-        {store.instagram && <li className="flex items-center gap-3 p-3"><Instagram size={16} className="text-primary shrink-0" /><a href={`https://instagram.com/${store.instagram}`} target="_blank" rel="noopener noreferrer" className="hover:underline">@{store.instagram}</a></li>}
-      </ul>
+      {!store.isOwner && (
+        <ul className="bg-surface-card rounded-2xl border border-border divide-y divide-border/60 text-sm">
+          <li className="flex items-start gap-3 p-3">
+            <MapPin size={16} className="mt-0.5 text-primary shrink-0" />
+            <div className="flex-1">
+              {store.address}, {store.postalCode ? `${store.postalCode} ` : ''}{store.city}
+              <a href={directions} target="_blank" rel="noopener noreferrer" className="block text-xs font-semibold text-primary hover:underline">{t('page.directions')}</a>
+            </div>
+          </li>
+          {store.openingHours && <li className="flex items-start gap-3 p-3"><Clock size={16} className="mt-0.5 text-primary shrink-0" />{store.openingHours}</li>}
+          {store.phone && <li className="flex items-center gap-3 p-3"><Phone size={16} className="text-primary shrink-0" /><a href={`tel:${store.phone}`} className="hover:underline">{store.phone}</a></li>}
+          {store.website && <li className="flex items-center gap-3 p-3"><Globe size={16} className="text-primary shrink-0" /><a href={store.website} target="_blank" rel="noopener noreferrer" className="hover:underline truncate">{store.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></li>}
+          {store.instagram && <li className="flex items-center gap-3 p-3"><Instagram size={16} className="text-primary shrink-0" /><a href={`https://instagram.com/${store.instagram}`} target="_blank" rel="noopener noreferrer" className="hover:underline">@{store.instagram}</a></li>}
+        </ul>
+      )}
 
       {store.status === 'Verified' && <StoreCardsSection storeId={store.id} isOwner={store.isOwner} wantedOnly={wantedOnly} onWantedOnlyChange={setWantedOnly} />}
 
-      {gameNames.length > 0 && (
+      {!store.isOwner && gameNames.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {gameNames.map((n) => <span key={n} className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">{n}</span>)}
         </div>
