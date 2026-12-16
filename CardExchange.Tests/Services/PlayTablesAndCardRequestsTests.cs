@@ -350,3 +350,88 @@ public class PlayTableServiceTests : StoreFeatureTestBase
         (await _service.DayAsync(Store.Id, _day, Teen.Id, _now)).Tables[0].Bookings.Single().FreeSeats.Should().Be(1);
     }
 }
+
+public class StoreShowcaseServiceTests : StoreFeatureTestBase
+{
+    private readonly StoreShowcaseService _service;
+    private readonly DateTime _now = DateTime.UtcNow;
+
+    public StoreShowcaseServiceTests()
+    {
+        var entitlements = new EntitlementService(Db, new MemoryCache(new MemoryCacheOptions()));
+        var reservations = new ReservationService(Db, Notifications.Object, Blocks.Object, new Mock<ILogger<ReservationService>>().Object, entitlements);
+        _service = new StoreShowcaseService(Db, entitlements, reservations);
+    }
+
+    private Card OwnerCard(string name, bool available = true)
+    {
+        var info = new CardInfo { Name = name, CardSetId = SolRing.CardSetId, ExternalId = name };
+        var card = new Card { UserId = Owner.Id, CardInfo = info, Quantity = 1, IsAvailableForTrade = available };
+        Db.Cards.Add(card);
+        Db.SaveChanges();
+        return card;
+    }
+
+    [Fact]
+    public async Task Save_Validates_OwnerSlugAndLimit()
+    {
+        var c = OwnerCard("Sol Ring");
+        var notOwner = () => _service.SaveAsync(Store.Id, Mario.Id, "games-corner", "Games Corner", null, new[] { c.Id });
+        await notOwner.Should().ThrowAsync<ShowcaseException>();
+        var reserved = () => _service.SaveAsync(Store.Id, Owner.Id, "embed", "Games Corner", null, new[] { c.Id });
+        await reserved.Should().ThrowAsync<ShowcaseException>();
+        var tooMany = () => _service.SaveAsync(Store.Id, Owner.Id, "games-corner", "Games Corner", null, Enumerable.Range(1, 21).ToList());
+        await tooMany.Should().ThrowAsync<ShowcaseException>().WithMessage("*20*");
+
+        // Carte di altri utenti scartate
+        var other = new Card { UserId = Mario.Id, CardInfoId = SolRing.Id, Quantity = 1, IsAvailableForTrade = true };
+        Db.Cards.Add(other);
+        Db.SaveChanges();
+        var s = await _service.SaveAsync(Store.Id, Owner.Id, "games-corner", "Games Corner", null, new[] { c.Id, other.Id });
+        StoreShowcaseService.ParseIds(s.FeaturedCardIds).Should().Equal(c.Id);
+    }
+
+    [Fact]
+    public async Task Public_ShowsChosenAvailableCardsInOrder_OrLatestWhenNoneLeft()
+    {
+        var a = OwnerCard("Alpha");
+        var b = OwnerCard("Beta");
+        var sold = OwnerCard("Gamma", available: false);
+        await _service.SaveAsync(Store.Id, Owner.Id, "games-corner", "Games Corner", null, new[] { b.Id, sold.Id, a.Id });
+
+        var view = (await _service.PublicAsync("games-corner", _now))!.Value.View;
+        view.Kind.Should().Be("store");
+        view.ShowsLatest.Should().BeFalse();
+        view.Cards.Select(x => x.Name).Should().Equal("Beta", "Alpha");
+
+        a.IsAvailableForTrade = false; b.IsAvailableForTrade = false;
+        OwnerCard("Delta");
+        Db.SaveChanges();
+        view = (await _service.PublicAsync("games-corner", _now))!.Value.View;
+        view.ShowsLatest.Should().BeTrue();
+        view.Cards.Select(x => x.Name).Should().Equal("Delta");
+
+        (await _service.PublicAsync("non-esiste", _now)).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Stats_CountViewsAndClicks_PeopleOnlyFromThree()
+    {
+        var a = OwnerCard("Alpha");
+        var s = await _service.SaveAsync(Store.Id, Owner.Id, "games-corner", "Games Corner", null, new[] { a.Id });
+        await _service.RecordAsync(s.Id, view: true, click: false, _now);
+        await _service.RecordAsync(s.Id, view: true, click: true, _now);
+        foreach (var u in new[] { Mario, Luca })
+            Db.StoreAttributions.Add(new StoreAttribution { UserId = u.Id, StoreId = Store.Id, Source = AttributionSource.Showcase });
+        Db.SaveChanges();
+
+        var stats = await _service.StatsAsync(Store.Id, Owner.Id, _now);
+        stats.Views.Should().Be(2);
+        stats.ReserveClicks.Should().Be(1);
+        stats.Signups.Should().BeNull();
+
+        Db.StoreAttributions.Add(new StoreAttribution { UserId = Teen.Id, StoreId = Store.Id, Source = AttributionSource.Showcase });
+        Db.SaveChanges();
+        (await _service.StatsAsync(Store.Id, Owner.Id, _now)).Signups.Should().Be(3);
+    }
+}

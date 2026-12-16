@@ -106,7 +106,7 @@ namespace CardExchange.API.Services.Insights
 
         private async Task<InsightSection> SellerAsync(int userId, DateTime from, DateTime to, DateTime prevFrom, CancellationToken ct)
         {
-            var showcaseId = await _db.SellerShowcases.Where(s => s.UserId == userId).Select(s => (int?)s.Id).FirstOrDefaultAsync(ct);
+            var showcaseId = await _db.SellerShowcases.Where(s => s.UserId == userId && s.StoreId == null).Select(s => (int?)s.Id).FirstOrDefaultAsync(ct);
 
             async Task<(int Visits, int Saved, int Contacts, int Broadcasts, int Reached, int Followers, int Trades)> Window(DateTime a, DateTime b)
             {

@@ -20,7 +20,7 @@ namespace CardExchange.API.Controllers
     [Authorize]
     public class ShowcaseController : ControllerBase
     {
-        public const int MaxFeatured = 12;
+        public const int MaxFeatured = CardExchange.API.Services.Stores.StoreShowcaseService.MaxFeatured;
         /// <summary>Le statistiche si mostrano da 3 persone in su (dati aggregati).</summary>
         public const int MinShown = 3;
         private static readonly Regex SlugPattern = new("^[a-z0-9](?:[a-z0-9-]{1,38})[a-z0-9]$", RegexOptions.Compiled);
@@ -55,8 +55,9 @@ namespace CardExchange.API.Controllers
         [HttpGet("api/showcase/{slug}")]
         public async Task<IActionResult> Get(string slug)
         {
+            // Solo le vetrine dei venditori: quelle dei negozi si aprono in /vetrina/{slug}
             var showcase = await _context.SellerShowcases.AsNoTracking().Include(s => s.User)
-                .FirstOrDefaultAsync(s => s.Slug == slug.ToLower());
+                .FirstOrDefaultAsync(s => s.Slug == slug.ToLower() && s.StoreId == null);
             if (showcase == null || !showcase.User.IsActive) return NotFound(new { message = "Vetrina non trovata" });
             var isOwner = showcase.UserId == Me;
             if (!isOwner && (await _blocks.GetBlockedUserIdsAsync(Me)).Contains(showcase.UserId)) return NotFound(new { message = "Vetrina non trovata" });
@@ -111,7 +112,7 @@ namespace CardExchange.API.Controllers
         [HttpGet("api/me/showcase")]
         public async Task<IActionResult> Mine()
         {
-            var showcase = await _context.SellerShowcases.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == Me);
+            var showcase = await _context.SellerShowcases.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == Me && s.StoreId == null);
             var user = await _context.Users.AsNoTracking().FirstAsync(u => u.Id == Me);
             var hasPlan = await this.Entitlements(_context).HasAsync(Me, Capability.SellerShowcase);
             var cards = await _context.Cards.AsNoTracking().Include(c => c.CardInfo).ThenInclude(ci => ci.CardSet)
@@ -153,14 +154,14 @@ namespace CardExchange.API.Controllers
             var cover = string.IsNullOrWhiteSpace(request.CoverImageUrl) ? null : request.CoverImageUrl.Trim();
             if (cover != null && (cover.Length > 300 || !Uri.TryCreate(cover, UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps))
                 return BadRequest(new { message = "L'immagine di copertina deve essere un indirizzo https" });
-            if (await _context.SellerShowcases.AnyAsync(s => s.Slug == slug && s.UserId != Me))
+            if (await _context.SellerShowcases.AnyAsync(s => s.Slug == slug && (s.UserId != Me || s.StoreId != null)))
                 return Conflict(new { message = "Questo indirizzo è già usato da un'altra vetrina" });
 
             var ids = (request.FeaturedCardIds ?? new()).Distinct().Take(MaxFeatured).ToList();
             var owned = await _context.Cards.Where(c => c.UserId == Me && ids.Contains(c.Id)).Select(c => c.Id).ToListAsync();
             ids = ids.Where(owned.Contains).ToList();
 
-            var showcase = await _context.SellerShowcases.FirstOrDefaultAsync(s => s.UserId == Me);
+            var showcase = await _context.SellerShowcases.FirstOrDefaultAsync(s => s.UserId == Me && s.StoreId == null);
             if (showcase == null)
             {
                 showcase = new SellerShowcase { UserId = Me };
@@ -183,7 +184,7 @@ namespace CardExchange.API.Controllers
         {
             var since = DateTime.UtcNow.AddDays(-7);
             var sinceDay = DateOnly.FromDateTime(since);
-            var showcaseId = await _context.SellerShowcases.Where(s => s.UserId == Me).Select(s => (int?)s.Id).FirstOrDefaultAsync();
+            var showcaseId = await _context.SellerShowcases.Where(s => s.UserId == Me && s.StoreId == null).Select(s => (int?)s.Id).FirstOrDefaultAsync();
             var visits = showcaseId == null ? 0 : await _context.ShowcaseVisits.Where(v => v.ShowcaseId == showcaseId && v.Day >= sinceDay).Select(v => v.ViewerId).Distinct().CountAsync();
             var saved = await _context.FavoriteCards.Where(f => f.Card.UserId == Me && f.CreatedAt >= since).Select(f => f.UserId).Distinct().CountAsync();
             var contacts = await _context.Conversations.Where(c => (c.User1Id == Me || c.User2Id == Me) && c.CreatedAt >= since).CountAsync();

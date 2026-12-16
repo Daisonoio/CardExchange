@@ -2361,6 +2361,9 @@ namespace CardExchange.Infrastructure.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("FromShowcase")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -2599,8 +2602,8 @@ namespace CardExchange.Infrastructure.Migrations
                         .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("FeaturedCardIds")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -2609,6 +2612,9 @@ namespace CardExchange.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
+
+                    b.Property<int?>("StoreId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -2621,10 +2627,43 @@ namespace CardExchange.Infrastructure.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
+                    b.HasIndex("StoreId")
+                        .IsUnique()
+                        .HasFilter("[StoreId] IS NOT NULL");
+
                     b.HasIndex("UserId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[StoreId] IS NULL");
 
                     b.ToTable("SellerShowcases");
+                });
+
+            modelBuilder.Entity("CardExchange.Core.Entities.ShowcaseDailyStat", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ReserveClicks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ShowcaseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Views")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShowcaseId", "Day")
+                        .IsUnique();
+
+                    b.ToTable("ShowcaseDailyStats");
                 });
 
             modelBuilder.Entity("CardExchange.Core.Entities.ShowcaseVisit", b =>
@@ -5141,11 +5180,18 @@ namespace CardExchange.Infrastructure.Migrations
 
             modelBuilder.Entity("CardExchange.Core.Entities.SellerShowcase", b =>
                 {
+                    b.HasOne("CardExchange.Core.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("CardExchange.Core.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Store");
 
                     b.Navigation("User");
                 });

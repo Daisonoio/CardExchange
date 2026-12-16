@@ -60,6 +60,7 @@ namespace CardExchange.Infrastructure.Data
         public DbSet<Sponsor> Sponsors { get; set; }
         public DbSet<Sponsorship> Sponsorships { get; set; }
         public DbSet<ShowcaseVisit> ShowcaseVisits { get; set; }
+        public DbSet<ShowcaseDailyStat> ShowcaseDailyStats { get; set; }
         public DbSet<PromotionDelivery> PromotionDeliveries { get; set; }
         public DbSet<PromotionReport> PromotionReports { get; set; }
         public DbSet<LoyaltyProgram> LoyaltyPrograms { get; set; }
@@ -582,14 +583,21 @@ namespace CardExchange.Infrastructure.Data
             });
             modelBuilder.Entity<SellerShowcase>(entity =>
             {
-                entity.HasIndex(v => v.UserId).IsUnique();
+                // Una vetrina da venditore per persona e una per negozio
+                entity.HasIndex(v => v.UserId).IsUnique().HasFilter("[StoreId] IS NULL");
+                entity.HasIndex(v => v.StoreId).IsUnique().HasFilter("[StoreId] IS NOT NULL");
+                entity.HasOne(v => v.Store).WithMany().HasForeignKey(v => v.StoreId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasIndex(v => v.Slug).IsUnique();
                 entity.Property(v => v.Slug).HasMaxLength(40);
                 entity.Property(v => v.DisplayName).HasMaxLength(60);
                 entity.Property(v => v.Bio).HasMaxLength(500);
                 entity.Property(v => v.CoverImageUrl).HasMaxLength(300);
-                entity.Property(v => v.FeaturedCardIds).HasMaxLength(200);
+                entity.Property(v => v.FeaturedCardIds).HasMaxLength(400);
                 entity.HasOne(v => v.User).WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<ShowcaseDailyStat>(entity =>
+            {
+                entity.HasIndex(s => new { s.ShowcaseId, s.Day }).IsUnique();
             });
             modelBuilder.Entity<ShowcaseVisit>(entity =>
             {

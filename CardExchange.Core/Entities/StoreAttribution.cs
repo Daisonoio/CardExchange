@@ -4,7 +4,9 @@ namespace CardExchange.Core.Entities
     {
         /// <summary>Registrazione dopo aver scansionato il QR o aperto il link del negozio.</summary>
         Qr = 1,
-        Manual = 2
+        Manual = 2,
+        /// <summary>Registrazione arrivando dalla vetrina del negozio (link o riquadro sul suo sito).</summary>
+        Showcase = 3
     }
 
     /// <summary>

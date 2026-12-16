@@ -23,7 +23,7 @@ namespace CardExchange.API.Controllers
             _reservations = reservations;
         }
 
-        public record CreateReservationRequest(int CardId, int Quantity = 1);
+        public record CreateReservationRequest(int CardId, int Quantity = 1, bool FromShowcase = false);
         public record PickupRequest(string Code);
         public record CloseRequest(bool PickedUp);
         public record PriceRequest(decimal? PriceEur);
@@ -35,7 +35,7 @@ namespace CardExchange.API.Controllers
         /// </summary>
         [HttpGet("api/stores/{storeId:int}/cards")]
         [AllowAnonymous]
-        public async Task<IActionResult> StoreCards(int storeId, [FromQuery] string? q, [FromQuery] int? gameId, [FromQuery] int page = 1, [FromQuery] int pageSize = 30, [FromQuery] bool wanted = false)
+        public async Task<IActionResult> StoreCards(int storeId, [FromQuery] string? q, [FromQuery] int? gameId, [FromQuery] int page = 1, [FromQuery] int pageSize = 30, [FromQuery] bool wanted = false, [FromQuery] int? cardId = null)
         {
             var store = await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == storeId && s.Status == StoreStatus.Verified);
             if (store == null) return NotFound(new { message = "Negozio non trovato" });
@@ -61,6 +61,7 @@ namespace CardExchange.API.Controllers
             if (wanted) query = query.Where(c => wantedIds.Contains(c.Id));
             if (!string.IsNullOrWhiteSpace(q)) query = query.Where(c => c.CardInfo.Name.ToLower().Contains(q.Trim().ToLower()));
             if (gameId.HasValue) query = query.Where(c => c.CardInfo.CardSet.GameId == gameId.Value);
+            if (cardId.HasValue) query = query.Where(c => c.Id == cardId.Value);
             var total = await query.CountAsync();
             var cards = await query.Include(c => c.CardInfo).ThenInclude(ci => ci.CardSet)
                 .OrderBy(c => c.CardInfo.Name).ThenBy(c => c.Id)
@@ -102,6 +103,13 @@ namespace CardExchange.API.Controllers
             try
             {
                 var r = await _reservations.CreateAsync(storeId, CurrentUserId(), request.CardId, request.Quantity, DateTime.UtcNow);
+                if (request.FromShowcase)
+                {
+                    // Partita dalla vetrina del negozio: serve alle statistiche della vetrina
+                    var saved = await _context.Reservations.FirstAsync(x => x.Id == r.Id);
+                    saved.FromShowcase = true;
+                    await _context.SaveChangesAsync();
+                }
                 this.StoreActivity()?.Record(storeId, StoreActivityType.ReservationCreated, r.UserId, r.Id);
                 return Ok(await ToDtoAsync(r.Id));
             }

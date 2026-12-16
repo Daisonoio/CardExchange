@@ -29,6 +29,8 @@ namespace CardExchange.Core.Entities
         public DateTime? ConfirmedAt { get; set; }
         public DateTime? ClosedAt { get; set; }
         public DateTime? ReminderSentAt { get; set; }
+        /// <summary>Prenotazione partita dalla vetrina pubblica del negozio (per le statistiche della vetrina).</summary>
+        public bool FromShowcase { get; set; }
 
         /// <summary>Prezzo al momento della prenotazione, se poi il negozio l'ha cambiato.</summary>
         public decimal? OriginalPriceEur { get; set; }

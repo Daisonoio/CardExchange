@@ -240,6 +240,7 @@ builder.Services.AddScoped<CardExchange.API.Services.ReferralRewards>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.ReservationService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.StoreCardRequestService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.PlayTableService>();
+builder.Services.AddScoped<CardExchange.API.Services.Stores.StoreShowcaseService>();
 builder.Services.AddHostedService<CardExchange.API.Services.Stores.StoreBackgroundJobs>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.TraderOfferService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.BuyListService>();

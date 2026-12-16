@@ -45,6 +45,10 @@ namespace CardExchange.API.DTOs.Requests
         [MaxLength(80)]
         public string? StoreSlug { get; set; }
 
+        /// <summary>Da dove arriva il collegamento al negozio: "showcase" se dalla sua vetrina, altrimenti QR o link.</summary>
+        [MaxLength(20)]
+        public string? StoreSource { get; set; }
+
         [Required(ErrorMessage = "La conferma password è obbligatoria")]
         [Compare("Password", ErrorMessage = "Le password non coincidono")]
         public string ConfirmPassword { get; set; } = string.Empty;
@@ -113,5 +117,6 @@ namespace CardExchange.API.DTOs.Requests
         public bool AcceptTerms { get; set; }
         public string? ReferralCode { get; set; }
         public string? StoreSlug { get; set; }
+        public string? StoreSource { get; set; }
     }
 }

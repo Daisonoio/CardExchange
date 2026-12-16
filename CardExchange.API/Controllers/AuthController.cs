@@ -154,7 +154,7 @@ namespace CardExchange.API.Controllers
                 _logger.LogInformation("Nuovo utente registrato: {UserId} - {Username}", user.Id, user.Username);
 
                 // Registrazione dal QR di un negozio: l'utente è legato al negozio e lo segue
-                await AttributeToStoreAsync(user.Id, request.StoreSlug);
+                await AttributeToStoreAsync(user.Id, request.StoreSlug, request.StoreSource);
 
                 await SendVerificationEmailAsync(user);
 
@@ -383,7 +383,7 @@ namespace CardExchange.API.Controllers
                 _context.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = userRole.Id, AssignedAt = DateTime.UtcNow });
                 await _context.SaveChangesAsync();
             }
-            await AttributeToStoreAsync(user.Id, request.StoreSlug);
+            await AttributeToStoreAsync(user.Id, request.StoreSlug, request.StoreSource);
             if (referrer != null)
             {
                 try
@@ -815,7 +815,7 @@ namespace CardExchange.API.Controllers
         /// e lo imposta come suo negozio di casa.
         /// Un errore qui non deve bloccare la registrazione.
         /// </summary>
-        private async Task AttributeToStoreAsync(int userId, string? storeSlug)
+        private async Task AttributeToStoreAsync(int userId, string? storeSlug, string? source = null)
         {
             if (string.IsNullOrWhiteSpace(storeSlug)) return;
             try
@@ -826,7 +826,8 @@ namespace CardExchange.API.Controllers
                 if (store == null || store.OwnerId == userId) return;
                 if (await _context.StoreAttributions.AnyAsync(a => a.UserId == userId)) return;
 
-                _context.StoreAttributions.Add(new StoreAttribution { UserId = userId, StoreId = store.Id, Source = AttributionSource.Qr });
+                var from = string.Equals(source, "showcase", StringComparison.OrdinalIgnoreCase) ? AttributionSource.Showcase : AttributionSource.Qr;
+                _context.StoreAttributions.Add(new StoreAttribution { UserId = userId, StoreId = store.Id, Source = from });
                 if (!await _context.Follows.AnyAsync(f => f.FollowerId == userId && f.FollowedStoreId == store.Id))
                     _context.Follows.Add(new Follow { FollowerId = userId, FollowedStoreId = store.Id });
                 // Diventa anche il suo negozio di casa (lo può cambiare quando vuole)
