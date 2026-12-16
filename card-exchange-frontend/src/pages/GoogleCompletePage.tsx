@@ -6,7 +6,8 @@ import { useAuth } from '../context/AuthContext';
 import { apiErrorMessage } from '../utils/apiError';
 import { clearStoredReferral, getStoredReferral } from '../utils/referral';
 import { MINIMUM_AGE } from '../utils/age';
-import { clearStoredStoreSlug, getStoredStoreSlug } from '../utils/storeAttribution';
+import { clearStoredStoreSlug, getStoredStoreSlug, getStoredStoreSource } from '../utils/storeAttribution';
+import { takeReturnTo } from '../utils/returnTo';
 import AuthShell from '../components/layout/AuthShell';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
@@ -33,11 +34,11 @@ export default function GoogleCompletePage() {
     try {
       await completeGoogleRegistration({
         credential: state.credential, username: username.trim(), birthDate, acceptTerms,
-        referralCode: getStoredReferral() ?? undefined, storeSlug: getStoredStoreSlug() ?? undefined,
+        referralCode: getStoredReferral() ?? undefined, storeSlug: getStoredStoreSlug() ?? undefined, storeSource: getStoredStoreSource(),
       });
       clearStoredReferral();
       clearStoredStoreSlug();
-      navigate('/welcome', { replace: true });
+      navigate(takeReturnTo() ?? '/welcome', { replace: true });
     } catch (err) {
       setError(apiErrorMessage(err, t('register.failed')));
     } finally {

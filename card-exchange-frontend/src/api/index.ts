@@ -41,7 +41,7 @@ export const auth = {
   /** Accesso con Google (ID token): sessione, oppure needsRegistration con i dati per completare l'iscrizione. */
   google: (credential: string) =>
     client.post<AuthResponse | GoogleNeedsRegistration>('/auth/google', { credential }),
-  googleRegister: (data: { credential: string; username: string; birthDate: string; acceptTerms: boolean; referralCode?: string; storeSlug?: string }) =>
+  googleRegister: (data: { credential: string; username: string; birthDate: string; acceptTerms: boolean; referralCode?: string; storeSlug?: string; storeSource?: string }) =>
     client.post<AuthResponse>('/auth/google/register', data),
 };
 
@@ -481,6 +481,18 @@ export const buyList = {
   withdraw: (offerId: number) => client.post(`/buy-offers/${offerId}/withdraw`),
 };
 
+// === Vetrina del negozio (pubblica, anche da incorporare nel sito del negozio) ===
+export const storeShowcase = {
+  /** Vetrina pubblica, senza accesso. count=false: anteprima del titolare, non conta come visualizzazione */
+  publicView: (slug: string, count = true) =>
+    client.get<import('../types').PublicShowcase>(`/public/vetrina/${encodeURIComponent(slug)}`, { params: count ? undefined : { count: false } }),
+  click: (slug: string) => client.post(`/public/vetrina/${encodeURIComponent(slug)}/click`),
+  mine: (storeId: number) => client.get<import('../types').StoreShowcaseEdit>(`/stores/${storeId}/showcase`),
+  save: (storeId: number, data: { slug: string; displayName: string; bio?: string | null; featuredCardIds: number[] }) =>
+    client.put<{ message: string; slug: string }>(`/stores/${storeId}/showcase`, data),
+  stats: (storeId: number) => client.get<import('../types').StoreShowcaseStats>(`/stores/${storeId}/showcase/stats`),
+};
+
 // === "Avvisami quando arriva" ===
 export const cardRequests = {
   create: (storeId: number, cardInfoId: number) =>
@@ -508,10 +520,10 @@ export const playTables = {
 };
 
 export const reservations = {
-  storeCards: (storeId: number, params?: { q?: string; gameId?: number; page?: number; pageSize?: number; wanted?: boolean }) =>
+  storeCards: (storeId: number, params?: { q?: string; gameId?: number; page?: number; pageSize?: number; wanted?: boolean; cardId?: number }) =>
     client.get<import('../types').StoreCardsPage>(`/stores/${storeId}/cards`, { params }),
-  create: (storeId: number, cardId: number, quantity = 1) =>
-    client.post<import('../types').Reservation>(`/stores/${storeId}/reservations`, { cardId, quantity }),
+  create: (storeId: number, cardId: number, quantity = 1, fromShowcase = false) =>
+    client.post<import('../types').Reservation>(`/stores/${storeId}/reservations`, { cardId, quantity, fromShowcase }),
   mine: () => client.get<import('../types').Reservation[]>('/reservations/mine'),
   forStore: (storeId: number) => client.get<import('../types').Reservation[]>(`/stores/${storeId}/reservations`),
   /** Il negozio può indicare il prezzo che chiederà in cassa: se cambia, il cliente viene avvisato. */

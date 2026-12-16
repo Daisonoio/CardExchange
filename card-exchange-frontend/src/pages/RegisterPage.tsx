@@ -4,7 +4,8 @@ import { ArrowLeft, Mail } from 'lucide-react';
 import { auth, referrals, stores } from '../api';
 import GoogleSignIn from '../components/auth/GoogleSignIn';
 import { clearStoredReferral, getStoredReferral } from '../utils/referral';
-import { clearStoredStoreSlug, getStoredStoreSlug } from '../utils/storeAttribution';
+import { clearStoredStoreSlug, getStoredStoreSlug, getStoredStoreSource } from '../utils/storeAttribution';
+import { takeReturnTo } from '../utils/returnTo';
 import { MINIMUM_AGE, ageFromIsoDate, todayIso } from '../utils/age';
 import { USERNAME_RULE, passwordProblem } from '../utils/accountRules';
 import { apiErrorMessage } from '../utils/apiError';
@@ -100,12 +101,14 @@ export default function RegisterPage() {
         birthDate: form.birthDate,
         referralCode: invitedBy && referralCode ? referralCode : undefined,
         storeSlug: fromStore && storeSlug ? storeSlug : undefined,
+        storeSource: fromStore && storeSlug ? getStoredStoreSource() : undefined,
         acceptTerms,
       });
       clearStoredReferral();
       clearStoredStoreSlug();
       // Primo accesso guidato: posizione, 5 carte cercate, subito chi le ha vicino
-      navigate('/welcome');
+      // Dalla vetrina di un negozio si torna alla prenotazione; altrimenti il primo accesso guidato
+      navigate(takeReturnTo() ?? '/welcome');
     } catch (err: unknown) {
       // Il server spiega il motivo (email già usata, password non valida…): si mostra quello
       setError(apiErrorMessage(err, t('register.failed')));

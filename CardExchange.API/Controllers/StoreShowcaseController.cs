@@ -112,7 +112,9 @@ namespace CardExchange.API.Controllers
 
             var sb = new StringBuilder();
             sb.Append("<header><div><strong>").Append(H(v.DisplayName)).Append("</strong>");
-            if (v.StoreCity != null) sb.Append("<span>").Append(H(v.StoreName)).Append(" · ").Append(H(v.StoreCity)).Append("</span>");
+            // Il nome del negozio si ripete solo se la vetrina ha un nome diverso
+            if (v.StoreCity != null)
+                sb.Append("<span>").Append(v.StoreName == v.DisplayName ? H(v.StoreCity) : H(v.StoreName) + " · " + H(v.StoreCity)).Append("</span>");
             sb.Append("</div><a class=\"brand\" href=\"").Append(H($"{app}/vetrina/{v.Slug}")).Append("\" target=\"_blank\" rel=\"noopener\">CardExchange</a></header>");
             if (v.ShowsLatest && v.Cards.Count > 0) sb.Append("<p class=\"hint\">").Append(en ? "Latest arrivals" : "Ultime arrivate").Append("</p>");
             if (v.Cards.Count == 0)

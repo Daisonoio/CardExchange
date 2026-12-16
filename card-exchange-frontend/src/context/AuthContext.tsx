@@ -12,7 +12,7 @@ interface AuthContextType {
   register: (data: RegisterRequest) => Promise<void>;
   /** Accesso con Google: null se è entrato, altrimenti i dati per completare l'iscrizione. */
   loginWithGoogle: (credential: string) => Promise<GoogleNeedsRegistration | null>;
-  completeGoogleRegistration: (data: { credential: string; username: string; birthDate: string; acceptTerms: boolean; referralCode?: string; storeSlug?: string }) => Promise<void>;
+  completeGoogleRegistration: (data: { credential: string; username: string; birthDate: string; acceptTerms: boolean; referralCode?: string; storeSlug?: string; storeSource?: string }) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
   /** Il server non risponde all'avvio (rete assente, server sovraccarico): la sessione resta, si può riprovare. */

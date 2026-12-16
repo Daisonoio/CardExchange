@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '../utils/apiError';
+import { takeReturnTo } from '../utils/returnTo';
 import { useAuth } from '../context/AuthContext';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
@@ -23,7 +24,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await login(form);
-      navigate('/home');
+      navigate(takeReturnTo() ?? '/home');
     } catch (err: unknown) {
       setError(apiErrorMessage(err, t('login.invalidCredentials')));
     } finally {

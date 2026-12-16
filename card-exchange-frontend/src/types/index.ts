@@ -20,6 +20,8 @@ export interface RegisterRequest {
   acceptTerms: boolean;
   /** Negozio dal cui QR arriva la registrazione */
   storeSlug?: string;
+  /** "showcase" se arriva dalla vetrina del negozio */
+  storeSource?: string;
 }
 
 export interface AuthResponse {
@@ -1327,4 +1329,56 @@ export interface MyTableBooking {
   tableId: number;
   tableName: string;
   booking: TableBooking;
+}
+
+// === Vetrina del negozio ===
+export interface ShowcaseCardItem {
+  id: number;
+  cardInfoId: number;
+  name: string;
+  setName?: string | null;
+  number?: string | null;
+  imageUrl?: string | null;
+  condition: string;
+  finish: string;
+  language?: string | null;
+  priceEur?: number | null;
+  available: number;
+}
+
+export interface PublicShowcase {
+  kind: 'store' | 'seller';
+  slug: string;
+  displayName: string;
+  bio?: string | null;
+  storeId?: number | null;
+  storeName?: string | null;
+  storeCity?: string | null;
+  storeSlug?: string | null;
+  sellerUsername?: string | null;
+  acceptsReservations: boolean;
+  /** Nessuna delle carte scelte è disponibile: si mostrano le ultime arrivate */
+  showsLatest: boolean;
+  cards: ShowcaseCardItem[];
+  totalAvailable: number;
+}
+
+export interface StoreShowcaseEdit {
+  exists: boolean;
+  slug: string;
+  displayName: string;
+  bio?: string | null;
+  featuredCardIds: number[];
+  maxFeatured: number;
+  cards: ShowcaseCardItem[];
+}
+
+export interface StoreShowcaseStats {
+  days: number;
+  views: number;
+  reserveClicks: number;
+  /** null se meno di 3 persone */
+  signups?: number | null;
+  reservations?: number | null;
+  minPeople: number;
 }

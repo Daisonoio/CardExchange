@@ -62,6 +62,18 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   Minorenni ed età non indicata: tavoli solo tra le 9 e le 20; utenti bloccati non si uniscono (motivo generico); nel formato niente contatti o link.
   Il negozio può annullare una prenotazione (tutti avvisati). Nessun pagamento nell'app: il tavolo segue le regole del negozio.
 
+## Vetrina del negozio
+- `StoreShowcaseService`, `/stores/:id/vetrina` (titolare; negozio verificato con la funzione `Reservations`): fino a 20 carte scelte tra quelle
+  disponibili, pubblicate in `/vetrina/{slug}` senza accesso (link, QR, riquadro da incollare nel sito del negozio:
+  `/api/public/vetrina/{slug}/embed`, HTML senza script né cookie, unica risposta del server incorporabile in altri siti; `theme=dark`, `lang=en`).
+  Le carte vendute o prenotate spariscono da sole; senza carte scelte disponibili si mostrano le ultime arrivate. Sempre l'avviso sui prezzi.
+- "Prenota e ritira" porta a `/vetrina/{slug}/prenota/{cardId}`: conta il clic, chi si iscrive da lì è attribuito al negozio
+  (`AttributionSource.Showcase`, negozio di casa) e dopo l'accesso torna alla prenotazione già aperta (`utils/returnTo.ts`, `?prenota=`),
+  segnata `Reservation.FromShowcase`. Per prenotare serve l'account CardExchange.
+- Statistiche della vetrina (30 giorni): visualizzazioni e clic per giorno (`ShowcaseDailyStat`, conteggi senza identità), iscritti e prenotazioni
+  dalla vetrina mostrati da 3 persone in su. Stessa tabella e indirizzo pubblico delle vetrine dei venditori (`SellerShowcase.StoreId` null),
+  anche loro fino a 20 carte; nell'app la vetrina del venditore resta in `/v/{slug}`.
+
 ## Esito degli scambi
 - Scambio accettato: dopo 48 ore (o 2 ore dopo l'appuntamento confermato, se più tardi) a ogni apertura del sito un popup chiede
   a chi non ha ancora confermato se è avvenuto (`TradeOutcomeRules`, `TradeOutcomesController`); i popup si accodano.

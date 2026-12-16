@@ -59,6 +59,9 @@ const StoreLoyaltyPage = lazyPage(() => import('./pages/StoreLoyaltyPage'));
 const StoreEarningsPage = lazyPage(() => import('./pages/StoreEarningsPage'));
 const StoreReservationsPage = lazyPage(() => import('./pages/StoreReservationsPage'));
 const StoreTablesPage = lazyPage(() => import('./pages/StoreTablesPage'));
+const StoreShowcasePage = lazyPage(() => import('./pages/StoreShowcasePage'));
+const ShowcasePublicPage = lazyPage(() => import('./pages/ShowcasePublicPage'));
+const ShowcaseReservePage = lazyPage(() => import('./pages/ShowcaseReservePage'));
 const MyTablesPage = lazyPage(() => import('./pages/MyTablesPage'));
 const NotificationsGuidePage = lazyPage(() => import('./pages/NotificationsGuidePage'));
 const LivePage = lazyPage(() => import('./pages/LivePage'));
@@ -106,6 +109,10 @@ export default function App() {
             <Route path="/register/google" element={<GoogleCompletePage />} />
             {/* Link breve stampato nel QR del negozio */}
             <Route path="/s/:slug" element={<StoreLinkPage />} />
+            {/* Vetrina pubblica del negozio (o del venditore): senza accesso, anche dal sito del negozio */}
+            <Route path="/vetrina/:slug" element={<ShowcasePublicPage />} />
+            <Route path="/vetrina/:slug/prenota" element={<ShowcaseReservePage />} />
+            <Route path="/vetrina/:slug/prenota/:cardId" element={<ShowcaseReservePage />} />
             {/* Documenti legali: pubblici */}
             <Route path="/privacy" element={<LegalPage doc="privacy" />} />
             <Route path="/terms" element={<LegalPage doc="terms" />} />
@@ -146,6 +153,7 @@ export default function App() {
               <Route path="/stores/:id/demand" element={<StoreDemandPage />} />
               <Route path="/stores/:id/reservations" element={<StoreReservationsPage />} />
               <Route path="/stores/:id/tables" element={<StoreTablesPage />} />
+              <Route path="/stores/:id/vetrina" element={<StoreShowcasePage />} />
               <Route path="/tables" element={<MyTablesPage />} />
               <Route path="/reservations" element={<ReservationsPage />} />
               <Route path="/stores/:id/buylist" element={<StoreBuyListPage />} />

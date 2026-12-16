@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowLeftRight, BarChart3, CalendarDays, PackageCheck, PiggyBank, ShoppingCart, Target, Clock, Globe, Instagram, Loader2, MapPin, Phone, QrCode, Radio, ShieldCheck, Sparkles, Stamp, Dices } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, BarChart3, CalendarDays, PackageCheck, PiggyBank, ShoppingCart, Target, Clock, Globe, Instagram, Loader2, MapPin, Phone, QrCode, Radio, ShieldCheck, Sparkles, Stamp, Dices, LayoutGrid } from 'lucide-react';
 import { events, loyalty, stores, type LoyaltyInfo } from '../api';
 import type { CardEvent, Store } from '../types';
 import { EVENT_TYPE_LABELS } from '../types';
@@ -43,6 +43,10 @@ export default function StorePage() {
   const [loyaltyInfo, setLoyaltyInfo] = useState<LoyaltyInfo | null>(null);
   // Collezione del negozio: tutte le carte o solo quelle della propria wishlist
   const [wantedOnly, setWantedOnly] = useState(false);
+  // Arrivo dalla vetrina del negozio: ?prenota={carta} apre subito la prenotazione di quella carta
+  const [searchParams] = useSearchParams();
+  const reserveCardId = Number(searchParams.get('prenota')) || undefined;
+  const fromShowcase = searchParams.get('vetrina') === '1';
   useEffect(() => {
     loyalty.forStore(Number(id)).then(({ data }) => setLoyaltyInfo(data)).catch(() => setLoyaltyInfo(null));
   }, [id]);
@@ -189,6 +193,16 @@ export default function StorePage() {
       )}
 
       {store.isOwner && store.status === 'Verified' && (paidPlans || has('Reservations')) && (
+        <Link to={`/stores/${store.id}/vetrina`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
+          <LayoutGrid size={18} className="shrink-0 text-primary" />
+          <span className="min-w-0">
+            <strong className="block text-sm text-text">{t('showcase:store.entry')}</strong>
+            <span className="text-xs text-text-secondary">{t('showcase:store.entryHint')}</span>
+          </span>
+        </Link>
+      )}
+
+      {store.isOwner && store.status === 'Verified' && (paidPlans || has('Reservations')) && (
         <Link to={`/stores/${store.id}/tables`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
           <Dices size={18} className="shrink-0 text-primary" />
           <span className="min-w-0">
@@ -263,7 +277,8 @@ export default function StorePage() {
         </ul>
       )}
 
-      {store.status === 'Verified' && <StoreCardsSection storeId={store.id} isOwner={store.isOwner} wantedOnly={wantedOnly} onWantedOnlyChange={setWantedOnly} />}
+      {store.status === 'Verified' && <StoreCardsSection storeId={store.id} isOwner={store.isOwner} wantedOnly={wantedOnly} onWantedOnlyChange={setWantedOnly}
+        openCardId={reserveCardId} fromShowcase={fromShowcase} />}
 
       {!store.isOwner && store.status === 'Verified' && <StoreCardRequests storeId={store.id} storeName={store.name} />}
 

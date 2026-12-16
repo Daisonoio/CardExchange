@@ -4,11 +4,12 @@ const KEY = 'cardexchange:store-slug';
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const FORMAT = /^[a-z0-9-]{1,80}$/;
 
-export function saveStoreSlug(slug: string) {
+/** source "showcase": il visitatore arriva dalla vetrina del negozio (link o riquadro sul suo sito), non dal QR. */
+export function saveStoreSlug(slug: string, source?: 'showcase') {
   const value = slug.trim().toLowerCase();
   if (!FORMAT.test(value)) return;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ slug: value, savedAt: Date.now() }));
+    localStorage.setItem(KEY, JSON.stringify({ slug: value, savedAt: Date.now(), source }));
   } catch {
     // storage non disponibile: l'attribuzione vale solo per questa pagina
   }
@@ -26,6 +27,17 @@ export function getStoredStoreSlug(): string | null {
     return slug;
   } catch {
     return null;
+  }
+}
+
+/** Da dove arriva il negozio salvato: "showcase" per la vetrina, altrimenti QR o link. */
+export function getStoredStoreSource(): 'showcase' | undefined {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw || !getStoredStoreSlug()) return undefined;
+    return (JSON.parse(raw) as { source?: string }).source === 'showcase' ? 'showcase' : undefined;
+  } catch {
+    return undefined;
   }
 }
 

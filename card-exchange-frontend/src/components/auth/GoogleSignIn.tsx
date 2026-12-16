@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { auth } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { apiErrorMessage } from '../../utils/apiError';
+import { takeReturnTo } from '../../utils/returnTo';
 
 interface GoogleIdApi {
   accounts: {
@@ -72,7 +73,7 @@ export default function GoogleSignIn({ variant = 'divider', text = 'continue_wit
           try {
             const pending = await loginRef.current(credential);
             if (pending) navigate('/register/google', { state: { credential, ...pending } });
-            else navigate('/home', { replace: true });
+            else navigate(takeReturnTo() ?? '/home', { replace: true });
           } catch (err) {
             setError(apiErrorMessage(err, t('google.failed')));
           }

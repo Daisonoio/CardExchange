@@ -15,11 +15,15 @@ import PriceNotice from '../legal/PriceNotice';
  * Carte disponibili nel negozio, con "Prenota e ritira" se il negozio accetta prenotazioni.
  * Filtri "Tutte" / "Che cerchi" (carte nella propria wishlist). Solo le carte del negozio: nessun confronto di prezzo.
  */
-export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWantedOnlyChange }: {
+export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWantedOnlyChange, openCardId, fromShowcase = false }: {
   storeId: number;
   isOwner: boolean;
   wantedOnly: boolean;
   onWantedOnlyChange: (v: boolean) => void;
+  /** Carta da aprire subito per la prenotazione (arrivo dalla vetrina del negozio) */
+  openCardId?: number;
+  /** La prenotazione parte dalla vetrina: conta nelle sue statistiche */
+  fromShowcase?: boolean;
 }) {
   const { t } = useTranslation('reservations');
   const { euro, dateTime } = useFormat();
@@ -61,12 +65,27 @@ export default function StoreCardsSection({ storeId, isOwner, wantedOnly, onWant
     setUnderstood(false);
   };
 
+  // Dalla vetrina: si apre la prenotazione della carta scelta (se è ancora disponibile)
+  useEffect(() => {
+    if (!openCardId || isOwner) return;
+    reservations.storeCards(storeId, { cardId: openCardId, pageSize: 1 })
+      .then(({ data }) => {
+        const card = data.items[0];
+        if (!card) return;
+        setSelected(card);
+        setQuantity(1);
+        setUnderstood(false);
+        document.getElementById('store-cards')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+      .catch(() => {});
+  }, [openCardId, isOwner, storeId]);
+
   const reserve = async () => {
     if (!selected) return;
     setBusy(true);
     setError(null);
     try {
-      const { data } = await reservations.create(storeId, selected.id, quantity);
+      const { data } = await reservations.create(storeId, selected.id, quantity, fromShowcase && selected.id === openCardId);
       setDone(data);
       load(query, 1);
     } catch (err) {
