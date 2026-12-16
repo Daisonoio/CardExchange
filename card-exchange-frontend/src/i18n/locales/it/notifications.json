@@ -29,7 +29,9 @@
     "EventUpdate": "Iscrizioni agli eventi",
     "StoreOffer": "Proposte dai negozi vicini",
     "Loyalty": "Tessere fedeltà",
-    "Sponsored": "Proposte dai negozi e dai venditori vicini"
+    "Sponsored": "Proposte dai negozi e dai venditori vicini",
+    "CardArrived": "Carte richieste arrivate in negozio",
+    "PlayTables": "Tavoli da gioco"
   },
   "center": {
     "title": "Notifiche",

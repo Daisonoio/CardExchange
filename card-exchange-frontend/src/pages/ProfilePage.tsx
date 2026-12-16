@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useEntitlements } from '../hooks/useEntitlements';
 import {
   Star, ArrowLeftRight, MessageCircle, MapPin, LogOut,
-  ChevronRight, Pencil, Library, Heart, Trophy, Ban, ShieldCheck, Crown, Receipt, BarChart3, Search, Sparkles, QrCode, Activity, Gauge, ShoppingBag, Tag, Stamp, Megaphone, Store, Users, TrendingUp, Scale, } from 'lucide-react';
+  ChevronRight, Pencil, Library, Heart, Trophy, Ban, ShieldCheck, Crown, Receipt, BarChart3, Search, Sparkles, QrCode, Activity, Gauge, ShoppingBag, Tag, Stamp, Megaphone, Store, Users, TrendingUp, Scale, Dices, } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import ReviewsSheet from '../components/users/ReviewsSheet';
 import BlockedUsersSheet from '../components/users/BlockedUsersSheet';
@@ -48,6 +48,7 @@ export default function ProfilePage() {
     { label: t('menu.wishlist'), icon: Heart, to: '/wishlist' },
     { label: t('menu.myTrades'), icon: ArrowLeftRight, to: '/trades' },
     { label: t('reservations:menu'), icon: ShoppingBag, to: '/reservations' },
+    { label: t('tables:mine.menu'), icon: Dices, to: '/tables' },
     { label: t('buylist:menu'), icon: Tag, to: '/sell' },
     { label: t('loyalty:menu'), icon: Stamp, to: '/loyalty' },
     ...(paidPlans ? [{ label: t('promotions:menu'), icon: Megaphone, to: '/promotions' }] : []),

@@ -11,6 +11,8 @@ interface RealtimeContextValue {
   setNotifUnread: React.Dispatch<React.SetStateAction<number>>;
   refreshChatCount: () => Promise<void>;
   refreshNotifCount: () => Promise<void>;
+  /** Avvisa (callback) a ogni modifica ai tavoli del negozio; restituisce la funzione per smettere di ascoltare. */
+  watchStoreTables: (storeId: number, onChange: () => void) => () => void;
 }
 
 const RealtimeContext = createContext<RealtimeContextValue>({
@@ -20,6 +22,7 @@ const RealtimeContext = createContext<RealtimeContextValue>({
   setNotifUnread: () => {},
   refreshChatCount: async () => {},
   refreshNotifCount: async () => {},
+  watchStoreTables: () => () => {},
 });
 
 export function useRealtime() {
@@ -36,6 +39,25 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const chatHubRef = useRef<HubConnection | null>(null);
 
   const getToken = useCallback(() => localStorage.getItem('token') || '', []);
+  // Pagine dei tavoli aperte: negozio → funzioni da chiamare quando cambia qualcosa
+  const tableWatchers = useRef(new Map<number, Set<() => void>>());
+
+  const watchStoreTables = useCallback((storeId: number, onChange: () => void) => {
+    const set = tableWatchers.current.get(storeId) ?? new Set<() => void>();
+    const first = set.size === 0;
+    set.add(onChange);
+    tableWatchers.current.set(storeId, set);
+    const conn = notifHubRef.current;
+    if (first && conn?.state === 'Connected') conn.invoke('WatchStoreTables', storeId).catch(() => {});
+    return () => {
+      set.delete(onChange);
+      if (set.size === 0) {
+        tableWatchers.current.delete(storeId);
+        const c = notifHubRef.current;
+        if (c?.state === 'Connected') c.invoke('UnwatchStoreTables', storeId).catch(() => {});
+      }
+    };
+  }, []);
 
   const refreshChatCount = useCallback(async () => {
     try {
@@ -84,12 +106,23 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       refreshNotifCount();
     });
 
+    conn.on('StoreTablesChanged', (storeId: number) => {
+      tableWatchers.current.get(storeId)?.forEach((f) => f());
+    });
+
+    // Dopo la connessione (o una riconnessione) si torna ad ascoltare i tavoli delle pagine aperte
+    const rewatch = () => {
+      tableWatchers.current.forEach((_, storeId) => { conn.invoke('WatchStoreTables', storeId).catch(() => {}); });
+    };
+
     conn.onreconnected(() => {
       refreshNotifCount();
       refreshChatCount();
+      rewatch();
+      tableWatchers.current.forEach((fs) => fs.forEach((f) => f()));
     });
 
-    conn.start().catch((err) =>
+    conn.start().then(rewatch).catch((err) =>
       console.warn('Notification hub failed, falling back to polling:', err)
     );
     notifHubRef.current = conn;
@@ -149,6 +182,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         setNotifUnread,
         refreshChatCount,
         refreshNotifCount,
+        watchStoreTables,
       }}
     >
       {children}

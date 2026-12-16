@@ -137,6 +137,23 @@ public class StoreCardRequestServiceTests : StoreFeatureTestBase
     }
 
     [Fact]
+    public async Task AnyPrintingOfTheSameCard_SatisfiesTheRequest()
+    {
+        var reprint = new CardInfo { Name = "Sol Ring", CardSetId = SolRing.CardSetId, ExternalId = "reprint" };
+        Db.CardInfos.Add(reprint);
+        Db.SaveChanges();
+        await _service.CreateAsync(Store.Id, Mario.Id, SolRing.Id, _now);
+        // Stessa carta, altra edizione: è la stessa richiesta
+        (await _service.CreateAsync(Store.Id, Mario.Id, reprint.Id, _now)).CardInfoId.Should().Be(SolRing.Id);
+
+        Db.Cards.Add(new Card { UserId = Owner.Id, CardInfoId = reprint.Id, Quantity = 1, IsAvailableForTrade = true });
+        Db.SaveChanges();
+        (await _service.SweepAsync(_now)).Should().Be(1);
+        var already = () => _service.CreateAsync(Store.Id, Luca.Id, SolRing.Id, _now);
+        await already.Should().ThrowAsync<StoreCardRequestException>();
+    }
+
+    [Fact]
     public async Task OwnerCannotRequestFromOwnStore()
     {
         var act = () => _service.CreateAsync(Store.Id, Owner.Id, SolRing.Id, _now);

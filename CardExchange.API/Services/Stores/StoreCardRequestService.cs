@@ -13,7 +13,8 @@ namespace CardExchange.API.Services.Stores
     public record StoreCardDemand(int CardInfoId, string Name, string? SetName, string? ImageUrl, int People);
 
     /// <summary>
-    /// "Avvisami quando arriva". La persona chiede al negozio una carta; quando il negozio la rende disponibile
+    /// "Avvisami quando arriva". La persona chiede al negozio una carta (vale qualsiasi edizione: stesso nome, stesso gioco);
+    /// quando il negozio la rende disponibile
     /// (carta in collezione, disponibile allo scambio, con copie non prenotate) parte una notifica e la richiesta si chiude.
     /// Il controllo gira a intervalli (<see cref="StoreBackgroundJobs"/>): vale per ogni modo di caricare le carte
     /// (aggiunta, scanner, importazione, modifica).
@@ -50,12 +51,14 @@ namespace CardExchange.API.Services.Stores
             var store = await _db.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == storeId && s.Status == StoreStatus.Verified)
                 ?? throw new StoreCardRequestException("Negozio non trovato");
             if (store.OwnerId == userId) throw new StoreCardRequestException("Non puoi chiedere una carta al tuo negozio");
-            if (!await _db.CardInfos.AnyAsync(ci => ci.Id == cardInfoId)) throw new StoreCardRequestException("Carta non trovata");
-            if (await Available(store.OwnerId).AnyAsync(c => c.CardInfoId == cardInfoId))
+            var info = await _db.CardInfos.AsNoTracking().Where(ci => ci.Id == cardInfoId)
+                .Select(ci => new { ci.Name, ci.CardSet.GameId }).FirstOrDefaultAsync()
+                ?? throw new StoreCardRequestException("Carta non trovata");
+            if (await Available(store.OwnerId).AnyAsync(c => c.CardInfo.Name == info.Name && c.CardInfo.CardSet.GameId == info.GameId))
                 throw new StoreCardRequestException("Il negozio ha già questa carta disponibile: puoi prenotarla dalla sua scheda");
 
             var existing = await Active(_db.StoreCardRequests, nowUtc)
-                .FirstOrDefaultAsync(r => r.StoreId == storeId && r.UserId == userId && r.CardInfoId == cardInfoId);
+                .FirstOrDefaultAsync(r => r.StoreId == storeId && r.UserId == userId && r.CardInfo.Name == info.Name && r.CardInfo.CardSet.GameId == info.GameId);
             if (existing != null) return existing;
             if (await Active(_db.StoreCardRequests, nowUtc).CountAsync(r => r.StoreId == storeId && r.UserId == userId) >= MaxActivePerStore)
                 throw new StoreCardRequestException($"Puoi avere al massimo {MaxActivePerStore} richieste attive in questo negozio");
@@ -66,13 +69,11 @@ namespace CardExchange.API.Services.Stores
 
             // Quando una carta arriva a 3 persone in attesa, il negozio lo sa (una volta, senza sapere chi sono)
             var people = await Active(_db.StoreCardRequests, nowUtc)
-                .Where(r => r.StoreId == storeId && r.CardInfoId == cardInfoId).Select(r => r.UserId).Distinct().CountAsync();
+                .Where(r => r.StoreId == storeId && r.CardInfo.Name == info.Name && r.CardInfo.CardSet.GameId == info.GameId)
+                .Select(r => r.UserId).Distinct().CountAsync();
             if (people == MinPeopleShown)
-            {
-                var name = await _db.CardInfos.Where(ci => ci.Id == cardInfoId).Select(ci => ci.Name).FirstAsync();
                 await NotifyAsync(store.OwnerId, NotificationType.StoreActivity, "Carta richiesta dai clienti",
-                    $"{MinPeopleShown} persone aspettano {name} da {store.Name}: le avvisiamo noi quando la rendi disponibile.", storeId, "StoreDemand");
-            }
+                    $"{MinPeopleShown} persone aspettano {info.Name} da {store.Name}: le avvisiamo noi quando la rendi disponibile.", storeId, "StoreDemand");
             return request;
         }
 
@@ -103,11 +104,12 @@ namespace CardExchange.API.Services.Stores
         {
             var rows = await Active(_db.StoreCardRequests.AsNoTracking(), nowUtc)
                 .Where(r => r.StoreId == storeId)
-                .Select(r => new { r.CardInfoId, r.UserId })
+                .Select(r => new { r.CardInfoId, r.UserId, r.CardInfo.Name, r.CardInfo.CardSet.GameId })
                 .ToListAsync();
             var totalPeople = rows.Select(r => r.UserId).Distinct().Count();
-            var grouped = rows.GroupBy(r => r.CardInfoId)
-                .Select(g => new { CardInfoId = g.Key, People = g.Select(x => x.UserId).Distinct().Count() })
+            // Stessa carta in edizioni diverse: un'unica riga, con l'edizione chiesta più di recente come immagine
+            var grouped = rows.GroupBy(r => (r.Name, r.GameId))
+                .Select(g => new { CardInfoId = g.Last().CardInfoId, People = g.Select(x => x.UserId).Distinct().Count() })
                 .ToList();
             var shown = grouped.Where(g => g.People >= MinPeopleShown).OrderByDescending(g => g.People).Take(50).ToList();
             var ids = shown.Select(g => g.CardInfoId).ToList();
@@ -129,7 +131,8 @@ namespace CardExchange.API.Services.Stores
         {
             var matches = await Active(_db.StoreCardRequests, nowUtc)
                 .Where(r => r.Store.Status == StoreStatus.Verified
-                    && _db.Cards.Any(c => c.UserId == r.Store.OwnerId && c.CardInfoId == r.CardInfoId && c.IsAvailableForTrade && c.Quantity - c.ReservedQuantity > 0))
+                    && _db.Cards.Any(c => c.UserId == r.Store.OwnerId && c.IsAvailableForTrade && c.Quantity - c.ReservedQuantity > 0
+                        && c.CardInfo.Name == r.CardInfo.Name && c.CardInfo.CardSet.GameId == r.CardInfo.CardSet.GameId))
                 .Include(r => r.Store).Include(r => r.CardInfo)
                 .OrderBy(r => r.Id).Take(500)
                 .ToListAsync(ct);

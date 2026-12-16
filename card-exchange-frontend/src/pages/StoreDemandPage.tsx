@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, BellRing, Download, Loader2, Lock, Target, Users } from 'lucide-react';
-import { stores } from '../api';
-import type { DemandCard, StoreDemand } from '../types';
+import { ArrowLeft, BellRing, Download, Hourglass, Loader2, Lock, Target, Users } from 'lucide-react';
+import { cardRequests, stores } from '../api';
+import type { DemandCard, StoreCardRequestDemand, StoreDemand } from '../types';
 import { useFormat } from '../i18n/format';
 import { apiErrorMessage } from '../utils/apiError';
 import EmptyState from '../components/ui/EmptyState';
@@ -141,8 +141,52 @@ export default function StoreDemandPage() {
         {d.missing.length === 0 ? <p className="mt-1 text-sm text-text-muted">{t('demand.empty')}</p> : <ul className="divide-y divide-border/60">{d.missing.map((c) => row(c, false))}</ul>}
       </section>
 
+      <CardRequestsDemand storeId={Number(id)} />
+
       <p className="text-xs text-text-muted">{t('demand.privacy')}</p>
       <p className="text-[11px] text-text-muted">{t('demand.updated', { when: dateTime(d.computedAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>
     </div>
+  );
+}
+
+/**
+ * "Avvisami quando arriva": carte che i clienti hanno chiesto al negozio e che oggi non ha.
+ * Solo carte chieste da almeno 3 persone, mai chi le ha chieste; le persone vengono avvisate da sole quando la carta arriva.
+ */
+function CardRequestsDemand({ storeId }: { storeId: number }) {
+  const { t } = useTranslation('stores');
+  const [data, setData] = useState<StoreCardRequestDemand | null>(null);
+
+  useEffect(() => {
+    cardRequests.demand(storeId).then(({ data }) => setData(data)).catch(() => setData(null));
+  }, [storeId]);
+
+  if (!data) return null;
+  return (
+    <section className="bg-surface-card rounded-2xl border border-border p-4">
+      <h2 className="text-sm font-semibold text-text flex items-center gap-2"><Hourglass size={15} className="text-primary" /> {t('cardRequests.demandTitle')}</h2>
+      <p className="text-xs text-text-muted">{t('cardRequests.demandHint', { min: data.minPeople })}</p>
+      {data.totalPeople > 0 && <p className="mt-2 text-sm text-text"><strong>{t('cardRequests.demandPeople', { count: data.totalPeople })}</strong></p>}
+      {data.cards.length === 0
+        ? <p className="mt-2 text-sm text-text-muted">{data.hiddenCards > 0 ? t('cardRequests.demandBelow', { count: data.hiddenCards, min: data.minPeople }) : t('cardRequests.demandEmpty')}</p>
+        : (
+          <ul className="divide-y divide-border/60">
+            {data.cards.map((c) => (
+              <li key={c.cardInfoId} className="flex gap-3 py-3">
+                {c.imageUrl
+                  ? <img src={c.imageUrl} alt="" loading="lazy" className="w-12 h-[67px] object-cover rounded-md bg-surface-dark shrink-0" />
+                  : <div className="w-12 h-[67px] rounded-md bg-surface-dark shrink-0" />}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-text truncate">{c.name}</p>
+                  <p className="text-xs text-text-muted truncate">{c.setName}</p>
+                  <p className="text-xs text-text-secondary mt-0.5"><strong className="text-text">{t('cardRequests.waiting', { count: c.people })}</strong></p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      {data.cards.length > 0 && data.hiddenCards > 0 && <p className="mt-1 text-[11px] text-text-muted">{t('cardRequests.demandBelow', { count: data.hiddenCards, min: data.minPeople })}</p>}
+      <p className="mt-2 text-[11px] text-text-muted">{t('cardRequests.demandAuto')}</p>
+    </section>
   );
 }

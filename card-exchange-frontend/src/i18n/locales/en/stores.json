@@ -206,5 +206,28 @@
     "customers_one": "{{count}} customer has it as home store",
     "customers_other": "{{count}} customers have it as home store",
     "customersFew": "Fewer than 3 customers have it as home store"
+  },
+  "cardRequests": {
+    "title": "Can't find a card? Notify me when it arrives",
+    "hint": "Ask {{store}} for it: we'll notify you as soon as it's available.",
+    "ask": "Ask for a card",
+    "added": "Done: we'll let you know when {{store}} has {{name}}.",
+    "failed": "Request failed.",
+    "mine_one": "Your request at this store",
+    "mine_other": "Your {{count}} requests at this store",
+    "cancel": "Cancel the request for {{name}}",
+    "sheetTitle": "Notify me when it arrives",
+    "sheetHint": "Search for the card (in the game selected at the top): any printing counts. We'll notify you as soon as {{store}} makes it available.",
+    "privacy": "The store only sees how many people are waiting for a card, never who. A request lasts 4 months.",
+    "demandTitle": "Cards requested by customers",
+    "demandHint": "Cards customers asked you for with \"Notify me when it arrives\" that you don't have today. Only cards requested by at least {{min}} people are shown.",
+    "demandPeople_one": "1 person is waiting for cards from you",
+    "demandPeople_other": "{{count}} people are waiting for cards from you",
+    "demandBelow_one": "1 more card requested by fewer than {{min}} people",
+    "demandBelow_other": "{{count}} more cards requested by fewer than {{min}} people",
+    "demandEmpty": "No cards requested yet.",
+    "waiting_one": "1 person is waiting for it",
+    "waiting_other": "{{count}} people are waiting for it",
+    "demandAuto": "When you make one of these cards available, whoever asked for it is notified automatically."
   }
 }

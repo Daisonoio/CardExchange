@@ -481,6 +481,32 @@ export const buyList = {
   withdraw: (offerId: number) => client.post(`/buy-offers/${offerId}/withdraw`),
 };
 
+// === "Avvisami quando arriva" ===
+export const cardRequests = {
+  create: (storeId: number, cardInfoId: number) =>
+    client.post<import('../types').StoreCardRequest>(`/stores/${storeId}/card-requests`, { cardInfoId }),
+  mine: (storeId?: number) =>
+    client.get<import('../types').StoreCardRequest[]>('/card-requests/mine', { params: storeId ? { storeId } : undefined }),
+  cancel: (id: number) => client.delete(`/card-requests/${id}`),
+  /** Per il titolare: carte richieste da almeno 3 persone (mai chi ha chiesto) */
+  demand: (storeId: number) => client.get<import('../types').StoreCardRequestDemand>(`/stores/${storeId}/card-requests/demand`),
+};
+
+// === Tavoli da gioco ===
+export const playTables = {
+  day: (storeId: number, date?: string) =>
+    client.get<import('../types').TablesDay>(`/stores/${storeId}/tables`, { params: date ? { date } : undefined }),
+  save: (storeId: number, tables: { id?: number | null; name?: string | null; seats: number }[]) =>
+    client.put<{ id: number; name: string; seats: number }[]>(`/stores/${storeId}/tables`, { tables }),
+  book: (storeId: number, data: { tableId: number; date: string; start: string; durationMinutes: number; gameId?: number | null; format?: string; partySize: number; openToOthers: boolean }) =>
+    client.post<{ id: number }>(`/stores/${storeId}/tables/bookings`, data),
+  join: (bookingId: number) => client.post<{ seatId: number }>(`/tables/bookings/${bookingId}/join`),
+  leave: (bookingId: number) => client.post(`/tables/bookings/${bookingId}/leave`),
+  cancel: (bookingId: number) => client.post(`/tables/bookings/${bookingId}/cancel`),
+  decide: (seatId: number, accept: boolean) => client.post(`/tables/seats/${seatId}/decide`, { accept }),
+  mine: () => client.get<import('../types').MyTableBooking[]>('/tables/mine'),
+};
+
 export const reservations = {
   storeCards: (storeId: number, params?: { q?: string; gameId?: number; page?: number; pageSize?: number; wanted?: boolean }) =>
     client.get<import('../types').StoreCardsPage>(`/stores/${storeId}/cards`, { params }),

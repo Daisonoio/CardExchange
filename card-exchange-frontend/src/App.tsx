@@ -58,6 +58,8 @@ const LoyaltyPage = lazyPage(() => import('./pages/LoyaltyPage'));
 const StoreLoyaltyPage = lazyPage(() => import('./pages/StoreLoyaltyPage'));
 const StoreEarningsPage = lazyPage(() => import('./pages/StoreEarningsPage'));
 const StoreReservationsPage = lazyPage(() => import('./pages/StoreReservationsPage'));
+const StoreTablesPage = lazyPage(() => import('./pages/StoreTablesPage'));
+const MyTablesPage = lazyPage(() => import('./pages/MyTablesPage'));
 const NotificationsGuidePage = lazyPage(() => import('./pages/NotificationsGuidePage'));
 const LivePage = lazyPage(() => import('./pages/LivePage'));
 const QrPage = lazyPage(() => import('./pages/QrPage'));
@@ -143,6 +145,8 @@ export default function App() {
               <Route path="/stores/:id/results" element={<StoreResultsPage />} />
               <Route path="/stores/:id/demand" element={<StoreDemandPage />} />
               <Route path="/stores/:id/reservations" element={<StoreReservationsPage />} />
+              <Route path="/stores/:id/tables" element={<StoreTablesPage />} />
+              <Route path="/tables" element={<MyTablesPage />} />
               <Route path="/reservations" element={<ReservationsPage />} />
               <Route path="/stores/:id/buylist" element={<StoreBuyListPage />} />
               <Route path="/sell" element={<SellPage />} />

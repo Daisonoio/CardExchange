@@ -47,6 +47,21 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   cambia di almeno il 10% e almeno 1 € (`ReservationService.CheckPriceDriftAsync`), cliente e negozio vengono avvisati una volta. Pagina "Ordini" del negozio (`/stores/:id/reservations`): ordini per cliente,
   carte più richieste, offerta e riscatto dei codici. Imbuto di "Completa lo scambio": proposte (`StoreFillerShown`), aggiunte, ritirate, con valore in euro.
 
+## Avvisami quando arriva e tavoli da gioco
+- "Avvisami quando arriva" (`StoreCardRequestService`, scheda del negozio): il collezionista chiede a un negozio una carta che oggi non ha
+  (vale qualsiasi edizione: stesso nome e stesso gioco); appena il negozio la rende disponibile (in collezione, disponibile allo scambio,
+  copie non prenotate) arriva una notifica, una sola, e la richiesta si chiude. Controllo ogni 2 minuti (`StoreBackgroundJobs`), per ogni modo
+  di caricare le carte. Richieste valide 120 giorni, al massimo 30 per persona e negozio. Il negozio vede in "Domanda locale" solo le carte
+  chieste da almeno 3 persone, mai chi le ha chieste, e riceve un avviso quando una carta arriva a 3.
+- Tavoli da gioco (`PlayTableService`, `/stores/:id/tables`, "I miei tavoli" in `/tables`): il negozio (verificato, funzione `Reservations`)
+  indica tavoli e posti; i collezionisti prenotano una fascia oraria (a quarti d'ora, da 30 minuti a 6 ore, fino a 14 giorni, al massimo 3 in
+  programma) indicando quante persone portano e se accettano altri giocatori. Gli altri chiedono di unirsi ai posti liberi; chi ha prenotato
+  accetta o rifiuta, senza risposta la richiesta è accettata dopo un'ora o all'inizio della partita se prima (le richieste in attesa tengono il posto).
+  La pagina si aggiorna in tempo reale (gruppo SignalR `store_tables_{id}` su `NotificationHub`, più un controllo ogni minuto).
+  Chi è al tavolo lo vedono solo chi ha prenotato e il negozio; chi si unisce vede chi ha prenotato solo una volta accettato.
+  Minorenni ed età non indicata: tavoli solo tra le 9 e le 20; utenti bloccati non si uniscono (motivo generico); nel formato niente contatti o link.
+  Il negozio può annullare una prenotazione (tutti avvisati). Nessun pagamento nell'app: il tavolo segue le regole del negozio.
+
 ## Esito degli scambi
 - Scambio accettato: dopo 48 ore (o 2 ore dopo l'appuntamento confermato, se più tardi) a ogni apertura del sito un popup chiede
   a chi non ha ancora confermato se è avvenuto (`TradeOutcomeRules`, `TradeOutcomesController`); i popup si accodano.

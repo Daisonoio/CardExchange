@@ -206,5 +206,28 @@
     "customers_one": "{{count}} cliente lo ha come negozio di casa",
     "customers_other": "{{count}} clienti lo hanno come negozio di casa",
     "customersFew": "Meno di 3 clienti lo hanno come negozio di casa"
+  },
+  "cardRequests": {
+    "title": "Non trovi una carta? Avvisami quando arriva",
+    "hint": "Chiedila a {{store}}: ti mandiamo una notifica appena è disponibile.",
+    "ask": "Chiedi una carta",
+    "added": "Fatto: ti avvisiamo quando {{store}} avrà {{name}}.",
+    "failed": "Richiesta non riuscita.",
+    "mine_one": "La tua richiesta in questo negozio",
+    "mine_other": "Le tue {{count}} richieste in questo negozio",
+    "cancel": "Annulla la richiesta di {{name}}",
+    "sheetTitle": "Avvisami quando arriva",
+    "sheetHint": "Cerca la carta (nel gioco scelto in alto): vale qualsiasi edizione. Ti avvisiamo appena {{store}} la rende disponibile.",
+    "privacy": "Il negozio vede solo quante persone aspettano una carta, mai chi. La richiesta vale 4 mesi.",
+    "demandTitle": "Carte richieste dai clienti",
+    "demandHint": "Carte che i clienti ti hanno chiesto con \"Avvisami quando arriva\" e che oggi non hai. Si mostrano solo quelle chieste da almeno {{min}} persone.",
+    "demandPeople_one": "1 persona aspetta carte da te",
+    "demandPeople_other": "{{count}} persone aspettano carte da te",
+    "demandBelow_one": "1 altra carta richiesta da meno di {{min}} persone",
+    "demandBelow_other": "{{count}} altre carte richieste da meno di {{min}} persone",
+    "demandEmpty": "Nessuna carta richiesta per ora.",
+    "waiting_one": "1 persona la aspetta",
+    "waiting_other": "{{count}} persone la aspettano",
+    "demandAuto": "Quando rendi disponibile una di queste carte, chi l'ha chiesta riceve una notifica in automatico."
   }
 }

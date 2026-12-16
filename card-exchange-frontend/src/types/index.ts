@@ -1246,3 +1246,85 @@ export interface BuyOrderForMe {
   myCards: { id: number; condition: CardCondition; language?: string | null; finish: CardFinish; available: number }[];
   myOffer?: { id: number; quantity: number; status: BuyOfferForStore['status']; dropOffBy?: string | null; storeNote?: string | null } | null;
 }
+
+// === "Avvisami quando arriva" ===
+export interface StoreCardRequest {
+  id: number;
+  storeId: number;
+  storeName?: string | null;
+  cardInfoId: number;
+  cardName?: string | null;
+  setName?: string | null;
+  imageUrl?: string | null;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface StoreCardRequestDemand {
+  minPeople: number;
+  /** Persone in attesa in totale (0 se meno di 3) */
+  totalPeople: number;
+  /** Carte richieste da meno di 3 persone: non si mostrano */
+  hiddenCards: number;
+  cards: { cardInfoId: number; name: string; setName?: string | null; imageUrl?: string | null; people: number }[];
+}
+
+// === Tavoli da gioco ===
+export type TableSeatStatus = 'Pending' | 'Accepted' | 'Rejected' | 'Left';
+
+export interface TableSeat {
+  id: number;
+  username: string;
+  status: TableSeatStatus;
+  requestedAt: string;
+  autoAcceptAt?: string | null;
+  autoAccepted: boolean;
+}
+
+export interface TableBooking {
+  id: number;
+  tableId: number;
+  startsAt: string;
+  endsAt: string;
+  format?: string | null;
+  gameId?: number | null;
+  gameName?: string | null;
+  partySize: number;
+  /** Posti occupati: chi ha prenotato con il suo gruppo più le richieste in attesa o accettate */
+  taken: number;
+  freeSeats: number;
+  openToOthers: boolean;
+  status: string;
+  isHost: boolean;
+  /** Visibile a chi ha prenotato, al negozio e a chi è stato accettato */
+  hostUsername?: string | null;
+  mySeatStatus?: TableSeatStatus | null;
+  mySeatId?: number | null;
+  myAutoAcceptAt?: string | null;
+  /** Solo per chi ha prenotato e per il negozio */
+  seats?: TableSeat[] | null;
+}
+
+export interface PlayTableDay {
+  id: number;
+  name: string;
+  seats: number;
+  bookings: TableBooking[];
+}
+
+export interface TablesDay {
+  storeId: number;
+  storeName: string;
+  isOwner: boolean;
+  canBook: boolean;
+  date: string;
+  tables: PlayTableDay[];
+}
+
+export interface MyTableBooking {
+  storeId: number;
+  storeName: string;
+  tableId: number;
+  tableName: string;
+  booking: TableBooking;
+}

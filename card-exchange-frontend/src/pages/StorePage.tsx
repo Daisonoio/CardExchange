@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowLeftRight, BarChart3, CalendarDays, PackageCheck, PiggyBank, ShoppingCart, Target, Clock, Globe, Instagram, Loader2, MapPin, Phone, QrCode, Radio, ShieldCheck, Sparkles, Stamp } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, BarChart3, CalendarDays, PackageCheck, PiggyBank, ShoppingCart, Target, Clock, Globe, Instagram, Loader2, MapPin, Phone, QrCode, Radio, ShieldCheck, Sparkles, Stamp, Dices } from 'lucide-react';
 import { events, loyalty, stores, type LoyaltyInfo } from '../api';
 import type { CardEvent, Store } from '../types';
 import { EVENT_TYPE_LABELS } from '../types';
@@ -18,6 +18,8 @@ import { HomeStoreToggle } from '../components/stores/HomeStore';
 import { PlanTag } from '../components/ui/Gate';
 import { useEntitlements } from '../hooks/useEntitlements';
 import BackButton from '../components/ui/BackButton';
+import StoreCardRequests from '../components/stores/StoreCardRequests';
+import StoreTablesEntry from '../components/stores/StoreTablesEntry';
 
 const STATUS_LABEL: Record<Store['status'], { textKey: string; cls: string }> = {
   Pending: { textKey: 'page.status.Pending', cls: 'bg-amber-50 text-amber-700' },
@@ -107,6 +109,8 @@ export default function StorePage() {
 
       {!store.isOwner && store.status === 'Verified' && <HomeStoreToggle storeId={store.id} />}
 
+      {!store.isOwner && store.status === 'Verified' && <StoreTablesEntry storeId={store.id} />}
+
       {store.isOwner && store.status === 'Verified' && storeMeetups && (
         <div className="p-3 rounded-xl bg-surface-card border border-border">
           <p className="text-sm font-semibold text-text flex items-center gap-1.5"><ArrowLeftRight size={16} className="text-primary" /> {t('page.meetups.title')}</p>
@@ -184,6 +188,16 @@ export default function StorePage() {
         </Link>
       )}
 
+      {store.isOwner && store.status === 'Verified' && (paidPlans || has('Reservations')) && (
+        <Link to={`/stores/${store.id}/tables`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
+          <Dices size={18} className="shrink-0 text-primary" />
+          <span className="min-w-0">
+            <strong className="block text-sm text-text">{t('tables:entry.ownerTitle')}</strong>
+            <span className="text-xs text-text-secondary">{t('tables:entry.ownerHint')}</span>
+          </span>
+        </Link>
+      )}
+
       {store.isOwner && store.status === 'Verified' && (paidPlans || has('LocalDemand')) && (
         <Link to={`/stores/${store.id}/demand`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
           <Target size={18} className="shrink-0 text-primary" />
@@ -250,6 +264,8 @@ export default function StorePage() {
       )}
 
       {store.status === 'Verified' && <StoreCardsSection storeId={store.id} isOwner={store.isOwner} wantedOnly={wantedOnly} onWantedOnlyChange={setWantedOnly} />}
+
+      {!store.isOwner && store.status === 'Verified' && <StoreCardRequests storeId={store.id} storeName={store.name} />}
 
       {!store.isOwner && gameNames.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

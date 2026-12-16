@@ -16,6 +16,8 @@ import {
   type LucideIcon,
   Stamp,
   Megaphone,
+  BellRing,
+  Dices,
 } from 'lucide-react';
 import i18n from '../../i18n';
 
@@ -65,6 +67,18 @@ export const notificationRegistry: Record<string, NotificationTypeConfig> = {
     icon: MapPin,
     color: 'text-primary bg-primary/10',
     get label() { return i18n.t('notifications:types.FollowedNearby'); },
+    category: 'social',
+  },
+  CardArrived: {
+    icon: BellRing,
+    color: 'text-green-600 bg-green-50',
+    get label() { return i18n.t('notifications:types.CardArrived'); },
+    category: 'collection',
+  },
+  PlayTables: {
+    icon: Dices,
+    color: 'text-primary bg-primary/10',
+    get label() { return i18n.t('notifications:types.PlayTables'); },
     category: 'social',
   },
   StoreOffer: {

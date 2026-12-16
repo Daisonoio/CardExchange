@@ -29,7 +29,9 @@
     "EventUpdate": "Event registrations",
     "StoreOffer": "Offers from nearby stores",
     "Loyalty": "Loyalty cards",
-    "Sponsored": "Offers from nearby stores and sellers"
+    "Sponsored": "Offers from nearby stores and sellers",
+    "CardArrived": "Requested cards arrived at the store",
+    "PlayTables": "Play tables"
   },
   "center": {
     "title": "Notifications",
