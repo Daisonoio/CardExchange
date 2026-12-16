@@ -20,7 +20,9 @@ namespace CardExchange.API.Services.Notifications.Handlers
             NotificationType.EventUpdate,
             NotificationType.StoreOffer,
             NotificationType.Loyalty,
-            NotificationType.Sponsored
+            NotificationType.Sponsored,
+            NotificationType.CardArrived,
+            NotificationType.PlayTables
         };
 
         public NotificationPayload BuildPayload(NotificationType type, Dictionary<string, object> parameters)

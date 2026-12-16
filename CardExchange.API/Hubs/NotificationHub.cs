@@ -36,6 +36,13 @@ namespace CardExchange.API.Hubs
             await base.OnDisconnectedAsync(exception);
         }
 
+        /// <summary>Tavoli da gioco di un negozio: chi guarda la pagina riceve "StoreTablesChanged" a ogni modifica.</summary>
+        public Task WatchStoreTables(int storeId) =>
+            storeId > 0 ? Groups.AddToGroupAsync(Context.ConnectionId, CardExchange.API.Services.Stores.PlayTableService.GroupName(storeId)) : Task.CompletedTask;
+
+        public Task UnwatchStoreTables(int storeId) =>
+            storeId > 0 ? Groups.RemoveFromGroupAsync(Context.ConnectionId, CardExchange.API.Services.Stores.PlayTableService.GroupName(storeId)) : Task.CompletedTask;
+
         private int GetUserId()
         {
             var claim = Context.User?.FindFirst(ClaimTypes.NameIdentifier);

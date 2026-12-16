@@ -42,6 +42,10 @@ namespace CardExchange.Infrastructure.Data
         public DbSet<UserActiveDay> UserActiveDays { get; set; }
         public DbSet<StoreDemandSnapshot> StoreDemandSnapshots { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<StoreCardRequest> StoreCardRequests { get; set; }
+        public DbSet<PlayTable> PlayTables { get; set; }
+        public DbSet<TableBooking> TableBookings { get; set; }
+        public DbSet<TableBookingSeat> TableBookingSeats { get; set; }
         public DbSet<TraderOfferCode> TraderOfferCodes { get; set; }
         public DbSet<CatalogSyncRun> CatalogSyncRuns { get; set; }
         public DbSet<CardImageFingerprint> CardImageFingerprints { get; set; }
@@ -436,6 +440,44 @@ namespace CardExchange.Infrastructure.Data
             {
                 entity.HasIndex(a => new { a.StoreId, a.UserId, a.SentAt });
                 entity.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // "Avvisami quando arriva"
+            modelBuilder.Entity<StoreCardRequest>(entity =>
+            {
+                entity.HasIndex(r => new { r.StoreId, r.CardInfoId });
+                entity.HasIndex(r => new { r.UserId, r.StoreId });
+                entity.HasIndex(r => new { r.NotifiedAt, r.CancelledAt, r.ExpiresAt });
+                entity.HasOne(r => r.Store).WithMany().HasForeignKey(r => r.StoreId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(r => r.User).WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(r => r.CardInfo).WithMany().HasForeignKey(r => r.CardInfoId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Tavoli da gioco
+            modelBuilder.Entity<PlayTable>(entity =>
+            {
+                entity.Property(t => t.Name).HasMaxLength(40).IsRequired();
+                entity.HasIndex(t => new { t.StoreId, t.IsActive });
+                entity.HasOne(t => t.Store).WithMany().HasForeignKey(t => t.StoreId).OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<TableBooking>(entity =>
+            {
+                entity.Property(b => b.Format).HasMaxLength(60);
+                entity.HasIndex(b => new { b.StoreId, b.StartsAt });
+                entity.HasIndex(b => new { b.TableId, b.Status, b.StartsAt });
+                entity.HasIndex(b => new { b.HostId, b.Status });
+                entity.HasOne(b => b.Store).WithMany().HasForeignKey(b => b.StoreId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(b => b.Table).WithMany().HasForeignKey(b => b.TableId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(b => b.Host).WithMany().HasForeignKey(b => b.HostId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(b => b.Game).WithMany().HasForeignKey(b => b.GameId).OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<TableBookingSeat>(entity =>
+            {
+                entity.HasIndex(s => new { s.BookingId, s.Status });
+                entity.HasIndex(s => new { s.UserId, s.Status });
+                entity.HasIndex(s => new { s.Status, s.CreatedAt });
+                entity.HasOne(s => s.Booking).WithMany(b => b.Seats).HasForeignKey(s => s.BookingId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(s => s.User).WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<Reservation>(entity =>

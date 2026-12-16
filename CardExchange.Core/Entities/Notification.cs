@@ -35,7 +35,11 @@ namespace CardExchange.Core.Entities
         /// <summary>Tessera fedeltà: timbro ricevuto, premio pronto.</summary>
         Loyalty = 22,
         /// <summary>Proposte sponsorizzate di negozi e venditori vicini (disattivabile).</summary>
-        Sponsored = 23
+        Sponsored = 23,
+        /// <summary>"Avvisami quando arriva": la carta chiesta è arrivata nel negozio.</summary>
+        CardArrived = 24,
+        /// <summary>Tavoli da gioco: richieste di unirsi, accettazioni, annullamenti.</summary>
+        PlayTables = 25
     }
 
     public class Notification : BaseEntity
