@@ -373,6 +373,7 @@ namespace CardExchange.API.Controllers
         /// e salva solo che la persona è arrivata (mai le coordinate). Se l'incontro è in un negozio, conta come presenza verificata.
         /// </summary>
         [HttpPost("{meetupId:int}/arrived")]
+        [CardExchange.API.Services.Metrics.TrackFeature("meetup.arrived")]
         public async Task<ActionResult<MeetupDto>> Arrived(int tradeOfferId, int meetupId, [FromBody] ArrivedRequest request)
         {
             var (offer, error) = await LoadOfferForParticipantAsync(tradeOfferId);

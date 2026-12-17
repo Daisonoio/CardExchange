@@ -27,9 +27,12 @@ namespace CardExchange.API.Services.Stores
         private readonly EmailSettings _emailSettings;
         private readonly ILogger<StoreMonthlyReports> _logger;
 
+        private readonly StoreTips? _tips;
+
         public StoreMonthlyReports(ApplicationDbContext db, StoreStatsService stats, INotificationService notifications, IEmailSender email,
-            IOptions<EmailSettings> emailSettings, ILogger<StoreMonthlyReports> logger)
+            IOptions<EmailSettings> emailSettings, ILogger<StoreMonthlyReports> logger, StoreTips? tips = null)
         {
+            _tips = tips;
             _db = db;
             _stats = stats;
             _notifications = notifications;
@@ -110,6 +113,18 @@ namespace CardExchange.API.Services.Stores
                 && c.Status != CommissionStatus.Reversed).Select(c => c.AmountEur).ToListAsync(ct);
             if (commissions.Count > 0)
                 lines.Add($"{commissions.Sum():0.00} € di commissioni dal Premium dei tuoi clienti");
+            // Il consiglio del mese: la funzione che serve adesso, con il motivo in numeri
+            if (_tips != null)
+            {
+                try
+                {
+                    if (await _tips.TopAsync(store, DateTime.UtcNow, ct) is { } tip) lines.Add($"Il consiglio del mese: {tip.Title}. {tip.Body}");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Consiglio del mese non calcolato per il negozio {StoreId}", store.Id);
+                }
+            }
             var link = $"{_emailSettings.FrontendBaseUrl.TrimEnd('/')}/stores/{store.Id}/results";
             await _notifications.SendAsync(store.OwnerId, NotificationType.StoreActivity, $"Il tuo mese a {monthName}: {store.Name}",
                 Headline(s) + ". " + string.Join(" · ", lines), store.Id, "StoreReport");

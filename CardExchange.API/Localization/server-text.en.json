@@ -762,5 +762,20 @@
   "Nel formato non si possono inserire contatti o link.": "Contacts or links aren't allowed in the format.",
   "Testo non consentito.": "Text not allowed.",
   "Si possono vedere i tavoli da oggi a {n} giorni": "Tables can be viewed from today up to {n} days ahead",
-  "Data o orario non validi": "Invalid date or time"
+  "Data o orario non validi": "Invalid date or time",
+  "{n} persone aspettano {0}": "{n} people are waiting for {0}",
+  "Caricala tra le carte disponibili: le avvisiamo noi appena c'è, e vengono a prenderla da te.": "Add it to your available cards: we'll let them know as soon as it's there, and they'll come and get it from you.",
+  "Porta sul tuo sito le carte che hai": "Bring your cards to your website",
+  "Crea la vetrina e incollala nel tuo sito: chi lo visita prenota le carte e le ritira da te.": "Create the showcase and paste it into your website: visitors reserve the cards and pick them up at your store.",
+  "Crea la vetrina e incollala nel tuo sito: chi lo visita prenota le carte e le ritira da te. Nell'ultimo mese {n} persone hanno visto la tua scheda.": "Create the showcase and paste it into your website: visitors reserve the cards and pick them up at your store. In the last month {n} people viewed your store page.",
+  "Metti le tue carte in vetrina": "Put your cards in a showcase",
+  "Hai {n} carte disponibili: scegline fino a 20 da mostrare su Instagram e WhatsApp, chi le vede le prenota da te.": "You have {n} available cards: pick up to 20 to show on Instagram and WhatsApp, and whoever sees them reserves them at your store.",
+  "Hai {n} carte disponibili: scegline fino a 20 da mostrare su Instagram e WhatsApp, chi le vede le prenota da te. Nell'ultimo mese {m} persone hanno visto la tua scheda.": "You have {n} available cards: pick up to 20 to show on Instagram and WhatsApp, and whoever sees them reserves them at your store. In the last month {m} people viewed your store page.",
+  "Nell'ultimo mese {n} scambi si sono fissati da te": "In the last month {n} trades were set at your store",
+  "Offri uno sconto a chi viene a scambiare: è il modo più semplice per trasformare la visita in un acquisto.": "Offer a discount to people coming to trade: it's the simplest way to turn a visit into a purchase.",
+  "Organizzi eventi: indica i tavoli da gioco": "You run events: set up your play tables",
+  "Tra un torneo e l'altro i clienti prenotano i tavoli da soli e si uniscono alle partite con posti liberi.": "Between tournaments, customers book tables on their own and join games with free seats.",
+  "Hai {n} carte disponibili": "You have {n} available cards",
+  "Con almeno 20 carte compari più spesso nelle ricerche della zona e nei suggerimenti per completare gli scambi.": "With at least 20 cards you show up more often in local searches and in suggestions to complete trades.",
+  "Il consiglio del mese: {0}. {1}": "Tip of the month: {0}. {1}"
 }

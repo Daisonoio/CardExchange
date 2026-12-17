@@ -24,6 +24,7 @@ namespace CardExchange.API.Controllers
         /// Trova match intelligenti per scambi basati su wishlist bidirezionale e vicinanza
         /// </summary>
         [HttpGet]
+        [CardExchange.API.Services.Metrics.TrackFeature("matchmaking.view")]
         public async Task<ActionResult> GetMatches(
             [FromQuery] int? radiusKm = null,
             [FromQuery] double? latitude = null,

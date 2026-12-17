@@ -1294,6 +1294,38 @@ namespace CardExchange.Infrastructure.Migrations
                     b.ToTable("FavoriteCards");
                 });
 
+            modelBuilder.Entity("CardExchange.Core.Entities.FeatureUsage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Feature")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Feature", "Day");
+
+                    b.HasIndex("Day", "Feature", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("FeatureUsages");
+                });
+
             modelBuilder.Entity("CardExchange.Core.Entities.Follow", b =>
                 {
                     b.Property<int>("Id")
@@ -3531,6 +3563,32 @@ namespace CardExchange.Infrastructure.Migrations
                     b.HasIndex("UserId", "SentAt");
 
                     b.ToTable("StoreStockAlerts");
+                });
+
+            modelBuilder.Entity("CardExchange.Core.Entities.StoreTipSent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TipKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId", "SentAt");
+
+                    b.ToTable("StoreTipsSent");
                 });
 
             modelBuilder.Entity("CardExchange.Core.Entities.SubscriptionPlan", b =>

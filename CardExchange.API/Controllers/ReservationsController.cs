@@ -98,6 +98,7 @@ namespace CardExchange.API.Controllers
         }
 
         [HttpPost("api/stores/{storeId:int}/reservations")]
+        [CardExchange.API.Services.Metrics.TrackFeature("reservation.create")]
         public async Task<IActionResult> Create(int storeId, [FromBody] CreateReservationRequest request)
         {
             try
@@ -146,6 +147,7 @@ namespace CardExchange.API.Controllers
 
         /// <summary>Conferma; il negozio può indicare il prezzo che chiederà in cassa (il cliente viene avvisato se cambia).</summary>
         [HttpPost("api/reservations/{id:int}/confirm")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.reservation.confirm")]
         public Task<IActionResult> Confirm(int id, [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] PriceRequest? request = null) =>
             Act(id, () => _reservations.ConfirmAsync(id, CurrentUserId(), DateTime.UtcNow, request?.PriceEur));
 
@@ -164,6 +166,7 @@ namespace CardExchange.API.Controllers
 
         /// <summary>Il negozio chiude la prenotazione senza codice: ritirata o non ritirata (anche dal popup di quelle scadute).</summary>
         [HttpPost("api/reservations/{id:int}/close")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.reservation.close")]
         public Task<IActionResult> Close(int id, [FromBody] CloseRequest request) => Act(id, async () =>
         {
             var r = await _reservations.CloseByStoreAsync(id, CurrentUserId(), request.PickedUp, DateTime.UtcNow);

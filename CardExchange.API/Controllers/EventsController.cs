@@ -405,6 +405,7 @@ namespace CardExchange.API.Controllers
         /// Crea un nuovo evento di scambio
         /// </summary>
         [HttpPost]
+        [CardExchange.API.Services.Metrics.TrackFeature("event.create")]
         public async Task<ActionResult<EventDto>> CreateEvent([FromBody] CreateEventRequest request)
         {
             try
@@ -595,6 +596,7 @@ namespace CardExchange.API.Controllers
         /// Partecipa a un evento (RSVP)
         /// </summary>
         [HttpPost("{id}/join")]
+        [CardExchange.API.Services.Metrics.TrackFeature("event.join")]
         public async Task<ActionResult> JoinEvent(int id, [FromServices] EventRegistrations registrations)
         {
             var userId = GetCurrentUserId();

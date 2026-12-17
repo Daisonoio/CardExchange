@@ -24,7 +24,8 @@ namespace CardExchange.API.Controllers
         public StoreDashboardController(ApplicationDbContext context) => _context = context;
 
         [HttpGet("api/stores/{id:int}/dashboard")]
-        public async Task<IActionResult> Get(int id)
+        [CardExchange.API.Services.Metrics.TrackFeature("store.dashboard")]
+        public async Task<IActionResult> Get(int id, [FromServices] CardExchange.API.Services.Stores.StoreTips? tips = null)
         {
             var store = await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
             if (store == null) return NotFound(new { message = "Negozio non trovato" });
@@ -68,7 +69,8 @@ namespace CardExchange.API.Controllers
                 events = await _context.Events.AsNoTracking().AnyAsync(e => e.StoreId == id),
                 hasWebsite = !string.IsNullOrWhiteSpace(store.Website)
             };
-            return Ok(new { today, setup });
+            var advice = tips == null ? new List<CardExchange.API.Services.Stores.StoreTip>() : await tips.ForStoreAsync(store, now);
+            return Ok(new { today, setup, tips = advice.Take(3).Select(t => new { t.Key, t.Title, t.Body, t.Path }) });
         }
     }
 }

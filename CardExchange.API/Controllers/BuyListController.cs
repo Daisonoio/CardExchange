@@ -71,6 +71,7 @@ namespace CardExchange.API.Controllers
         }
 
         [HttpPost("api/stores/{storeId:int}/buy-orders")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.buylist.add")]
         public async Task<IActionResult> Create(int storeId, [FromBody] BuyOrderRequest request)
         {
             var (store, error) = await OwnStoreAsync(storeId);

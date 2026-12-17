@@ -9,6 +9,9 @@ namespace CardExchange.API.Services.Stores
         private readonly IServiceScopeFactory _scopes;
         private readonly IConfiguration _configuration;
         private readonly ILogger<StoreBackgroundJobs> _logger;
+        /// <summary>Ora (italiana) da cui partono i consigli del giorno; il giorno in cui sono già partiti.</summary>
+        public const int TipsHour = 10, TipsUntilHour = 19;
+        private DateOnly? _tipsDay;
 
         public StoreBackgroundJobs(IServiceScopeFactory scopes, IConfiguration configuration, ILogger<StoreBackgroundJobs> logger)
         {
@@ -48,6 +51,22 @@ namespace CardExchange.API.Services.Stores
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 _logger.LogError(ex, "Accettazione automatica delle richieste ai tavoli non riuscita");
+            }
+            // Consigli ai negozi: una volta al giorno, alle 10 (mai di notte)
+            var local = TimeZoneInfo.ConvertTimeFromUtc(now, CardExchange.Core.Rules.TimeZones.Italy);
+            var today = DateOnly.FromDateTime(local);
+            if (local.Hour >= TipsHour && local.Hour < TipsUntilHour && _tipsDay != today)
+            {
+                _tipsDay = today;
+                try
+                {
+                    var tips = await scope.ServiceProvider.GetRequiredService<StoreTips>().NotifyAsync(now, ct);
+                    if (tips > 0) _logger.LogInformation("Consigli ai negozi: {Count} notifiche", tips);
+                }
+                catch (Exception ex) when (!ct.IsCancellationRequested)
+                {
+                    _logger.LogError(ex, "Consigli ai negozi non inviati");
+                }
             }
             if (!includeRequests) return;
             try

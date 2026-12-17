@@ -148,6 +148,7 @@ namespace CardExchange.API.Controllers
         /// Invia un messaggio (con check limiti free tier)
         /// </summary>
         [HttpPost("send")]
+        [CardExchange.API.Services.Metrics.TrackFeature("chat.send")]
         public async Task<IActionResult> SendMessage([FromBody] SendMessageRequest request)
         {
             var userId = GetCurrentUserId();

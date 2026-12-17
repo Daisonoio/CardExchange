@@ -476,6 +476,7 @@ namespace CardExchange.API.Controllers
         /// Solo proprietario e moderatori.
         /// </summary>
         [HttpGet("api/stores/{id:int}/reports")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.results")]
         public async Task<IActionResult> Reports(int id, [FromServices] StoreStatsService stats)
         {
             var store = await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
@@ -522,6 +523,7 @@ namespace CardExchange.API.Controllers
         /// (o subito, se l'ultimo calcolo ha più di 6 ore).
         /// </summary>
         [HttpGet("api/stores/{id:int}/demand")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.demand")]
         public async Task<IActionResult> Demand(int id, [FromServices] StoreDemandService demand)
         {
             var (store, error) = await DemandAccessAsync(id);
@@ -582,6 +584,7 @@ namespace CardExchange.API.Controllers
         /// è il caso di chi, già iscritto, inquadra il QR di un negozio.
         /// </summary>
         [HttpPut("api/stores/{id:int}/home")]
+        [CardExchange.API.Services.Metrics.TrackFeature("homeStore.set")]
         public async Task<IActionResult> SetHomeStore(int id, [FromQuery] bool onlyIfUnset = false)
         {
             var store = await _context.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id && s.Status == StoreStatus.Verified);

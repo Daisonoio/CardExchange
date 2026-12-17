@@ -241,6 +241,10 @@ builder.Services.AddScoped<CardExchange.API.Services.Stores.ReservationService>(
 builder.Services.AddScoped<CardExchange.API.Services.Stores.StoreCardRequestService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.PlayTableService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.StoreShowcaseService>();
+builder.Services.AddScoped<CardExchange.API.Services.Stores.StoreTips>();
+builder.Services.AddSingleton<CardExchange.API.Services.Metrics.FeatureUsageRecorder>();
+builder.Services.AddHostedService<CardExchange.API.Services.Metrics.FeatureUsageWriter>();
+builder.Services.AddScoped<CardExchange.API.Services.Metrics.FeatureUsageReport>();
 builder.Services.AddHostedService<CardExchange.API.Services.Stores.StoreBackgroundJobs>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.TraderOfferService>();
 builder.Services.AddScoped<CardExchange.API.Services.Stores.BuyListService>();

@@ -47,6 +47,7 @@ namespace CardExchange.API.Controllers
         }
 
         [HttpPut("api/stores/{storeId:int}/trader-offer")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.offer.save")]
         public async Task<IActionResult> Set(int storeId, [FromBody] SetOfferRequest request)
         {
             try
@@ -59,6 +60,7 @@ namespace CardExchange.API.Controllers
         }
 
         [HttpPost("api/stores/{storeId:int}/trader-offer/redeem")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.offer.redeem")]
         public async Task<IActionResult> Redeem(int storeId, [FromBody] RedeemRequest request)
         {
             try

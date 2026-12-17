@@ -36,6 +36,7 @@ namespace CardExchange.API.Controllers
             Ok(new { cards = await _index.CountAsync(gameId, ct), version = CardFingerprint.Version });
 
         [HttpPost("api/scan/match")]
+        [CardExchange.API.Services.Metrics.TrackFeature("cards.scan")]
         public async Task<IActionResult> Match([FromBody] MatchRequest request, CancellationToken ct)
         {
             var vectors = new List<sbyte[]>();

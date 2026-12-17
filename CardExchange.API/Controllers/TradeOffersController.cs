@@ -94,6 +94,7 @@ namespace CardExchange.API.Controllers
         /// Crea una nuova offerta di scambio
         /// </summary>
         [HttpPost]
+        [CardExchange.API.Services.Metrics.TrackFeature("trade.propose")]
         public async Task<IActionResult> CreateOffer([FromBody] CreateTradeOfferRequest request, [FromServices] CardExchange.API.Services.Trades.TradeStoreFillers? fillers = null)
         {
             var userId = GetCurrentUserId();
@@ -387,6 +388,7 @@ namespace CardExchange.API.Controllers
         /// </summary>
         /// <remarks>Luogo e data dell'incontro sono obbligatori: l'accettazione crea anche la proposta di appuntamento.</remarks>
         [HttpPost("{id}/accept")]
+        [CardExchange.API.Services.Metrics.TrackFeature("trade.accept")]
         public async Task<IActionResult> AcceptOffer(int id, [FromBody] AcceptOfferRequest? request = null)
         {
             var userId = GetCurrentUserId();

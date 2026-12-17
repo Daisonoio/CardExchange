@@ -284,6 +284,7 @@ namespace CardExchange.API.Controllers
         /// Aggiunge una carta alla collezione di un utente
         /// </summary>
         [HttpPost("user/{userId}")]
+        [CardExchange.API.Services.Metrics.TrackFeature("cards.add")]
         [RequirePermission("CARDS.CREATE.OWN")]
         public async Task<ActionResult<CardDto>> CreateCard(int userId, [FromBody] CreateCardRequest request)
         {

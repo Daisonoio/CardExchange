@@ -39,6 +39,7 @@ namespace CardExchange.API.Controllers
 
         /// <summary>Chiede al negozio una carta che oggi non ha disponibile.</summary>
         [HttpPost("api/stores/{storeId:int}/card-requests")]
+        [CardExchange.API.Services.Metrics.TrackFeature("cardRequest.create")]
         public async Task<IActionResult> Create(int storeId, [FromBody] CreateRequest request)
         {
             try

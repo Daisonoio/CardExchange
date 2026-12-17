@@ -43,6 +43,7 @@ namespace CardExchange.API.Controllers
         /// Aggiunge alla collezione dell'utente le righe confermate dall'anteprima.
         /// </summary>
         [HttpPost("collection/commit")]
+        [CardExchange.API.Services.Metrics.TrackFeature("cards.import")]
         public async Task<ActionResult<ImportCommitResponse>> Commit([FromBody] ImportCommitRequest request)
         {
             var claim = User.FindFirst(ClaimTypes.NameIdentifier);

@@ -45,6 +45,7 @@ namespace CardExchange.API.Controllers
              Math.Round((Math.Floor(lng / AreaCellDegrees) + 0.5) * AreaCellDegrees, 4));
 
         [HttpGet("cards")]
+        [CardExchange.API.Services.Metrics.TrackFeature("explore.search")]
         public async Task<IActionResult> Cards(
             [FromQuery] string? q, [FromQuery] int? gameId, [FromQuery] int? radiusKm, [FromQuery] string? sort,
             [FromQuery] decimal? minPrice, [FromQuery] decimal? maxPrice, [FromQuery] int? maxCondition,

@@ -45,11 +45,13 @@ namespace CardExchange.API.Controllers
 
         /// <summary>Il titolare salva l'elenco dei tavoli (aggiunge, modifica, toglie).</summary>
         [HttpPut("api/stores/{storeId:int}/tables")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.tables.save")]
         public Task<IActionResult> Save(int storeId, [FromBody] SaveTablesRequest request) => Run(async () =>
             Ok((await _tables.SaveTablesAsync(storeId, CurrentUserId(), request.Tables ?? new(), DateTime.UtcNow))
                 .Select(t => new { id = t.Id, name = t.Name, seats = t.Seats })));
 
         [HttpPost("api/stores/{storeId:int}/tables/bookings")]
+        [CardExchange.API.Services.Metrics.TrackFeature("table.book")]
         public Task<IActionResult> Book(int storeId, [FromBody] CreateBookingRequest r) => Run(async () =>
         {
             if (!DateOnly.TryParseExact(r.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
@@ -61,6 +63,7 @@ namespace CardExchange.API.Controllers
         });
 
         [HttpPost("api/tables/bookings/{bookingId:int}/join")]
+        [CardExchange.API.Services.Metrics.TrackFeature("table.join")]
         public Task<IActionResult> Join(int bookingId) => Run(async () =>
         {
             var seat = await _tables.JoinAsync(bookingId, CurrentUserId(), DateTime.UtcNow);

@@ -32,6 +32,7 @@ namespace CardExchange.API.Controllers
         }
 
         [HttpPost]
+        [CardExchange.API.Services.Metrics.TrackFeature("live.create")]
         public async Task<IActionResult> Create([FromBody] CreateBroadcastRequest request)
         {
             var me = CurrentUserId();

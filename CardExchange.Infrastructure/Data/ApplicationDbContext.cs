@@ -61,6 +61,8 @@ namespace CardExchange.Infrastructure.Data
         public DbSet<Sponsorship> Sponsorships { get; set; }
         public DbSet<ShowcaseVisit> ShowcaseVisits { get; set; }
         public DbSet<ShowcaseDailyStat> ShowcaseDailyStats { get; set; }
+        public DbSet<FeatureUsage> FeatureUsages { get; set; }
+        public DbSet<StoreTipSent> StoreTipsSent { get; set; }
         public DbSet<PromotionDelivery> PromotionDeliveries { get; set; }
         public DbSet<PromotionReport> PromotionReports { get; set; }
         public DbSet<LoyaltyProgram> LoyaltyPrograms { get; set; }
@@ -594,6 +596,17 @@ namespace CardExchange.Infrastructure.Data
                 entity.Property(v => v.CoverImageUrl).HasMaxLength(300);
                 entity.Property(v => v.FeaturedCardIds).HasMaxLength(400);
                 entity.HasOne(v => v.User).WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<FeatureUsage>(entity =>
+            {
+                entity.Property(f => f.Feature).HasMaxLength(60).IsRequired();
+                entity.HasIndex(f => new { f.Day, f.Feature, f.UserId }).IsUnique();
+                entity.HasIndex(f => new { f.Feature, f.Day });
+            });
+            modelBuilder.Entity<StoreTipSent>(entity =>
+            {
+                entity.Property(t => t.TipKey).HasMaxLength(40).IsRequired();
+                entity.HasIndex(t => new { t.StoreId, t.SentAt });
             });
             modelBuilder.Entity<ShowcaseDailyStat>(entity =>
             {

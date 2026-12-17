@@ -80,6 +80,7 @@ namespace CardExchange.API.Controllers
 
         /// <summary>Il personale scansiona il QR del cliente e assegna il timbro del giorno.</summary>
         [HttpPost("api/stores/{storeId:int}/loyalty/stamp")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.loyalty.stamp")]
         public async Task<IActionResult> Stamp(int storeId, [FromBody] PassRequest request)
         {
             var (store, error) = await OwnStoreAsync(storeId);

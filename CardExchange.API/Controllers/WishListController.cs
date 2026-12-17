@@ -277,6 +277,7 @@ namespace CardExchange.API.Controllers
         /// Aggiunge una carta alla wishlist di un utente
         /// </summary>
         [HttpPost("user/{userId}")]
+        [CardExchange.API.Services.Metrics.TrackFeature("wishlist.add")]
         [RequirePermission("WISHLIST.UPDATE.OWN")]
         public async Task<ActionResult<WishlistItemDto>> AddToWishlist(int userId, [FromBody] CreateWishlistItemRequest request)
         {

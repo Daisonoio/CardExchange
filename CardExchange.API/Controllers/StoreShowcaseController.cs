@@ -49,6 +49,7 @@ namespace CardExchange.API.Controllers
         });
 
         [HttpPut("api/stores/{storeId:int}/showcase")]
+        [CardExchange.API.Services.Metrics.TrackFeature("store.showcase.save")]
         public Task<IActionResult> Save(int storeId, [FromBody] SaveRequest r) => Run(async () =>
         {
             var s = await _showcases.SaveAsync(storeId, Me, r.Slug, r.DisplayName, r.Bio, r.FeaturedCardIds);
