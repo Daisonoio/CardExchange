@@ -1404,4 +1404,19 @@ export interface StoreDashboard {
     events: boolean;
     hasWebsite: boolean;
   };
+  /** Consigli del momento, dal più utile */
+  tips: { key: string; title: string; body: string; path: string }[];
+}
+
+// === Uso delle funzioni (amministrazione) ===
+export interface FeatureUsageRow {
+  feature: string;
+  area: 'collector' | 'store' | 'everyone';
+  users: number;
+  uses: number;
+  previousUsers: number;
+  usersByProfile: Record<string, number>;
+  /** Solo funzioni dei negozi: negozi verificati che l'hanno usata, su quanti */
+  storesUsing?: number | null;
+  verifiedStores?: number | null;
 }

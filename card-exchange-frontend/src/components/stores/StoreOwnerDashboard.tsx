@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeftRight, BarChart3, Check, ChevronRight, ClipboardCheck, Dices, LayoutGrid, Megaphone, PackageCheck, PiggyBank,
-  QrCode, Radio, Rocket, ShoppingCart, Sparkles, Stamp, Target, TicketPercent, CalendarPlus, Store as StoreIcon, X,
+  Lightbulb, QrCode, Radio, Rocket, ShoppingCart, Sparkles, Stamp, Target, TicketPercent, CalendarPlus, Store as StoreIcon, X,
 } from 'lucide-react';
 import { stores } from '../../api';
 import type { StoreDashboard } from '../../types';
@@ -35,6 +35,22 @@ function useDismissed(storeId: number) {
     setDismissed([]);
   };
   return { dismissed, dismiss, restore };
+}
+
+/** Consigli rimandati ("Più tardi"): chiave → fino a quando, per negozio, solo in questo browser. */
+const SNOOZE_DAYS = 14;
+function useSnoozed(storeId: number) {
+  const key = `cardexchange:store-tips-snoozed:${storeId}`;
+  const read = (): Record<string, number> => {
+    try { return JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, number>; } catch { return {}; }
+  };
+  const [snoozed, setSnoozed] = useState<Record<string, number>>(read);
+  const snooze = (tip: string) => setSnoozed((prev) => {
+    const next = { ...prev, [tip]: Date.now() + SNOOZE_DAYS * 86_400_000 };
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage non disponibile */ }
+    return next;
+  });
+  return { snoozed, snooze };
 }
 
 /** Riga di uno strumento: icona, nome che dice a cosa serve, spiegazione breve. */
@@ -71,10 +87,13 @@ export default function StoreOwnerDashboard({ storeId, isFeatured, paidPlans, ha
   const { t } = useTranslation('stores');
   const [data, setData] = useState<StoreDashboard | null>(null);
   const { dismissed, dismiss, restore } = useDismissed(storeId);
+  const { snoozed, snooze } = useSnoozed(storeId);
+  // Ora di riferimento per i consigli rimandati, fissata a ogni caricamento dei dati
+  const [now, setNow] = useState(0);
   const can = (c: Capability) => paidPlans || has(c);
 
   useEffect(() => {
-    stores.dashboard(storeId).then(({ data }) => setData(data)).catch(() => setData(null));
+    stores.dashboard(storeId).then(({ data }) => { setData(data); setNow(Date.now()); }).catch(() => setData(null));
   }, [storeId]);
 
   // ------------------------------------------------------------- Da fare oggi
@@ -108,6 +127,9 @@ export default function StoreOwnerDashboard({ storeId, isFeatured, paidPlans, ha
   const doneCount = counted.filter((x) => x.done).length;
   const percent = counted.length === 0 ? 100 : Math.round((doneCount / counted.length) * 100);
   const showSetup = data !== null && !dismissed.includes('all') && doneCount < counted.length;
+
+  // Un consiglio alla volta: il più utile tra quelli non rimandati
+  const tip = data?.tips?.find((x) => !(snoozed[x.key] > now));
 
   return (
     <div className="space-y-4">
@@ -163,6 +185,18 @@ export default function StoreOwnerDashboard({ storeId, isFeatured, paidPlans, ha
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {tip && (
+        <section className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-400 flex items-center gap-1.5"><Lightbulb size={13} /> {t('owner.tip.label')}</p>
+          <p className="text-sm font-bold text-text">{tip.title}</p>
+          <p className="text-xs text-text-secondary">{tip.body}</p>
+          <div className="flex items-center gap-3 pt-1">
+            <Link to={tip.path} className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-sm font-semibold">{t('owner.tip.go')}</Link>
+            <button type="button" onClick={() => snooze(tip.key)} className="text-xs text-text-muted hover:underline">{t('owner.tip.later')}</button>
+          </div>
         </section>
       )}
 

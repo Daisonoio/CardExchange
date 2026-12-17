@@ -287,6 +287,11 @@
       "cardsHintNone": "Aggiungile dalla collezione",
       "demandHint": "Cosa cercano i collezionisti della zona e le carte che ti hanno chiesto.",
       "liveHint": "Avvisa i collezionisti vicini di una novità o di un evento in corso: arrivi, tornei, serate."
+    },
+    "tip": {
+      "label": "Un consiglio per te",
+      "go": "Vai",
+      "later": "Più tardi"
     }
   }
 }

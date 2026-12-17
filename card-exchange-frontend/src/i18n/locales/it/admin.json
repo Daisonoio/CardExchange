@@ -319,5 +319,66 @@
     "versionCreated": "Nuova versione pubblicata.",
     "error": "Salvataggio non riuscito.",
     "pick": "Scegli un testo dall'elenco."
+  },
+  "features": {
+    "menu": "Uso delle funzioni",
+    "title": "Uso delle funzioni",
+    "intro": "Quali funzioni si usano davvero: persone e usi nel periodo, confronto con il periodo precedente, profili e negozi verificati che usano gli strumenti per i negozi.",
+    "days_one": "{{count}} giorno",
+    "days_other": "{{count}} giorni",
+    "areas": {
+      "all": "Tutte",
+      "collector": "Collezionisti",
+      "store": "Negozi",
+      "everyone": "Tutti i profili"
+    },
+    "unused_one": "1 funzione non usata da nessuno in {{days}} giorni:",
+    "unused_other": "{{count}} funzioni non usate da nessuno in {{days}} giorni:",
+    "cols": {
+      "feature": "Funzione",
+      "users": "Persone",
+      "uses": "Usi",
+      "profiles": "Per profilo",
+      "stores": "Negozi"
+    },
+    "profiles": {
+      "Collector": "Collezionisti",
+      "Seller": "Venditori",
+      "Store": "Negozi",
+      "Organizer": "Organizzatori",
+      "Unknown": "Altro"
+    },
+    "note": "Si conta un uso quando l'azione va a buon fine; una riga per persona, funzione e giorno, cancellata dopo 180 giorni. Dati solo per l'amministrazione, mai mostrati ad altri.",
+    "names": {
+      "cards.add": "Aggiungere una carta alla collezione",
+      "cards.import": "Importare la collezione da file",
+      "cards.scan": "Scanner con la fotocamera",
+      "wishlist.add": "Aggiungere alla wishlist",
+      "explore.search": "Cercare carte in Esplora",
+      "matchmaking.view": "Aprire il Match",
+      "trade.propose": "Proporre uno scambio",
+      "trade.accept": "Accettare uno scambio",
+      "meetup.arrived": "\"Sono arrivato\" all'incontro",
+      "reservation.create": "Prenotare una carta in negozio",
+      "cardRequest.create": "\"Avvisami quando arriva\"",
+      "table.book": "Prenotare un tavolo da gioco",
+      "table.join": "Unirsi a un tavolo",
+      "event.join": "Iscriversi a un evento",
+      "homeStore.set": "Scegliere il negozio di casa",
+      "chat.send": "Scrivere in chat",
+      "live.create": "\"Fai sapere dove sei\"",
+      "event.create": "Creare un evento",
+      "store.dashboard": "Aprire la scheda del proprio negozio",
+      "store.results": "Risultati del negozio",
+      "store.demand": "Domanda locale",
+      "store.reservation.confirm": "Confermare una prenotazione",
+      "store.reservation.close": "Chiudere un ritiro",
+      "store.offer.save": "Impostare l'offerta per chi scambia",
+      "store.offer.redeem": "Riscattare un codice dell'offerta",
+      "store.buylist.add": "Lista acquisti",
+      "store.loyalty.stamp": "Timbro della carta fedeltà",
+      "store.tables.save": "Impostare i tavoli da gioco",
+      "store.showcase.save": "Vetrina del negozio"
+    }
   }
 }

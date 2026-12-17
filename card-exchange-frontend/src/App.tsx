@@ -59,6 +59,7 @@ const StoreLoyaltyPage = lazyPage(() => import('./pages/StoreLoyaltyPage'));
 const StoreEarningsPage = lazyPage(() => import('./pages/StoreEarningsPage'));
 const StoreReservationsPage = lazyPage(() => import('./pages/StoreReservationsPage'));
 const StoreTablesPage = lazyPage(() => import('./pages/StoreTablesPage'));
+const AdminFeaturesPage = lazyPage(() => import('./pages/AdminFeaturesPage'));
 const StoreShowcasePage = lazyPage(() => import('./pages/StoreShowcasePage'));
 const ShowcasePublicPage = lazyPage(() => import('./pages/ShowcasePublicPage'));
 const ShowcaseReservePage = lazyPage(() => import('./pages/ShowcaseReservePage'));
@@ -179,6 +180,7 @@ export default function App() {
               <Route path="/admin/billing" element={<AdminBillingPage />} />
               <Route path="/admin/monitoring" element={<AdminMonitoringPage />} />
               <Route path="/admin/metrics" element={<AdminMetricsPage />} />
+              <Route path="/admin/features" element={<AdminFeaturesPage />} />
               <Route path="/welcome" element={<WelcomePage />} />
             </Route>
 

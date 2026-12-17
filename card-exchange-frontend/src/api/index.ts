@@ -983,6 +983,11 @@ export type AdminUserDetail = {
   stores: { id: number; name: string; city: string; status: string }[];
   audit: { id: number; action: string; detail?: string; note?: string; createdAt: string; admin?: string | null }[];
 };
+export const adminFeatures = {
+  /** Uso delle funzioni negli ultimi giorni (solo amministrazione) */
+  get: (days = 30) => client.get<{ days: number; features: import('../types').FeatureUsageRow[] }>('/admin/features', { params: { days } }),
+};
+
 export const adminUsers = {
   list: (params: { q?: string; profileType?: ProfileTypeName; status?: string; page?: number }) =>
     client.get<{ total: number; page: number; pageSize: number; items: AdminUserRow[] }>('/admin/users', {

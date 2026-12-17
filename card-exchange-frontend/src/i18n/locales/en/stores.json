@@ -287,6 +287,11 @@
       "cardsHintNone": "Add them from your collection",
       "demandHint": "What local collectors are looking for, and the cards they asked you for.",
       "liveHint": "Let nearby collectors know about something new or an event under way: new arrivals, tournaments, game nights."
+    },
+    "tip": {
+      "label": "A tip for you",
+      "go": "Go",
+      "later": "Later"
     }
   }
 }

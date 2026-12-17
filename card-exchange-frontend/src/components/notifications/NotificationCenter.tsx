@@ -40,6 +40,8 @@ function getNavigationTarget(notification: Notification): string | null {
     case 'StoreReport': return `/stores/${referenceId}/results`;
     case 'StoreTables': return `/stores/${referenceId}/tables`;
     case 'StoreDemand': return `/stores/${referenceId}/demand`;
+    case 'StoreShowcase': return `/stores/${referenceId}/vetrina`;
+    case 'StoreCollection': return '/collection';
     case 'Event': return `/events/${referenceId}`;
     case 'StoreReservations': return `/stores/${referenceId}/reservations`;
     case 'StoreBuyList': return `/stores/${referenceId}/buylist`;

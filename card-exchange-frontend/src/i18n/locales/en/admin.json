@@ -319,5 +319,66 @@
     "versionCreated": "New version published.",
     "error": "Saving failed.",
     "pick": "Pick a text from the list."
+  },
+  "features": {
+    "menu": "Feature usage",
+    "title": "Feature usage",
+    "intro": "Which features are really used: people and uses in the period, compared with the previous period, by profile, and verified stores using the store tools.",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "areas": {
+      "all": "All",
+      "collector": "Collectors",
+      "store": "Stores",
+      "everyone": "All profiles"
+    },
+    "unused_one": "1 feature nobody used in {{days}} days:",
+    "unused_other": "{{count}} features nobody used in {{days}} days:",
+    "cols": {
+      "feature": "Feature",
+      "users": "People",
+      "uses": "Uses",
+      "profiles": "By profile",
+      "stores": "Stores"
+    },
+    "profiles": {
+      "Collector": "Collectors",
+      "Seller": "Sellers",
+      "Store": "Stores",
+      "Organizer": "Organizers",
+      "Unknown": "Other"
+    },
+    "note": "A use is counted when the action succeeds; one row per person, feature and day, deleted after 180 days. Admin-only data, never shown to anyone else.",
+    "names": {
+      "cards.add": "Add a card to the collection",
+      "cards.import": "Import the collection from a file",
+      "cards.scan": "Camera scanner",
+      "wishlist.add": "Add to wishlist",
+      "explore.search": "Search cards in Explore",
+      "matchmaking.view": "Open Match",
+      "trade.propose": "Propose a trade",
+      "trade.accept": "Accept a trade",
+      "meetup.arrived": "\"I've arrived\" at a meetup",
+      "reservation.create": "Reserve a card at a store",
+      "cardRequest.create": "\"Notify me when it arrives\"",
+      "table.book": "Book a play table",
+      "table.join": "Join a table",
+      "event.join": "Sign up for an event",
+      "homeStore.set": "Pick a home store",
+      "chat.send": "Send a chat message",
+      "live.create": "\"Let people know where you are\"",
+      "event.create": "Create an event",
+      "store.dashboard": "Open your own store page",
+      "store.results": "Store results",
+      "store.demand": "Local demand",
+      "store.reservation.confirm": "Confirm a reservation",
+      "store.reservation.close": "Close a pickup",
+      "store.offer.save": "Set the offer for traders",
+      "store.offer.redeem": "Redeem an offer code",
+      "store.buylist.add": "Buy list",
+      "store.loyalty.stamp": "Loyalty card stamp",
+      "store.tables.save": "Set up play tables",
+      "store.showcase.save": "Store showcase"
+    }
   }
 }

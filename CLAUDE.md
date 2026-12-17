@@ -67,6 +67,11 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   ritiri scaduti da chiudere, carte da preparare, tavoli e scambi di oggi; i primi due in evidenza), poi la "lista di avvio" con la
   percentuale (scheda completa, QR esposto = almeno un iscritto dal QR, prime 20 carte disponibili, offerta, vetrina, tavoli ed evento
   facoltativi). Il titolare può dire "Non mi serve" ai passi facoltativi o nascondere la lista (solo nel suo browser).
+- Consigli al momento giusto (`StoreTips`): calcolati sui dati del negozio, con numeri veri (regola dei 3 per le persone): carte chieste
+  da 3 persone, vetrina con 10 carte o un sito, offerta dopo 3 scambi in negozio in un mese, tavoli per chi fa eventi, meno di 20 carte.
+  Uno alla volta nella scheda del titolare ("Più tardi" lo rimanda di 14 giorni), come notifica al massimo una a settimana e solo tra
+  le 10 e le 19 (lo stesso consiglio non prima di 30 giorni, `StoreTipSent`), e come "consiglio del mese" nel riepilogo mensile.
+  Un consiglio nuovo si aggiunge in `StoreTips.ForStoreAsync`.
 - Gli strumenti stanno in tre gruppi per obiettivo: "Porta clienti", "Vendi e fidelizza", "Capisci i tuoi clienti". Ogni nuova funzione
   per i negozi va in uno di questi gruppi (e, se serve all'avvio, nella lista), mai come riquadro isolato nella scheda.
 
@@ -92,6 +97,12 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
 - Pagina `/results` uguale per tutti (`Services/Insights/RoleInsights.cs`): in cima i numeri di base da collezionista, poi una sezione
   per ogni ruolo (venditore, ogni negozio verificato, organizzatore) con il confronto col periodo precedente. Ogni conteggio di persone
   mostrato a negozi, venditori e organizzatori segue la regola dei 3 utenti.
+
+## Uso delle funzioni
+- Ogni azione che rappresenta l'uso di una funzione ha `[TrackFeature("chiave")]` (chiavi e area in `FeatureCatalog`,
+  `Services/Metrics/FeatureUsage.cs`): una riga per persona, funzione e giorno scritta in background, cancellata dopo 180 giorni.
+  `/admin/features` (solo amministrazione) mostra persone, usi, periodo precedente, profili e negozi verificati che la usano,
+  con in evidenza le funzioni che nessuno usa. Una funzione nuova va aggiunta al catalogo, con il nome in `admin.features.names`.
 
 ## Testi legali
 - Tutti i testi legali sono nella tabella `LegalTexts` (`Services/Legal/LegalTextService.cs`), modificabili da `/admin/legal`:
