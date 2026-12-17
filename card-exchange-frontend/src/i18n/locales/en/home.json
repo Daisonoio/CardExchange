@@ -29,5 +29,26 @@
     "asking": "asking",
     "market": "market",
     "more": "Show more"
+  },
+  "start": {
+    "title": "Getting started: {{percent}}%",
+    "subtitle": "Every step helps you find more trades near you.",
+    "hide": "Hide",
+    "tipLabel": "A tip for you",
+    "go": "Go",
+    "later": "Later",
+    "location": "Set your area",
+    "locationHint": "It's how we show you nearby cards and stores.",
+    "wishlist_one": "Add the card you're looking for",
+    "wishlist_other": "Add {{count}} cards you're looking for",
+    "wishlistHint": "{{have}} of {{total}}: we'll let you know when someone nearby has them.",
+    "tradeable": "Mark the cards you'd trade",
+    "tradeableHint": "People looking for them near you will find them and propose a trade.",
+    "homeStore": "Pick your home store",
+    "homeStoreHint": "We'll suggest your trades there, in a safe place.",
+    "notifications": "Turn on notifications",
+    "notificationsHint": "To know right away when a proposal or the card you want arrives.",
+    "firstTrade": "Propose your first trade",
+    "firstTradeHint": "Match shows who has the cards you want and what they want from yours."
   }
 }

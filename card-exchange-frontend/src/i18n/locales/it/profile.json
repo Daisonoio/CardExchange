@@ -58,5 +58,12 @@
     "priceAlertsDescription": "Ricevi una notifica quando le carte nella tua collezione aumentano di prezzo oltre la soglia impostata negli ultimi 5 giorni.",
     "spikeThreshold": "Soglia spike: {{value}}%",
     "saveThreshold": "Salva soglia"
+  },
+  "menuGroups": {
+    "cards": "Le mie carte",
+    "stores": "Scambi e negozi",
+    "business": "La mia attività",
+    "profile": "Il mio profilo",
+    "admin": "Amministrazione"
   }
 }

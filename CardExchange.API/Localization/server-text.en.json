@@ -777,5 +777,18 @@
   "Tra un torneo e l'altro i clienti prenotano i tavoli da soli e si uniscono alle partite con posti liberi.": "Between tournaments, customers book tables on their own and join games with free seats.",
   "Hai {n} carte disponibili": "You have {n} available cards",
   "Con almeno 20 carte compari più spesso nelle ricerche della zona e nei suggerimenti per completare gli scambi.": "With at least 20 cards you show up more often in local searches and in suggestions to complete trades.",
-  "Il consiglio del mese: {0}. {1}": "Tip of the month: {0}. {1}"
+  "Il consiglio del mese: {0}. {1}": "Tip of the month: {0}. {1}",
+  "Una carta che cerchi è vicino a te": "A card you're looking for is near you",
+  "{n} carte che cerchi sono vicino a te": "{n} cards you're looking for are near you",
+  "Apri il Match: vedi chi le ha e cosa cerca tra le tue carte, poi proponi uno scambio da fare in negozio.": "Open Match: see who has them and what they want from your cards, then propose a trade to do at a store.",
+  "Scegli il tuo negozio di casa": "Pick your home store",
+  "C'è un negozio in zona: sceglilo e ti proporremo lì gli scambi, in un posto sicuro.": "There's a store nearby: pick it and we'll suggest your trades there, in a safe place.",
+  "Ci sono {n} negozi in zona: scegline uno e ti proporremo lì gli scambi, in un posto sicuro.": "There are {n} stores nearby: pick one and we'll suggest your trades there, in a safe place.",
+  "Hai {n} carte, tutte su \"Tengo\"": "You have {n} cards, all set to \"Keep\"",
+  "Segna come disponibili quelle che scambieresti: così chi le cerca vicino a te le trova e ti propone uno scambio.": "Mark the ones you'd trade as available: people looking for them near you will find them and propose a trade.",
+  "{0} ha un evento in programma": "{0} has an upcoming event",
+  "{0} ha {n} eventi in programma": "{0} has {n} upcoming events",
+  "Tornei e serate nelle prossime due settimane: iscriviti dalla scheda del negozio.": "Tournaments and game nights in the next two weeks: sign up from the store page.",
+  "Da {0} si possono prenotare i tavoli": "You can book tables at {0}",
+  "Prenota un tavolo per giocare o unisciti a una partita dove c'è posto.": "Book a table to play, or join a game with free seats."
 }

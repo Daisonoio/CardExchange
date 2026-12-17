@@ -29,5 +29,26 @@
     "asking": "richiesto",
     "market": "mercato",
     "more": "Mostra altre"
+  },
+  "start": {
+    "title": "Primi passi: {{percent}}%",
+    "subtitle": "Ogni passo ti fa trovare più scambi vicino a te.",
+    "hide": "Nascondi",
+    "tipLabel": "Un consiglio per te",
+    "go": "Vai",
+    "later": "Più tardi",
+    "location": "Indica la tua zona",
+    "locationHint": "Serve a mostrarti le carte e i negozi vicini.",
+    "wishlist_one": "Aggiungi la carta che cerchi",
+    "wishlist_other": "Aggiungi {{count}} carte che cerchi",
+    "wishlistHint": "{{have}} su {{total}}: ti avvisiamo quando qualcuno vicino le ha.",
+    "tradeable": "Segna le carte che scambieresti",
+    "tradeableHint": "Chi le cerca vicino a te le trova e ti propone uno scambio.",
+    "homeStore": "Scegli il negozio di casa",
+    "homeStoreHint": "Gli scambi te li proporremo lì, in un posto sicuro.",
+    "notifications": "Attiva le notifiche",
+    "notificationsHint": "Per sapere subito quando arriva una proposta o la carta che cerchi.",
+    "firstTrade": "Proponi il primo scambio",
+    "firstTradeHint": "Dal Match vedi chi ha le carte che cerchi e cosa vuole delle tue."
   }
 }

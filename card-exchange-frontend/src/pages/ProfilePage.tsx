@@ -34,37 +34,67 @@ export default function ProfilePage() {
 
   const initials = `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase();
 
-  const menuItems = [
-    ...(myStoreId ? [{ label: t('menu.myStore'), icon: Store, to: `/stores/${myStoreId}` }] : []),
-    { label: t('menu.editProfile'), icon: Pencil, to: '/profile/edit' },
-    { label: t('menu.results'), icon: TrendingUp, to: '/results' },
-    { label: t('qr:me.menu'), icon: QrCode, to: '/qr/me' },
-    { label: t('legal:account.menu'), icon: ShieldCheck, to: '/profile/privacy' },
-    ...(paidPlans ? [{ label: t('menu.myPlan'), icon: Crown, to: '/premium' }] : []),
-    { label: t('menu.newDesignPreview'), icon: Sparkles, to: '/preview' },
-    ...(paidPlans || has('Statistics') ? [{ label: t('menu.stats'), icon: BarChart3, to: '/stats' }] : []),
-    ...(paidPlans || has('AdvancedSearch') ? [{ label: t('menu.advancedSearch'), icon: Search, to: '/search' }] : []),
-    { label: t('menu.myCards'), icon: Library, to: '/collection' },
-    { label: t('menu.wishlist'), icon: Heart, to: '/wishlist' },
-    { label: t('menu.myTrades'), icon: ArrowLeftRight, to: '/trades' },
-    { label: t('reservations:menu'), icon: ShoppingBag, to: '/reservations' },
-    { label: t('tables:mine.menu'), icon: Dices, to: '/tables' },
-    { label: t('buylist:menu'), icon: Tag, to: '/sell' },
-    { label: t('loyalty:menu'), icon: Stamp, to: '/loyalty' },
-    ...(paidPlans ? [{ label: t('promotions:menu'), icon: Megaphone, to: '/promotions' }] : []),
-    // Vetrina: solo per il profilo Venditore (o con i piani accesi, dove si può acquistare)
-    ...(paidPlans || has('SellerShowcase') ? [{ label: t('showcase:menu'), icon: Store, to: '/showcase' }] : []),
-    { label: t('menu.reviews'), icon: Trophy, to: null, action: () => setShowReviews(true) },
-    { label: t('menu.blockedUsers'), icon: Ban, to: null, action: () => setShowBlocked(true) },
-    ...(hasPermission('ADMIN.REPORTS.MANAGE') ? [{ label: t('menu.moderation'), icon: ShieldCheck, to: '/moderation' }] : []),
-    ...(hasRole('Admin', 'SuperAdmin') ? [{ label: t('admin:users.menu'), icon: Users, to: '/admin/users' }] : []),
-    ...(hasRole('Admin', 'SuperAdmin') ? [{ label: t('admin:legal.menu'), icon: Scale, to: '/admin/legal' }] : []),
-    ...(hasRole('Admin', 'SuperAdmin') ? [{ label: t('menu.subscriptions'), icon: Receipt, to: '/admin/billing' }] : []),
-    ...(hasRole('Admin', 'SuperAdmin') ? [{ label: t('admin:monitoring.menu'), icon: Activity, to: '/admin/monitoring' }] : []),
-    ...(hasRole('Admin', 'SuperAdmin') ? [{ label: t('admin:metrics.menu'), icon: Gauge, to: '/admin/metrics' }] : []),
-    ...(hasRole('Admin', 'SuperAdmin') ? [{ label: t('admin:features.menu'), icon: Gauge, to: '/admin/features' }] : []),
-    ...(hasRole('Admin', 'SuperAdmin') ? [{ label: t('promotions:admin.menu'), icon: Megaphone, to: '/admin/sponsors' }] : []),
-  ] as { label: string; icon: typeof Star; to: string | null; action?: () => void }[];
+  type MenuItem = { label: string; icon: typeof Star; to: string | null; action?: () => void };
+  const isAdmin = hasRole('Admin', 'SuperAdmin');
+  // Voci raggruppate per obiettivo: un gruppo vuoto non si mostra
+  const menuGroups: { title: string; items: MenuItem[] }[] = [
+    {
+      title: t('menuGroups.cards'),
+      items: [
+        { label: t('menu.myCards'), icon: Library, to: '/collection' },
+        { label: t('menu.wishlist'), icon: Heart, to: '/wishlist' },
+        ...(paidPlans || has('Statistics') ? [{ label: t('menu.stats'), icon: BarChart3, to: '/stats' }] : []),
+        ...(paidPlans || has('AdvancedSearch') ? [{ label: t('menu.advancedSearch'), icon: Search, to: '/search' }] : []),
+      ],
+    },
+    {
+      title: t('menuGroups.stores'),
+      items: [
+        { label: t('menu.myTrades'), icon: ArrowLeftRight, to: '/trades' },
+        { label: t('reservations:menu'), icon: ShoppingBag, to: '/reservations' },
+        { label: t('tables:mine.menu'), icon: Dices, to: '/tables' },
+        { label: t('loyalty:menu'), icon: Stamp, to: '/loyalty' },
+        { label: t('buylist:menu'), icon: Tag, to: '/sell' },
+      ],
+    },
+    {
+      title: t('menuGroups.business'),
+      items: [
+        ...(myStoreId ? [{ label: t('menu.myStore'), icon: Store, to: `/stores/${myStoreId}` }] : []),
+        // Vetrina: solo per il profilo Venditore (o con i piani accesi, dove si può acquistare)
+        ...(paidPlans || has('SellerShowcase') ? [{ label: t('showcase:menu'), icon: Store, to: '/showcase' }] : []),
+        ...(paidPlans ? [{ label: t('promotions:menu'), icon: Megaphone, to: '/promotions' }] : []),
+        ...(paidPlans ? [{ label: t('menu.myPlan'), icon: Crown, to: '/premium' }] : []),
+      ],
+    },
+    {
+      title: t('menuGroups.profile'),
+      items: [
+        { label: t('menu.results'), icon: TrendingUp, to: '/results' },
+        { label: t('menu.editProfile'), icon: Pencil, to: '/profile/edit' },
+        { label: t('qr:me.menu'), icon: QrCode, to: '/qr/me' },
+        { label: t('menu.reviews'), icon: Trophy, to: null, action: () => setShowReviews(true) },
+        { label: t('menu.blockedUsers'), icon: Ban, to: null, action: () => setShowBlocked(true) },
+        { label: t('legal:account.menu'), icon: ShieldCheck, to: '/profile/privacy' },
+        { label: t('menu.newDesignPreview'), icon: Sparkles, to: '/preview' },
+      ],
+    },
+    {
+      title: t('menuGroups.admin'),
+      items: [
+        ...(hasPermission('ADMIN.REPORTS.MANAGE') ? [{ label: t('menu.moderation'), icon: ShieldCheck, to: '/moderation' }] : []),
+        ...(isAdmin ? [
+          { label: t('admin:users.menu'), icon: Users, to: '/admin/users' },
+          { label: t('admin:features.menu'), icon: Gauge, to: '/admin/features' },
+          { label: t('admin:metrics.menu'), icon: Gauge, to: '/admin/metrics' },
+          { label: t('admin:legal.menu'), icon: Scale, to: '/admin/legal' },
+          { label: t('admin:monitoring.menu'), icon: Activity, to: '/admin/monitoring' },
+          { label: t('menu.subscriptions'), icon: Receipt, to: '/admin/billing' },
+          { label: t('promotions:admin.menu'), icon: Megaphone, to: '/admin/sponsors' },
+        ] : []),
+      ],
+    },
+  ].filter((g) => g.items.length > 0);
 
   return (
     <div className="max-w-lg mx-auto">
@@ -110,18 +140,18 @@ export default function ProfilePage() {
       </div>
 
       <HomeStoreCard />
-      <LanguageSwitcher />
-      <PushToggle />
-      <InviteCard />
 
-      {/* Menu list */}
-      <div className="bg-surface-card rounded-2xl shadow-sm border border-border/50 overflow-hidden mb-4">
-        {menuItems.map(({ label, icon: Icon, to, action }, idx) => (
+      {/* Menu: gruppi per obiettivo */}
+      {menuGroups.map((group) => (
+      <section key={group.title} className="mb-4">
+      <h2 className="px-1 mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted">{group.title}</h2>
+      <div className="bg-surface-card rounded-2xl shadow-sm border border-border/50 overflow-hidden">
+        {group.items.map(({ label, icon: Icon, to, action }, idx) => (
           <button
             key={label}
             onClick={() => (action ? action() : to && navigate(to))}
-            className={`w-full flex items-center gap-3 px-4 py-4 transition-colors text-left hover:bg-surface-dark ${
-              idx < menuItems.length - 1 ? 'border-b border-border/50' : ''
+            className={`w-full flex items-center gap-3 px-4 py-3.5 transition-colors text-left hover:bg-surface-dark ${
+              idx < group.items.length - 1 ? 'border-b border-border/50' : ''
             }`}
           >
             <span
@@ -135,6 +165,13 @@ export default function ProfilePage() {
           </button>
         ))}
       </div>
+      </section>
+      ))}
+
+      {/* Impostazioni e inviti, dopo le voci del menu */}
+      <LanguageSwitcher />
+      <PushToggle />
+      <InviteCard />
 
       {/* Logout */}
       <div className="bg-surface-card rounded-2xl shadow-sm border border-border/50 overflow-hidden mb-6">

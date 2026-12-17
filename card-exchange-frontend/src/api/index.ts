@@ -983,6 +983,11 @@ export type AdminUserDetail = {
   stores: { id: number; name: string; city: string; status: string }[];
   audit: { id: number; action: string; detail?: string; note?: string; createdAt: string; admin?: string | null }[];
 };
+/** Home del collezionista: primi passi e consiglio del momento */
+export const gettingStarted = {
+  get: () => client.get<import('../types').GettingStarted>('/me/getting-started'),
+};
+
 export const adminFeatures = {
   /** Uso delle funzioni negli ultimi giorni (solo amministrazione) */
   get: (days = 30) => client.get<{ days: number; features: import('../types').FeatureUsageRow[] }>('/admin/features', { params: { days } }),

@@ -98,6 +98,15 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   per ogni ruolo (venditore, ogni negozio verificato, organizzatore) con il confronto col periodo precedente. Ogni conteggio di persone
   mostrato a negozi, venditori e organizzatori segue la regola dei 3 utenti.
 
+## Home e Profilo del collezionista
+- In cima alla Home (`components/home/GettingStarted.tsx`, dati da `/api/me/getting-started`): "Primi passi" con la percentuale
+  (zona, 3 carte in wishlist, almeno una carta da scambiare, negozio di casa, notifiche, primo scambio) e un consiglio del momento sui
+  suoi dati (carte della wishlist vicine senza scambi proposti nell'ultimo mese, carte tutte su "Tengo", negozio di casa da scegliere,
+  eventi e tavoli del negozio di casa). Sono consigli d'uso, uguali per tutti (non promozioni). Lista nascondibile, consiglio rimandabile
+  di 14 giorni (solo nel browser).
+- Profilo: voci in gruppi per obiettivo ("Le mie carte", "Scambi e negozi", "La mia attività", "Il mio profilo", "Amministrazione"),
+  subito dopo il negozio di casa; lingua, notifiche e inviti in fondo. Una voce nuova va nel gruppo giusto, mai in coda.
+
 ## Uso delle funzioni
 - Ogni azione che rappresenta l'uso di una funzione ha `[TrackFeature("chiave")]` (chiavi e area in `FeatureCatalog`,
   `Services/Metrics/FeatureUsage.cs`): una riga per persona, funzione e giorno scritta in background, cancellata dopo 180 giorni.

@@ -58,5 +58,12 @@
     "priceAlertsDescription": "Get notified when cards in your collection rise in price above the set threshold over the last 5 days.",
     "spikeThreshold": "Spike threshold: {{value}}%",
     "saveThreshold": "Save threshold"
+  },
+  "menuGroups": {
+    "cards": "My cards",
+    "stores": "Trades and stores",
+    "business": "My business",
+    "profile": "My profile",
+    "admin": "Administration"
   }
 }

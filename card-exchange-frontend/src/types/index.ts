@@ -1420,3 +1420,9 @@ export interface FeatureUsageRow {
   storesUsing?: number | null;
   verifiedStores?: number | null;
 }
+
+// === Home del collezionista: primi passi e consiglio del momento ===
+export interface GettingStarted {
+  steps: { location: boolean; wishlist: number; tradeable: number; homeStore: boolean; firstTrade: boolean; notifications: boolean };
+  tips: { key: string; title: string; body: string; path: string }[];
+}

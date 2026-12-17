@@ -11,6 +11,7 @@ import LiveStrip from '../components/social/LiveStrip';
 import NearbyCardsGrid from '../components/home/NearbyCardsGrid';
 import SponsoredEvents from '../components/promotions/SponsoredEvents';
 import IosPushBanner from '../components/notifications/IosPushBanner';
+import GettingStarted from '../components/home/GettingStarted';
 import { useSearchRadius } from '../hooks/useSearchRadius';
 import type { CarouselCard } from '../components/cards/CardCarousel';
 import Button from '../components/ui/Button';
@@ -111,6 +112,9 @@ export default function HomePage() {
       <div className="lg:order-1 min-w-0">
 
       <IosPushBanner />
+
+      {/* Primi passi e consiglio del momento */}
+      <GettingStarted />
 
       {/* Eventi in evidenza vicino (sponsorizzati, sempre etichettati) */}
       {(hasProfileLocation || position) && (
