@@ -62,6 +62,14 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   Minorenni ed età non indicata: tavoli solo tra le 9 e le 20; utenti bloccati non si uniscono (motivo generico); nel formato niente contatti o link.
   Il negozio può annullare una prenotazione (tutti avvisati). Nessun pagamento nell'app: il tavolo segue le regole del negozio.
 
+## Scheda del negozio vista dal titolare
+- `StoreOwnerDashboard` (dati da `/api/stores/{id}/dashboard`, solo il titolare): in cima "Da fare oggi" (prenotazioni da accettare,
+  ritiri scaduti da chiudere, carte da preparare, tavoli e scambi di oggi; i primi due in evidenza), poi la "lista di avvio" con la
+  percentuale (scheda completa, QR esposto = almeno un iscritto dal QR, prime 20 carte disponibili, offerta, vetrina, tavoli ed evento
+  facoltativi). Il titolare può dire "Non mi serve" ai passi facoltativi o nascondere la lista (solo nel suo browser).
+- Gli strumenti stanno in tre gruppi per obiettivo: "Porta clienti", "Vendi e fidelizza", "Capisci i tuoi clienti". Ogni nuova funzione
+  per i negozi va in uno di questi gruppi (e, se serve all'avvio, nella lista), mai come riquadro isolato nella scheda.
+
 ## Vetrina del negozio
 - `StoreShowcaseService`, `/stores/:id/vetrina` (titolare; negozio verificato con la funzione `Reservations`): fino a 20 carte scelte tra quelle
   disponibili, pubblicate in `/vetrina/{slug}` senza accesso (link, QR, riquadro da incollare nel sito del negozio:

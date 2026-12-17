@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowLeftRight, BarChart3, CalendarDays, PackageCheck, PiggyBank, ShoppingCart, Target, Clock, Globe, Instagram, Loader2, MapPin, Phone, QrCode, Radio, ShieldCheck, Sparkles, Stamp, Dices, LayoutGrid } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, Globe, Instagram, Loader2, MapPin, Phone, ShieldCheck, Sparkles, Stamp } from 'lucide-react';
 import { events, loyalty, stores, type LoyaltyInfo } from '../api';
 import type { CardEvent, Store } from '../types';
 import { EVENT_TYPE_LABELS } from '../types';
 import { formatEventDate } from '../utils/eventDate';
 import { useGame } from '../context/GameContext';
-import { useFormat } from '../i18n/format';
 import StoresMap from '../components/stores/StoresMap';
 import EmptyState from '../components/ui/EmptyState';
 import EmptyStateLink from '../components/ui/EmptyStateLink';
@@ -15,11 +14,11 @@ import FollowButton from '../components/social/FollowButton';
 import StoreCardsSection from '../components/stores/StoreCardsSection';
 import StoreCardsShortcut from '../components/stores/StoreCardsShortcut';
 import { HomeStoreToggle } from '../components/stores/HomeStore';
-import { PlanTag } from '../components/ui/Gate';
 import { useEntitlements } from '../hooks/useEntitlements';
 import BackButton from '../components/ui/BackButton';
 import StoreCardRequests from '../components/stores/StoreCardRequests';
 import StoreTablesEntry from '../components/stores/StoreTablesEntry';
+import StoreOwnerDashboard from '../components/stores/StoreOwnerDashboard';
 
 const STATUS_LABEL: Record<Store['status'], { textKey: string; cls: string }> = {
   Pending: { textKey: 'page.status.Pending', cls: 'bg-amber-50 text-amber-700' },
@@ -34,11 +33,9 @@ export default function StorePage() {
   const { paidPlans, has } = useEntitlements();
   const { id } = useParams<{ id: string }>();
   const { games } = useGame();
-  const { dateTime } = useFormat();
   const [store, setStore] = useState<Store | null | undefined>(undefined);
   const [storeEvents, setStoreEvents] = useState<CardEvent[]>([]);
   const [attributions, setAttributions] = useState<{ total: number; last30Days: number; homeCustomers?: number | null } | null>(null);
-  const [storeMeetups, setStoreMeetups] = useState<{ upcoming: { id: number; scheduledAt: string }[]; completedLast30Days: number } | null>(null);
 
   const [loyaltyInfo, setLoyaltyInfo] = useState<LoyaltyInfo | null>(null);
   // Collezione del negozio: tutte le carte o solo quelle della propria wishlist
@@ -59,7 +56,6 @@ export default function StorePage() {
   useEffect(() => {
     if (!isOwner) return;
     stores.attributions(Number(id)).then(({ data }) => setAttributions(data)).catch(() => setAttributions(null));
-    stores.meetups(Number(id)).then(({ data }) => setStoreMeetups(data)).catch(() => setStoreMeetups(null));
   }, [id, isOwner]);
 
   if (store === undefined) return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-primary" /></div>;
@@ -115,50 +111,9 @@ export default function StorePage() {
 
       {!store.isOwner && store.status === 'Verified' && <StoreTablesEntry storeId={store.id} />}
 
-      {store.isOwner && store.status === 'Verified' && storeMeetups && (
-        <div className="p-3 rounded-xl bg-surface-card border border-border">
-          <p className="text-sm font-semibold text-text flex items-center gap-1.5"><ArrowLeftRight size={16} className="text-primary" /> {t('page.meetups.title')}</p>
-          {storeMeetups.upcoming.length === 0 ? (
-            <p className="text-xs text-text-secondary mt-0.5">{t('page.meetups.none')}</p>
-          ) : (
-            <ul className="mt-1 space-y-0.5">
-              {storeMeetups.upcoming.slice(0, 5).map((m) => (
-                <li key={m.id} className="text-xs text-text-secondary">{dateTime(m.scheduledAt, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {t('page.meetups.people')}</li>
-              ))}
-            </ul>
-          )}
-          <p className="text-[11px] text-text-muted mt-1">{t('page.meetups.completed', { count: storeMeetups.completedLast30Days })}</p>
-        </div>
-      )}
-
+      {/* Titolare: da fare oggi, lista di avvio e strumenti raggruppati per obiettivo */}
       {store.isOwner && store.status === 'Verified' && (
-        <Link to={`/stores/${store.id}/results`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <BarChart3 size={18} className="shrink-0 text-primary" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('results.entry')}</strong>
-            <span className="text-xs text-text-secondary">{t('results.entryHint')}</span>
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && paidPlans && (
-        <Link to={`/stores/${store.id}/earnings`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <PiggyBank size={18} className="shrink-0 text-primary" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('earnings.entry')}</strong>
-            <span className="text-xs text-text-secondary">{t('earnings.entryHint')}</span>
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && (paidPlans || has('Loyalty')) && (
-        <Link to={`/stores/${store.id}/loyalty`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <Stamp size={18} className="shrink-0 text-amber-600" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('loyalty:store.entry')}<PlanTag capability="Loyalty" /></strong>
-            <span className="text-xs text-text-secondary">{t('loyalty:store.entryHint')}</span>
-          </span>
-        </Link>
+        <StoreOwnerDashboard storeId={store.id} isFeatured={!!store.isFeatured} paidPlans={paidPlans} has={has} attributions={attributions} />
       )}
 
       {!store.isOwner && loyaltyInfo?.active && (
@@ -169,90 +124,6 @@ export default function StorePage() {
             <span className="block text-xs text-text-secondary">{t('loyalty:storeCard.reward', { reward: loyaltyInfo.rewardDescription })}</span>
             <span className="block text-[11px] text-text-muted">{t('loyalty:storeCard.how')}</span>
           </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && (paidPlans || has('Buylist')) && (
-        <Link to={`/stores/${store.id}/buylist`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <ShoppingCart size={18} className="shrink-0 text-primary" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('buylist:entry')}<PlanTag capability="Buylist" /></strong>
-            <span className="text-xs text-text-secondary">{t('buylist:entryHint')}</span>
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && (paidPlans || has('Reservations')) && (
-        <Link to={`/stores/${store.id}/reservations`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <PackageCheck size={18} className="shrink-0 text-primary" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('reservations:store.entry')}<PlanTag capability="Reservations" /></strong>
-            <span className="text-xs text-text-secondary">{t('reservations:store.entryHint')}</span>
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && (paidPlans || has('Reservations')) && (
-        <Link to={`/stores/${store.id}/vetrina`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <LayoutGrid size={18} className="shrink-0 text-primary" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('showcase:store.entry')}</strong>
-            <span className="text-xs text-text-secondary">{t('showcase:store.entryHint')}</span>
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && (paidPlans || has('Reservations')) && (
-        <Link to={`/stores/${store.id}/tables`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <Dices size={18} className="shrink-0 text-primary" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('tables:entry.ownerTitle')}</strong>
-            <span className="text-xs text-text-secondary">{t('tables:entry.ownerHint')}</span>
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && (paidPlans || has('LocalDemand')) && (
-        <Link to={`/stores/${store.id}/demand`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <Target size={18} className="shrink-0 text-primary" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('demand.entry')}<PlanTag capability="LocalDemand" /></strong>
-            <span className="text-xs text-text-secondary">{t('demand.entryHint')}</span>
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && (
-        <Link to={`/qr/store/${store.id}`} className="flex items-center gap-3 p-3 rounded-xl bg-surface-card border border-border hover:border-primary/40">
-          <QrCode size={18} className="shrink-0 text-primary" />
-          <span className="min-w-0">
-            <strong className="block text-sm text-text">{t('qr:store.entry')}</strong>
-            <span className="text-xs text-text-secondary">
-              {attributions ? t('qr:store.registered', { count: attributions.total, recent: attributions.last30Days }) : t('qr:store.entryHint')}
-            </span>
-            {attributions && (
-              <span className="block text-xs text-primary mt-0.5">
-                {attributions.homeCustomers != null ? t('home.customers', { count: attributions.homeCustomers }) : t('home.customersFew')}
-              </span>
-            )}
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && (
-        <Link to={`/live/new?storeId=${store.id}`} className="flex items-center gap-3 p-3 rounded-xl bg-primary text-on-primary hover:bg-primary-light">
-          <Radio size={18} className="shrink-0" />
-          <span className="min-w-0">
-            <strong className="block text-sm">{t('live:compose.title')}</strong>
-            <span className="text-xs text-on-primary/80">{t('live:follow.hint')}</span>
-          </span>
-        </Link>
-      )}
-
-      {store.isOwner && store.status === 'Verified' && !store.isFeatured && paidPlans && (
-        <Link to="/premium?for=store" className="block p-3 rounded-xl bg-secondary/10 text-sm text-text hover:bg-secondary/20">
-          <strong className="flex items-center gap-1"><Sparkles size={14} className="text-amber-700" /> {t('page.promoteTitle')}</strong>
-          <span className="text-xs text-text-secondary">{t('page.promoteDescription')}</span>
         </Link>
       )}
 

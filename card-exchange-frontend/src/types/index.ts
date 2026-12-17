@@ -1382,3 +1382,26 @@ export interface StoreShowcaseStats {
   reservations?: number | null;
   minPeople: number;
 }
+
+// === Scheda del titolare: da fare oggi e lista di avvio ===
+export interface StoreDashboard {
+  today: {
+    reservationsToConfirm: number;
+    reservationsToPrepare: number;
+    reservationsToClose: number;
+    tableBookingsToday: number;
+    meetupsToday: number;
+    meetupsNext7Days: number;
+  };
+  setup: {
+    profileComplete: boolean;
+    qrCustomers: number;
+    availableCards: number;
+    starterCards: number;
+    traderOffer: boolean;
+    showcase: boolean;
+    tables: boolean;
+    events: boolean;
+    hasWebsite: boolean;
+  };
+}

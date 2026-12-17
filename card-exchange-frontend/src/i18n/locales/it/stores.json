@@ -229,5 +229,64 @@
     "waiting_one": "1 persona la aspetta",
     "waiting_other": "{{count}} persone la aspettano",
     "demandAuto": "Quando rendi disponibile una di queste carte, chi l'ha chiesta riceve una notifica in automatico."
+  },
+  "owner": {
+    "today": {
+      "title": "Da fare oggi",
+      "none": "Niente in sospeso: tutto in ordine.",
+      "next7_one": "Nei prossimi 7 giorni c'è 1 scambio fissato da te.",
+      "next7_other": "Nei prossimi 7 giorni ci sono {{count}} scambi fissati da te.",
+      "toConfirm_one": "1 prenotazione da accettare",
+      "toConfirm_other": "{{count}} prenotazioni da accettare",
+      "toClose_one": "1 ritiro scaduto: è stato ritirato?",
+      "toClose_other": "{{count}} ritiri scaduti: sono stati ritirati?",
+      "toPrepare_one": "1 carta da preparare per il ritiro",
+      "toPrepare_other": "{{count}} carte da preparare per il ritiro",
+      "tables_one": "1 tavolo prenotato oggi",
+      "tables_other": "{{count}} tavoli prenotati oggi",
+      "meetups_one": "1 scambio fissato da te oggi",
+      "meetups_other": "{{count}} scambi fissati da te oggi"
+    },
+    "setup": {
+      "title": "Avvio del negozio: {{percent}}%",
+      "subtitle": "Ogni passo porta più persone nel tuo negozio.",
+      "hide": "Nascondi",
+      "restore": "Mostra di nuovo la lista di avvio",
+      "skip": "Non mi serve: {{step}}",
+      "skipShort": "Non mi serve",
+      "profile": "Completa la scheda",
+      "profileHint": "Descrizione, orari e telefono: è quello che i clienti guardano per primo.",
+      "qr": "Esponi il QR sul banco",
+      "qrHint": "Chi lo inquadra si iscrive e ti sceglie come negozio di casa: i suoi scambi verranno proposti da te.",
+      "cards_one": "Carica la prima carta disponibile",
+      "cards_other": "Carica le prime {{count}} carte disponibili",
+      "cardsHint": "{{have}} su {{total}}: compaiono nelle ricerche della zona e si possono prenotare.",
+      "offer": "Imposta l'offerta per chi scambia da te",
+      "offerHint": "Uno sconto a chi viene per uno scambio: trasforma la visita in un acquisto.",
+      "showcase": "Crea la vetrina per il tuo sito",
+      "showcaseHint": "Fino a 20 carte da mostrare sui social: chi le vede le prenota da te.",
+      "showcaseHintSite": "Hai un sito: incolla la vetrina e chi lo visita prenota le tue carte.",
+      "tables": "Indica i tavoli da gioco",
+      "tablesHint": "Se hai una sala: i clienti prenotano i tavoli e si uniscono alle partite.",
+      "event": "Organizza il primo evento",
+      "eventHint": "Tornei e serate portano gente in negozio, con iscrizioni e lista d'attesa."
+    },
+    "groups": {
+      "attract": "Porta clienti",
+      "sell": "Vendi e fidelizza",
+      "understand": "Capisci i tuoi clienti"
+    },
+    "tools": {
+      "offer": "Offerta per chi scambia da te",
+      "offerHint": "Uno sconto per chi ha un incontro nel tuo negozio, riscattato in cassa.",
+      "event": "Crea un evento o un torneo",
+      "eventHint": "Iscrizioni, lista d'attesa e check-in all'ingresso.",
+      "cards": "Le tue carte disponibili",
+      "cardsHint_one": "1 carta disponibile: aggiungine dalla collezione",
+      "cardsHint_other": "{{count}} carte disponibili: aggiornale dalla collezione",
+      "cardsHintNone": "Aggiungile dalla collezione",
+      "demandHint": "Cosa cercano i collezionisti della zona e le carte che ti hanno chiesto.",
+      "liveHint": "Avvisa i collezionisti vicini di una novità o di un evento in corso: arrivi, tornei, serate."
+    }
   }
 }

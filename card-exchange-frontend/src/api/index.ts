@@ -559,6 +559,8 @@ export const stores = {
   get: (id: number) => client.get<import('../types').Store>(`/stores/${id}`),
   mine: () => client.get<import('../types').Store[]>('/stores/mine'),
   bySlug: (slug: string) => client.get<{ id: number; name: string; city: string; slug: string }>(`/stores/by-slug/${encodeURIComponent(slug)}`),
+  /** Per il titolare: cosa c'è da fare oggi e a che punto è l'avvio del negozio */
+  dashboard: (id: number) => client.get<import('../types').StoreDashboard>(`/stores/${id}/dashboard`),
   attributions: (id: number) => client.get<{ total: number; last30Days: number; homeCustomers?: number | null }>(`/stores/${id}/attributions`),
   // Negozio di casa: visibile solo all'utente, proposto per primo come punto d'incontro tra i partner
   home: () => client.get<{ store?: HomeStore | null }>('/stores/home'),

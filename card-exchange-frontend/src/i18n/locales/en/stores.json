@@ -229,5 +229,64 @@
     "waiting_one": "1 person is waiting for it",
     "waiting_other": "{{count}} people are waiting for it",
     "demandAuto": "When you make one of these cards available, whoever asked for it is notified automatically."
+  },
+  "owner": {
+    "today": {
+      "title": "To do today",
+      "none": "Nothing pending: all good.",
+      "next7_one": "There's 1 trade set at your store in the next 7 days.",
+      "next7_other": "There are {{count}} trades set at your store in the next 7 days.",
+      "toConfirm_one": "1 reservation to accept",
+      "toConfirm_other": "{{count}} reservations to accept",
+      "toClose_one": "1 expired pickup: was it collected?",
+      "toClose_other": "{{count}} expired pickups: were they collected?",
+      "toPrepare_one": "1 card to prepare for pickup",
+      "toPrepare_other": "{{count}} cards to prepare for pickup",
+      "tables_one": "1 table booked today",
+      "tables_other": "{{count}} tables booked today",
+      "meetups_one": "1 trade at your store today",
+      "meetups_other": "{{count}} trades at your store today"
+    },
+    "setup": {
+      "title": "Store setup: {{percent}}%",
+      "subtitle": "Every step brings more people to your store.",
+      "hide": "Hide",
+      "restore": "Show the setup list again",
+      "skip": "I don't need it: {{step}}",
+      "skipShort": "I don't need it",
+      "profile": "Complete your store page",
+      "profileHint": "Description, opening hours and phone: it's the first thing customers look at.",
+      "qr": "Put the QR on your counter",
+      "qrHint": "Whoever scans it signs up and picks you as home store: their trades will be suggested at your place.",
+      "cards_one": "Add your first available card",
+      "cards_other": "Add your first {{count}} available cards",
+      "cardsHint": "{{have}} of {{total}}: they show up in local searches and can be reserved.",
+      "offer": "Set an offer for people trading at your store",
+      "offerHint": "A discount for people coming to trade: it turns the visit into a purchase.",
+      "showcase": "Create the showcase for your website",
+      "showcaseHint": "Up to 20 cards to show on social media: whoever sees them reserves at your store.",
+      "showcaseHintSite": "You have a website: paste the showcase and visitors reserve your cards.",
+      "tables": "Set up your play tables",
+      "tablesHint": "If you have a play area: customers book tables and join games.",
+      "event": "Run your first event",
+      "eventHint": "Tournaments and game nights bring people in, with sign-ups and a waiting list."
+    },
+    "groups": {
+      "attract": "Bring in customers",
+      "sell": "Sell and build loyalty",
+      "understand": "Understand your customers"
+    },
+    "tools": {
+      "offer": "Offer for people trading at your store",
+      "offerHint": "A discount for people with a meetup at your store, redeemed at the counter.",
+      "event": "Create an event or tournament",
+      "eventHint": "Sign-ups, waiting list and check-in at the door.",
+      "cards": "Your available cards",
+      "cardsHint_one": "1 available card: add more from your collection",
+      "cardsHint_other": "{{count}} available cards: update them from your collection",
+      "cardsHintNone": "Add them from your collection",
+      "demandHint": "What local collectors are looking for, and the cards they asked you for.",
+      "liveHint": "Let nearby collectors know about something new or an event under way: new arrivals, tournaments, game nights."
+    }
   }
 }

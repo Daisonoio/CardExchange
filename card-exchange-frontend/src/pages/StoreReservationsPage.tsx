@@ -267,6 +267,8 @@ function TraderOfferBox({ storeId }: { storeId: number }) {
       setSettings(data);
       setText(data.text ?? '');
       setActive(data.active);
+      // Arrivo dalla lista di avvio (#offerta): si porta in vista la sezione
+      if (window.location.hash === '#offerta') setTimeout(() => document.getElementById('offerta')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
     }).catch(() => setSettings(null));
   }, [storeId]);
   useEffect(() => { load(); }, [load]);
@@ -288,7 +290,7 @@ function TraderOfferBox({ storeId }: { storeId: number }) {
   const amountValue = amount.trim() ? Number(amount.replace(',', '.')) : null;
 
   return (
-    <section className="rounded-2xl border border-border bg-surface-card p-3 space-y-3">
+    <section id="offerta" className="scroll-mt-32 rounded-2xl border border-border bg-surface-card p-3 space-y-3">
       <div>
         <h2 className="text-sm font-semibold flex items-center gap-1.5"><TicketPercent size={16} className="text-primary" /> {t('offer.title')}</h2>
         <p className="text-[11px] text-text-muted mt-0.5">{t('offer.hint')}</p>
