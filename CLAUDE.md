@@ -72,6 +72,10 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   Uno alla volta nella scheda del titolare ("Più tardi" lo rimanda di 14 giorni), come notifica al massimo una a settimana e solo tra
   le 10 e le 19 (lo stesso consiglio non prima di 30 giorni, `StoreTipSent`), e come "consiglio del mese" nel riepilogo mensile.
   Un consiglio nuovo si aggiunge in `StoreTips.ForStoreAsync`.
+- Home del negozio: per chi è titolare di un negozio verificato la Home (`/home`, `components/home/StoreHome.tsx`) non mostra le carte
+  della zona (il negozio fa da punto di riferimento e vende, non scambia con i vicini) ma il suo centro di lavoro: intestazione con il
+  negozio e gli stessi contenuti della scheda del titolare. Le carte della zona restano in Esplora. `useMyStoreId` è undefined finché
+  non si sa se l'utente ha un negozio: la Home aspetta, così non compare per un attimo quella sbagliata.
 - Gli strumenti stanno in tre gruppi per obiettivo: "Porta clienti", "Vendi e fidelizza", "Capisci i tuoi clienti". Ogni nuova funzione
   per i negozi va in uno di questi gruppi (e, se serve all'avvio, nella lista), mai come riquadro isolato nella scheda.
 

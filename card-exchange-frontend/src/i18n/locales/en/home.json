@@ -50,5 +50,10 @@
     "notificationsHint": "To know right away when a proposal or the card you want arrives.",
     "firstTrade": "Propose your first trade",
     "firstTradeHint": "Match shows who has the cards you want and what they want from yours."
+  },
+  "store": {
+    "greeting": "Your store",
+    "openPage": "open the store page",
+    "explore": "Want to see the cards in your area? Open Explore"
   }
 }

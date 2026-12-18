@@ -12,6 +12,8 @@ import NearbyCardsGrid from '../components/home/NearbyCardsGrid';
 import SponsoredEvents from '../components/promotions/SponsoredEvents';
 import IosPushBanner from '../components/notifications/IosPushBanner';
 import GettingStarted from '../components/home/GettingStarted';
+import StoreHome from '../components/home/StoreHome';
+import { useMyStoreId } from '../hooks/useMyStore';
 import { useSearchRadius } from '../hooks/useSearchRadius';
 import type { CarouselCard } from '../components/cards/CardCarousel';
 import Button from '../components/ui/Button';
@@ -20,6 +22,8 @@ import EmptyState from '../components/ui/EmptyState';
 export default function HomePage() {
   const { t } = useTranslation('home');
   const { user } = useAuth();
+  // Chi ha un negozio verificato ha come Home il centro di lavoro del negozio, non le carte della zona
+  const myStoreId = useMyStoreId();
   const { selectedGameId, selectedGame, isLoading: gamesLoading } = useGame();
   // Stesso raggio di Esplora e Matchmaking
   const [radiusKm] = useSearchRadius();
@@ -41,6 +45,8 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!userId) return;
+    // Home del negozio (o non ancora noto): le carte vicine non servono
+    if (myStoreId !== null) return;
     // Si aspetta il gioco scelto: prima si chiedevano le carte di tutti i giochi e poi di uno solo, e vinceva la
     // risposta arrivata per ultima (carosello che a volte c'era e a volte no)
     if (gamesLoading) return;
@@ -75,7 +81,7 @@ export default function HomePage() {
 
     load();
     return () => { cancelled = true; };
-  }, [userId, lat, lng, hasProfileLocation, selectedGameId, radiusKm, gamesLoading]);
+  }, [userId, lat, lng, hasProfileLocation, selectedGameId, radiusKm, gamesLoading, myStoreId]);
 
   const handleCardClick = (card: CarouselCard) => {
     navigate(`/collection/${card.ownerId}`, {
@@ -84,6 +90,8 @@ export default function HomePage() {
   };
 
   if (!user) return null;
+  if (myStoreId === undefined) return <div className="flex justify-center py-16"><Loader2 size={28} className="animate-spin text-primary" /></div>;
+  if (myStoreId) return <StoreHome storeId={myStoreId} />;
 
   const showLocationPrompt = !hasProfileLocation && !position && !isLoading;
 

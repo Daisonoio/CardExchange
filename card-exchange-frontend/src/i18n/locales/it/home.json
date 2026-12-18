@@ -50,5 +50,10 @@
     "notificationsHint": "Per sapere subito quando arriva una proposta o la carta che cerchi.",
     "firstTrade": "Proponi il primo scambio",
     "firstTradeHint": "Dal Match vedi chi ha le carte che cerchi e cosa vuole delle tue."
+  },
+  "store": {
+    "greeting": "Il tuo negozio",
+    "openPage": "apri la scheda",
+    "explore": "Vuoi vedere le carte della zona? Apri Esplora"
   }
 }

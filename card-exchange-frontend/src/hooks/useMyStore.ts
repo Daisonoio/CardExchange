@@ -20,10 +20,10 @@ function loadMyStoreId(userId: number): Promise<number | null> {
 }
 
 /**
- * Id del negozio verificato di cui l'utente è titolare (il primo, se ne ha più d'uno), oppure null.
- * Serve per i collegamenti riservati ai negozi, come le statistiche al posto di "Match".
+ * Id del negozio verificato di cui l'utente è titolare (il primo, se ne ha più d'uno): null se non ne ha,
+ * undefined finché non si sa ancora (caricamento in corso). Serve per la Home del negozio e i collegamenti riservati ai negozi.
  */
-export function useMyStoreId(): number | null {
+export function useMyStoreId(): number | null | undefined {
   const { user } = useAuth();
   const userId = user?.id;
   const [storeId, setStoreId] = useState<{ userId: number; id: number | null } | null>(null);
@@ -36,5 +36,6 @@ export function useMyStoreId(): number | null {
   }, [userId]);
 
   // Il valore di un utente precedente (dopo un cambio di account) non vale
-  return storeId && storeId.userId === userId ? storeId.id : null;
+  if (!userId) return null;
+  return storeId && storeId.userId === userId ? storeId.id : undefined;
 }
