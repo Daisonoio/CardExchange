@@ -1,4 +1,6 @@
+import { useLocation } from 'react-router-dom';
 import { useGame } from '../../context/GameContext';
+import { useMyStoreId } from '../../hooks/useMyStore';
 
 /** Short display names and emoji for each game */
 const GAME_META: Record<string, { short: string; color: string }> = {
@@ -11,6 +13,11 @@ const GAME_META: Record<string, { short: string; color: string }> = {
 
 export default function GameSelector() {
   const { games, selectedGameId, setSelectedGameId, isLoading } = useGame();
+  const { pathname } = useLocation();
+  const myStoreId = useMyStoreId();
+
+  // Home del negozio: il centro di lavoro non dipende dal gioco (nascosta anche mentre si capisce se l'utente è un negozio)
+  if (pathname === '/home' && myStoreId !== null) return null;
 
   if (isLoading || games.length === 0) return null;
 

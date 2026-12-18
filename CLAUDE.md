@@ -63,18 +63,20 @@ I negozi sono il canale principale: l'app non deve mai metterli in competizione 
   Il negozio può annullare una prenotazione (tutti avvisati). Nessun pagamento nell'app: il tavolo segue le regole del negozio.
 
 ## Scheda del negozio vista dal titolare
-- `StoreOwnerDashboard` (dati da `/api/stores/{id}/dashboard`, solo il titolare): in cima "Da fare oggi" (prenotazioni da accettare,
+- `StoreOwnerDashboard` (dati da `/api/stores/{id}/dashboard`, solo il titolare, nella Home del negozio): in cima "Da fare oggi" (prenotazioni da accettare,
   ritiri scaduti da chiudere, carte da preparare, tavoli e scambi di oggi; i primi due in evidenza), poi la "lista di avvio" con la
   percentuale (scheda completa, QR esposto = almeno un iscritto dal QR, prime 20 carte disponibili, offerta, vetrina, tavoli ed evento
   facoltativi). Il titolare può dire "Non mi serve" ai passi facoltativi o nascondere la lista (solo nel suo browser).
 - Consigli al momento giusto (`StoreTips`): calcolati sui dati del negozio, con numeri veri (regola dei 3 per le persone): carte chieste
   da 3 persone, vetrina con 10 carte o un sito, offerta dopo 3 scambi in negozio in un mese, tavoli per chi fa eventi, meno di 20 carte.
-  Uno alla volta nella scheda del titolare ("Più tardi" lo rimanda di 14 giorni), come notifica al massimo una a settimana e solo tra
+  Uno alla volta nella Home del negozio ("Più tardi" lo rimanda di 14 giorni), come notifica al massimo una a settimana e solo tra
   le 10 e le 19 (lo stesso consiglio non prima di 30 giorni, `StoreTipSent`), e come "consiglio del mese" nel riepilogo mensile.
   Un consiglio nuovo si aggiunge in `StoreTips.ForStoreAsync`.
 - Home del negozio: per chi è titolare di un negozio verificato la Home (`/home`, `components/home/StoreHome.tsx`) non mostra le carte
   della zona (il negozio fa da punto di riferimento e vende, non scambia con i vicini) ma il suo centro di lavoro: intestazione con il
-  negozio e gli stessi contenuti della scheda del titolare. Le carte della zona restano in Esplora. `useMyStoreId` è undefined finché
+  negozio, "Da fare oggi", lista di avvio, consiglio e strumenti (`StoreOwnerDashboard`), senza la barra dei giochi (`GameSelector` nascosto).
+  Le carte della zona restano in Esplora. La scheda `/stores/{id}` per il titolare mostra il negozio come lo vedono i clienti, con in cima
+  un collegamento alla Home ("Così ti vedono i clienti"): non ripete i contenuti della Home. `useMyStoreId` è undefined finché
   non si sa se l'utente ha un negozio: la Home aspetta, così non compare per un attimo quella sbagliata.
 - Gli strumenti stanno in tre gruppi per obiettivo: "Porta clienti", "Vendi e fidelizza", "Capisci i tuoi clienti". Ogni nuova funzione
   per i negozi va in uno di questi gruppi (e, se serve all'avvio, nella lista), mai come riquadro isolato nella scheda.

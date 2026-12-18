@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CalendarDays, Clock, Globe, Instagram, Loader2, MapPin, Phone, ShieldCheck, Sparkles, Stamp } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, Globe, Instagram, Loader2, MapPin, Phone, ShieldCheck, Sparkles, Stamp, LayoutDashboard, ChevronRight } from 'lucide-react';
 import { events, loyalty, stores, type LoyaltyInfo } from '../api';
 import type { CardEvent, Store } from '../types';
 import { EVENT_TYPE_LABELS } from '../types';
@@ -14,11 +14,9 @@ import FollowButton from '../components/social/FollowButton';
 import StoreCardsSection from '../components/stores/StoreCardsSection';
 import StoreCardsShortcut from '../components/stores/StoreCardsShortcut';
 import { HomeStoreToggle } from '../components/stores/HomeStore';
-import { useEntitlements } from '../hooks/useEntitlements';
 import BackButton from '../components/ui/BackButton';
 import StoreCardRequests from '../components/stores/StoreCardRequests';
 import StoreTablesEntry from '../components/stores/StoreTablesEntry';
-import StoreOwnerDashboard from '../components/stores/StoreOwnerDashboard';
 
 const STATUS_LABEL: Record<Store['status'], { textKey: string; cls: string }> = {
   Pending: { textKey: 'page.status.Pending', cls: 'bg-amber-50 text-amber-700' },
@@ -30,12 +28,10 @@ const STATUS_LABEL: Record<Store['status'], { textKey: string; cls: string }> = 
 /** Scheda pubblica di un negozio. */
 export default function StorePage() {
   const { t } = useTranslation('stores');
-  const { paidPlans, has } = useEntitlements();
   const { id } = useParams<{ id: string }>();
   const { games } = useGame();
   const [store, setStore] = useState<Store | null | undefined>(undefined);
   const [storeEvents, setStoreEvents] = useState<CardEvent[]>([]);
-  const [attributions, setAttributions] = useState<{ total: number; last30Days: number; homeCustomers?: number | null } | null>(null);
 
   const [loyaltyInfo, setLoyaltyInfo] = useState<LoyaltyInfo | null>(null);
   // Collezione del negozio: tutte le carte o solo quelle della propria wishlist
@@ -51,12 +47,6 @@ export default function StorePage() {
     stores.get(Number(id)).then(({ data }) => setStore(data)).catch(() => setStore(null));
     events.byStore(Number(id)).then(({ data }) => setStoreEvents(data)).catch(() => setStoreEvents([]));
   }, [id]);
-
-  const isOwner = !!store?.isOwner;
-  useEffect(() => {
-    if (!isOwner) return;
-    stores.attributions(Number(id)).then(({ data }) => setAttributions(data)).catch(() => setAttributions(null));
-  }, [id, isOwner]);
 
   if (store === undefined) return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-primary" /></div>;
   if (store === null) return <EmptyState icon={MapPin} title={t('page.notFoundTitle')} description={t('page.notFoundDescription')}
@@ -111,9 +101,16 @@ export default function StorePage() {
 
       {!store.isOwner && store.status === 'Verified' && <StoreTablesEntry storeId={store.id} />}
 
-      {/* Titolare: da fare oggi, lista di avvio e strumenti raggruppati per obiettivo */}
+      {/* Titolare: qui la scheda come la vedono i clienti; gli strumenti del negozio sono nella Home */}
       {store.isOwner && store.status === 'Verified' && (
-        <StoreOwnerDashboard storeId={store.id} isFeatured={!!store.isFeatured} paidPlans={paidPlans} has={has} attributions={attributions} />
+        <Link to="/home" className="flex items-center gap-3 p-3 rounded-xl bg-primary/10 border border-primary/30 hover:border-primary/60">
+          <LayoutDashboard size={18} className="shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <strong className="block text-sm text-text">{t('page.ownerToolsTitle')}</strong>
+            <span className="text-xs text-text-secondary">{t('page.ownerToolsHint')}</span>
+          </span>
+          <ChevronRight size={16} className="text-text-muted shrink-0" />
+        </Link>
       )}
 
       {!store.isOwner && loyaltyInfo?.active && (

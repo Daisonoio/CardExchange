@@ -27,7 +27,9 @@
       "completed_one": "{{count}} trade completed at your store in the last 30 days",
       "completed_other": "{{count}} trades completed at your store in the last 30 days"
     },
-    "notFoundAction": "See nearby stores"
+    "notFoundAction": "See nearby stores",
+    "ownerToolsTitle": "This is how customers see you",
+    "ownerToolsHint": "Today's tasks, setup and store tools are on your Home."
   },
   "form": {
     "notFound": "Store not found",

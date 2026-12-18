@@ -27,7 +27,9 @@
       "completed_one": "{{count}} scambio concluso da te negli ultimi 30 giorni",
       "completed_other": "{{count}} scambi conclusi da te negli ultimi 30 giorni"
     },
-    "notFoundAction": "Vedi i negozi vicini"
+    "notFoundAction": "Vedi i negozi vicini",
+    "ownerToolsTitle": "Così ti vedono i clienti",
+    "ownerToolsHint": "Da fare oggi, avvio e strumenti del negozio sono nella tua Home."
   },
   "form": {
     "notFound": "Negozio non trovato",
